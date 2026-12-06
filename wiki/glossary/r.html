@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>R 类术语 | HRTOS Encyclopedia</title>
+    <meta name="description" content="HRTOS Encyclopedia R 类专业术语，介绍 RTOS、实时系统、实时调度、RAM、ROM、可重入函数、资源管理及中断响应等嵌入式系统核心概念。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, Real-Time, RAM, ROM, Reentrancy, Resource Management, Real-Time Scheduling, Glossary">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">术语表</a>
+            <span>/</span>
+            <span>R 类术语</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">术语表 · Glossary</div>
+
+                    <h1 class="article-title">R 类术语</h1>
+
+                    <p class="article-description">
+                        汇总以字母 R 开头的嵌入式系统、8051 微控制器及实时操作系统专业术语，
+                        涵盖实时操作系统、实时调度、存储器、可重入机制、
+                        资源管理和中断响应等核心概念。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Glossary</span>
+                        <span>·</span>
+                        <span>Letter R</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. R 类术语概述</h2>
+
+                    <p>
+                        R 类术语在嵌入式实时操作系统领域中占有重要位置。
+                        Real-Time 和 RTOS 描述了实时系统的基本概念，
+                        RAM 和 ROM 涉及微控制器存储空间，
+                        Resource Management 则涉及操作系统对有限硬件资源的组织与管理。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器而言，R 类术语还涉及可重入函数、
+                        寄存器组、实时响应和任务运行资源等工程问题。
+                        这些概念贯穿从硬件设计到操作系统内核实现的整个开发过程。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>术语说明：</strong>
+                        本页面按照英文术语首字母 R 组织内容。
+                        中文解释用于帮助理解概念，具体实现应以处理器架构、
+                        编译器文档和 HRTOS 对应版本的技术资料为准。
+                    </div>
+
+                    <h2 id="terms">2. R 类核心术语</h2>
+
+                    <h3 id="ram">RAM（随机存取存储器）</h3>
+
+                    <p>
+                        RAM（Random Access Memory）是一种允许处理器按照地址读取和写入数据的存储器。
+                        在嵌入式系统中，RAM 主要用于保存程序运行期间产生的变量、
+                        数据结构、堆栈和缓冲区等内容。
+                    </p>
+
+                    <p>
+                        8051 系列微控制器具有不同的数据存储空间组织方式。
+                        传统 MCS-51 架构包含内部数据存储区域，
+                        部分增强型芯片还提供扩展数据存储空间 XDATA。
+                    </p>
+
+                    <p>
+                        对于 RTOS，RAM 是影响系统容量的重要资源。
+                        任务控制信息、任务堆栈、通信缓冲区和内核管理数据
+                        都需要占用一定的数据存储空间。
+                    </p>
+
+                    <p>
+                        在资源受限的 8051 系统中，需要根据实际芯片的 RAM 容量、
+                        编译器存储器模型和应用需求进行合理规划。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>、
+                        <a href="../hardware/idata-memory.html">IDATA 存储器</a>、
+                        <a href="../hardware/xdata-memory.html">XDATA 存储器</a>。
+                    </p>
+
+                    <h3 id="real-time">Real-Time（实时）</h3>
+
+                    <p>
+                        Real-Time 是指系统的正确性不仅取决于计算结果是否正确，
+                        还取决于结果是否在规定的时间约束内产生。
+                    </p>
+
+                    <p>
+                        实时系统需要关注事件发生、系统响应和处理结果完成之间的时间关系。
+                        与普通计算系统相比，实时系统更加重视执行时间的可预测性、
+                        响应延迟和时间约束。
+                    </p>
+
+                    <p>
+                        实时并不意味着系统必须始终以最高速度运行，
+                        而是要求系统能够在规定的时间条件下完成必要的处理任务。
+                    </p>
+
+                    <p>
+                        在 8051 应用中，传感器采集、通信协议处理、
+                        电机控制和外部事件响应都可能具有明确的时间要求。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../introduction/real-time-system.html">实时系统</a>、
+                        <a href="../introduction/hard-real-time.html">硬实时系统</a>。
+                    </p>
+
+                    <h3 id="rtos">RTOS（实时操作系统）</h3>
+
+                    <p>
+                        RTOS（Real-Time Operating System）是面向实时应用设计的操作系统。
+                        它通过任务管理、调度管理、时间管理和通信同步机制，
+                        为应用程序提供组织和控制执行过程的基础设施。
+                    </p>
+
+                    <p>
+                        RTOS 的核心价值不仅是支持多个任务，
+                        更重要的是使任务执行过程能够按照明确的调度规则运行，
+                        并对系统响应时间和资源使用情况进行管理。
+                    </p>
+
+                    <p>
+                        对于单核 8051 微控制器，RTOS 通常通过任务调度和上下文切换，
+                        使多个任务共享同一个处理器执行资源。
+                    </p>
+
+                    <p>
+                        HRTOS 是面向 8051 / MCS-51 微控制器构建的实时操作系统，
+                        提供任务管理、调度、时间管理、事件通信和资源管理等系统能力。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../introduction/what-is-rtos.html">什么是 RTOS</a>、
+                        <a href="../introduction/what-is-8051-rtos.html">什么是 8051 RTOS</a>、
+                        <a href="../introduction/what-is-hrtos.html">什么是 HRTOS</a>。
+                    </p>
+
+                    <h3 id="real-time-scheduling">Real-Time Scheduling（实时调度）</h3>
+
+                    <p>
+                        Real-Time Scheduling 是实时操作系统根据任务优先级、
+                        就绪状态和调度规则分配处理器执行时间的过程。
+                    </p>
+
+                    <p>
+                        实时调度需要考虑任务的执行需求、时间约束、
+                        优先级关系以及系统中断和事件的影响。
+                    </p>
+
+                    <p>
+                        在基于优先级的 RTOS 中，调度器通常根据任务的优先级
+                        和当前运行状态选择合适的任务执行。
+                        当任务状态发生变化时，系统可能需要重新进行调度判断。
+                    </p>
+
+                    <p>
+                        实时调度的设计目标之一是使关键任务能够在需要时及时获得处理器资源，
+                        并使系统行为具有较好的可预测性。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../scheduling/index.html">任务调度</a>、
+                        <a href="../scheduling/priority-scheduling.html">优先级调度</a>、
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>。
+                    </p>
+
+                    <h3 id="resource-management">Resource Management（资源管理）</h3>
+
+                    <p>
+                        Resource Management 是操作系统对处理器、内存、
+                        通信对象和其他系统资源进行组织、分配和控制的过程。
+                    </p>
+
+                    <p>
+                        在嵌入式 RTOS 中，资源管理不仅涉及存储器分配，
+                        还包括任务数量限制、消息队列容量、
+                        信号量和互斥对象数量等系统配置。
+                    </p>
+
+                    <p>典型的资源管理内容包括：</p>
+
+                    <ul>
+                        <li>任务控制信息及任务堆栈的管理。</li>
+                        <li>内部 RAM 和扩展 RAM 的使用规划。</li>
+                        <li>消息队列和邮箱等通信对象的容量管理。</li>
+                        <li>共享资源的访问控制。</li>
+                        <li>系统资源数量限制和边界检查。</li>
+                        <li>资源不足时的错误处理。</li>
+                    </ul>
+
+                    <p>
+                        对于 8051 平台，资源管理尤其重要。
+                        有限的 RAM 空间要求内核和应用程序明确各类数据对象的存储需求，
+                        避免资源使用超出硬件能力。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../kernel/resource-management.html">内核资源管理</a>、
+                        <a href="../engineering/resource-planning.html">系统资源规划</a>。
+                    </p>
+
+                    <h3 id="reentrancy">Reentrancy（可重入性）</h3>
+
+                    <p>
+                        Reentrancy 是指一个函数在执行过程中，
+                        可以再次被调用，并且不同调用之间不会因为共享执行状态
+                        而产生不正确的结果。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，可重入性与多任务并发执行、
+                        中断调用和共享变量访问密切相关。
+                    </p>
+
+                    <p>
+                        一个函数如果依赖未经保护的共享静态变量或全局变量保存中间状态，
+                        就可能在多个任务或中断上下文交错调用时发生数据冲突。
+                    </p>
+
+                    <p>
+                        传统 8051 开发环境需要特别关注函数的局部变量存储方式、
+                        参数传递方式以及编译器的可重入函数支持。
+                    </p>
+
+                    <p>
+                        在 Keil C51 中，可重入函数涉及编译器特定的函数属性和参数存储机制，
+                        不能仅凭函数使用了局部变量就认定其具备可重入性。
+                    </p>
+
+                    <p>
+                        对于 RTOS 应用，设计共享函数时应明确其调用上下文，
+                        并根据实际需求采取独立数据、互斥保护或其他同步措施。
+                    </p>
+
+                    <h3 id="register-bank">Register Bank（寄存器组）</h3>
+
+                    <p>
+                        Register Bank 是 8051 处理器内部的一组工作寄存器。
+                        经典 MCS-51 架构提供多个寄存器组，
+                        通过程序状态字中的相关位选择当前使用的寄存器组。
+                    </p>
+
+                    <p>
+                        寄存器组包含 R0 至 R7 等工作寄存器，
+                        可以用于提高程序运行效率，并减少部分数据访问开销。
+                    </p>
+
+                    <p>
+                        在中断处理和实时系统设计中，寄存器组的使用方式
+                        可能影响上下文保存与恢复过程。
+                        如果不同执行环境使用不同寄存器组，
+                        仍然需要正确处理相关处理器状态。
+                    </p>
+
+                    <p>
+                        对于 8051 RTOS，寄存器组的使用应结合编译器生成代码、
+                        中断服务程序和内核上下文切换实现进行分析。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../hardware/mcs51-architecture.html">MCS-51 架构</a>。
+                    </p>
+
+                    <h3 id="response-time">Response Time（响应时间）</h3>
+
+                    <p>
+                        Response Time 是系统从某个事件发生到产生相应处理结果
+                        所经历的时间。
+                    </p>
+
+                    <p>
+                        在实时系统中，响应时间是评价系统能否满足时间约束的重要指标。
+                        不同场景下，响应时间的起点和终点需要明确界定。
+                    </p>
+
+                    <p>
+                        对于 8051 实时系统，可以根据具体需求分析：
+                    </p>
+
+                    <ul>
+                        <li>外部事件发生到中断服务程序开始执行的时间。</li>
+                        <li>中断服务程序处理事件所需的时间。</li>
+                        <li>任务被唤醒到获得处理器执行权的时间。</li>
+                        <li>任务从开始处理到完成业务操作的时间。</li>
+                        <li>系统从事件发生到完成完整响应的总时间。</li>
+                    </ul>
+
+                    <p>
+                        响应时间会受到中断优先级、当前执行状态、
+                        任务调度策略、临界区长度和上下文切换开销等因素影响。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../performance/interrupt-response.html">中断响应性能</a>、
+                        <a href="../performance/real-time-performance.html">实时性能</a>。
+                    </p>
+
+                    <h3 id="rom">ROM（只读存储器）</h3>
+
+                    <p>
+                        ROM（Read-Only Memory）是用于保存数据或程序内容的非易失性存储器。
+                        传统 ROM 主要用于保存固定内容，
+                        现代嵌入式系统中常见的程序存储介质还包括 Flash。
+                    </p>
+
+                    <p>
+                        在 8051 系统中，程序存储器通常用于保存执行代码和常量数据。
+                        根据具体芯片设计，它可以由片内 Flash 或外部程序存储器实现。
+                    </p>
+
+                    <p>
+                        ROM 与 RAM 的主要区别在于数据保存特性：
+                        RAM 通常用于运行时数据，而 ROM 或 Flash 用于保存掉电后仍然需要保留的内容。
+                    </p>
+
+                    <p>
+                        在嵌入式工程中，程序代码空间与运行时数据空间需要分别规划，
+                        并结合编译器的存储器模型进行管理。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../hardware/code-memory.html">程序存储器</a>、
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>。
+                    </p>
+
+                    <h3 id="race-condition">Race Condition（竞争条件）</h3>
+
+                    <p>
+                        Race Condition 是指程序运行结果依赖多个执行活动之间
+                        不确定的执行顺序，从而可能产生错误结果的情况。
+                    </p>
+
+                    <p>
+                        在 RTOS 中，多个任务可能访问同一个共享变量或共享资源。
+                        如果这些访问操作缺少适当的同步保护，
+                        就可能因为执行顺序不同而导致数据状态异常。
+                    </p>
+
+                    <p>
+                        中断服务程序与普通任务之间也可能产生类似问题。
+                        例如，任务正在更新某个共享数据时发生中断，
+                        中断处理程序又访问或修改了同一数据。
+                    </p>
+
+                    <p>
+                        常见的处理方法包括使用互斥机制、
+                        临界区保护、原子操作和明确的数据所有权规则。
+                    </p>
+
+                    <p>
+                        在资源受限的 8051 系统中，保护措施还需要考虑
+                        关闭中断带来的响应延迟和执行开销。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../kernel/mutex.html">互斥机制</a>、
+                        <a href="../kernel/semaphore.html">信号量</a>。
+                    </p>
+
+                    <h3 id="round-robin">Round-Robin Scheduling（轮转调度）</h3>
+
+                    <p>
+                        Round-Robin Scheduling 是一种按照预定顺序
+                        为多个可运行任务分配执行机会的调度方式。
+                    </p>
+
+                    <p>
+                        在典型轮转调度中，同一调度级别或同一优先级的任务
+                        可以按照队列顺序依次获得处理器执行时间。
+                    </p>
+
+                    <p>
+                        轮转调度通常通过时间片或任务主动让出执行权等方式
+                        实现任务之间的执行机会分配。
+                    </p>
+
+                    <p>
+                        需要注意，轮转调度是一种调度策略，
+                        并不意味着所有 RTOS 都必须使用时间片轮转，
+                        也不意味着不同优先级的任务具有相同的调度权重。
+                    </p>
+
+                    <p>
+                        在实时系统中，调度策略应根据任务优先级、
+                        时间约束和执行需求进行选择。
+                    </p>
+
+                    <p>
+                        相关主题：
+                        <a href="../scheduling/index.html">任务调度</a>。
+                    </p>
+
+                    <h2 id="relationships">3. R 类术语之间的关系</h2>
+
+                    <p>
+                        R 类术语涵盖实时系统的多个层面，
+                        从硬件资源到任务调度，再到系统响应和并发控制，
+                        各个概念共同构成嵌入式 RTOS 的基础知识体系。
+                    </p>
+
+                    <ul>
+                        <li>
+                            <strong>RAM 与 Resource Management：</strong>
+                            RAM 是 RTOS 需要管理的重要硬件资源，
+                            任务堆栈、控制结构和通信缓冲区都需要合理分配。
+                        </li>
+                        <li>
+                            <strong>Real-Time 与 Response Time：</strong>
+                            实时系统需要满足时间约束，
+                            响应时间是分析系统是否满足相关约束的重要指标。
+                        </li>
+                        <li>
+                            <strong>RTOS 与 Real-Time Scheduling：</strong>
+                            实时操作系统通过调度机制组织任务执行，
+                            调度策略会影响任务获得处理器资源的时机。
+                        </li>
+                        <li>
+                            <strong>Reentrancy 与 Race Condition：</strong>
+                            函数可重入性涉及多个执行环境共享函数执行状态的问题，
+                            竞争条件则涉及多个执行活动对共享数据的访问顺序。
+                        </li>
+                        <li>
+                            <strong>Register Bank 与 Context：</strong>
+                            寄存器组属于处理器运行环境的一部分，
+                            其使用情况可能影响上下文保存和恢复。
+                        </li>
+                        <li>
+                            <strong>ROM 与 RAM：</strong>
+                            两者分别承担程序及持久化内容存储、
+                            运行时数据存储等不同职责。
+                        </li>
+                    </ul>
+
+                    <div class="callout callout-info">
+                        <strong>工程理解：</strong>
+                        实时系统的可靠运行不仅依赖调度算法，
+                        还需要处理器、存储器、编译器和资源管理机制共同配合。
+                        这些因素应在系统设计和测试阶段进行综合分析。
+                    </div>
+
+                    <h2 id="summary">4. 小结</h2>
+
+                    <p>
+                        R 类术语覆盖了嵌入式实时操作系统中的多个重要领域。
+                        Real-Time 和 RTOS 是理解实时操作系统的基础，
+                        RAM 和 ROM 描述存储器资源，
+                        Resource Management 涉及系统容量和资源组织，
+                        Reentrancy、Race Condition 和 Response Time
+                        则分别涉及程序并发安全和系统实时响应。
+                    </p>
+
+                    <p>
+                        对于 HRTOS，理解这些概念有助于开发者
+                        从处理器资源、内核调度和应用程序设计等多个角度
+                        认识 8051 实时操作系统。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="../introduction/real-time-system.html">实时系统：Real-Time System 基础</a></li>
+                        <li><a href="../introduction/hard-real-time.html">硬实时系统：Hard Real-Time</a></li>
+                        <li><a href="../introduction/what-is-rtos.html">什么是 RTOS：实时操作系统基础</a></li>
+                        <li><a href="../hardware/8051-memory-space.html">8051 存储空间：RAM 与程序存储器</a></li>
+                        <li><a href="../hardware/mcs51-architecture.html">MCS-51 架构：寄存器与处理器结构</a></li>
+                        <li><a href="../kernel/resource-management.html">资源管理：内核资源组织</a></li>
+                        <li><a href="../scheduling/priority-scheduling.html">优先级调度：实时任务执行顺序</a></li>
+                        <li><a href="../performance/interrupt-response.html">中断响应：系统实时响应能力</a></li>
+                        <li><a href="../engineering/resource-planning.html">资源规划：8051 系统资源设计</a></li>
+                    </ul>
+
+                    <h2 id="alphabet">5. 其他字母术语</h2>
+
+                    <p>
+                        HRTOS Encyclopedia 按照英文首字母组织专业术语，
+                        可以通过以下入口继续查阅其他字母分类。
+                    </p>
+
+                    <ul>
+                        <li><a href="a.html">A 类术语</a></li>
+                        <li><a href="c.html">C 类术语</a></li>
+                        <li><a href="i.html">I 类术语</a></li>
+                        <li><a href="k.html">K 类术语</a></li>
+                        <li><a href="m.html">M 类术语</a></li>
+                        <li><a href="p.html">P 类术语</a></li>
+                        <li><a href="r.html">R 类术语</a></li>
+                        <li><a href="s.html">S 类术语</a></li>
+                        <li><a href="t.html">T 类术语</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的专业术语知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回术语表</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. R 类术语概述</a>
+                        <a href="#terms">2. R 类核心术语</a>
+                        <a href="#ram">RAM</a>
+                        <a href="#real-time">Real-Time</a>
+                        <a href="#rtos">RTOS</a>
+                        <a href="#real-time-scheduling">Real-Time Scheduling</a>
+                        <a href="#resource-management">Resource Management</a>
+                        <a href="#reentrancy">Reentrancy</a>
+                        <a href="#register-bank">Register Bank</a>
+                        <a href="#response-time">Response Time</a>
+                        <a href="#rom">ROM</a>
+                        <a href="#race-condition">Race Condition</a>
+                        <a href="#round-robin">Round-Robin Scheduling</a>
+                        <a href="#relationships">3. 术语之间的关系</a>
+                        <a href="#summary">4. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                        <a href="#alphabet">其他字母术语</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../introduction/real-time-system.html">实时系统</a></li>
+                        <li><a href="../introduction/what-is-rtos.html">RTOS 基础</a></li>
+                        <li><a href="../hardware/8051-memory-space.html">8051 存储空间</a></li>
+                        <li><a href="../kernel/resource-management.html">资源管理</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">术语表</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,716 @@
+
+{
+  "version": "1.0.0",
+  "site": "HRTOS Wiki",
+  "language": "zh-CN",
+  "documents": [
+    {
+      "title": "HRTOS 百科",
+      "url": "/wiki/index.html",
+      "category": "首页",
+      "summary": "HRTOS Wiki 是一个面向 8051 单片机、实时操作系统、嵌入式软件工程的技术知识库。",
+      "tags": ["HRTOS", "Wiki", "8051", "RTOS", "实时操作系统"],
+      "content": "HRTOS 8051 实时操作系统技术百科，涵盖系统架构、任务调度、中断管理、内核机制、硬件基础、开发生态、工程实践、性能测试、系统比较、发展历史和术语解释。"
+    },
+
+    {
+      "title": "基础概念",
+      "url": "/wiki/introduction/index.html",
+      "category": "基础概念",
+      "summary": "了解 HRTOS、RTOS、8051 实时操作系统以及实时系统的基本概念。",
+      "tags": ["RTOS", "HRTOS", "实时系统", "入门"],
+      "content": "实时操作系统基础知识，8051 RTOS，硬实时系统，裸机开发，操作系统基本概念。"
+    },
+    {
+      "title": "什么是 HRTOS",
+      "url": "/wiki/introduction/what-is-hrtos.html",
+      "category": "基础概念",
+      "summary": "介绍 HRTOS 的定位、设计理念、系统能力和应用方向。",
+      "tags": ["HRTOS", "8051", "操作系统"],
+      "content": "HRTOS 是面向 8051 单片机的实时操作系统，包含任务调度、时间管理、中断管理、事件、信号量、消息队列、资源管理和系统组件。"
+    },
+    {
+      "title": "什么是 RTOS",
+      "url": "/wiki/introduction/what-is-rtos.html",
+      "category": "基础概念",
+      "summary": "介绍实时操作系统 RTOS 的定义、工作机制和基本特征。",
+      "tags": ["RTOS", "实时操作系统"],
+      "content": "RTOS Real Time Operating System，实时操作系统，任务管理，调度器，优先级，响应时间，确定性。"
+    },
+    {
+      "title": "什么是 8051 RTOS",
+      "url": "/wiki/introduction/what-is-8051-rtos.html",
+      "category": "基础概念",
+      "summary": "介绍在经典 8051 和 MCS-51 单片机上运行实时操作系统的意义。",
+      "tags": ["8051", "MCS-51", "RTOS"],
+      "content": "8051 单片机，MCS-51，实时操作系统，资源限制，程序存储器，外部数据存储器，任务调度。"
+    },
+    {
+      "title": "实时系统",
+      "url": "/wiki/introduction/real-time-system.html",
+      "category": "基础概念",
+      "summary": "介绍实时系统的概念、实时性要求和典型应用。",
+      "tags": ["实时系统", "实时性"],
+      "content": "实时系统，实时响应，截止时间，确定性，响应时间，控制系统，工业控制。"
+    },
+    {
+      "title": "硬实时系统",
+      "url": "/wiki/introduction/hard-real-time.html",
+      "category": "基础概念",
+      "summary": "介绍硬实时系统、软实时系统及其设计要求。",
+      "tags": ["硬实时", "Hard Real-Time", "实时系统"],
+      "content": "Hard Real-Time，硬实时，软实时，截止时间，任务响应，时间确定性，实时调度。"
+    },
+    {
+      "title": "裸机开发与 RTOS",
+      "url": "/wiki/introduction/bare-metal-vs-rtos.html",
+      "category": "基础概念",
+      "summary": "比较裸机程序与实时操作系统在嵌入式开发中的区别。",
+      "tags": ["裸机", "RTOS", "嵌入式开发"],
+      "content": "裸机开发，Bare Metal，前后台系统，超级循环，任务调度，实时操作系统，软件架构。"
+    },
+
+    {
+      "title": "系统架构",
+      "url": "/wiki/architecture/index.html",
+      "category": "系统架构",
+      "summary": "了解实时操作系统的总体架构、执行模型和资源组织方式。",
+      "tags": ["系统架构", "内核", "设计"],
+      "content": "HRTOS 系统架构，内核架构，系统分层，任务模型，执行模型，内存模型，系统资源。"
+    },
+    {
+      "title": "内核架构",
+      "url": "/wiki/architecture/kernel-architecture.html",
+      "category": "系统架构",
+      "summary": "介绍 RTOS 内核的组成及核心模块之间的关系。",
+      "tags": ["内核", "架构"],
+      "content": "内核架构，调度器，任务管理，时间管理，中断管理，资源管理，事件管理。"
+    },
+    {
+      "title": "系统分层",
+      "url": "/wiki/architecture/system-layers.html",
+      "category": "系统架构",
+      "summary": "介绍嵌入式操作系统的分层结构及模块职责。",
+      "tags": ["系统分层", "HAL", "驱动"],
+      "content": "应用层，组件层，驱动层，硬件抽象层 HAL，操作系统内核，硬件平台。"
+    },
+    {
+      "title": "执行模型",
+      "url": "/wiki/architecture/execution-model.html",
+      "category": "系统架构",
+      "summary": "介绍实时操作系统中的任务执行和调度流程。",
+      "tags": ["执行模型", "任务"],
+      "content": "任务执行，任务切换，调度器，运行状态，阻塞，挂起，唤醒，中断。"
+    },
+    {
+      "title": "任务模型",
+      "url": "/wiki/architecture/task-model.html",
+      "category": "系统架构",
+      "summary": "介绍任务的创建、运行、等待和结束等生命周期。",
+      "tags": ["任务模型", "任务管理"],
+      "content": "任务模型，任务控制块，任务状态，任务优先级，任务调度，任务生命周期。"
+    },
+    {
+      "title": "内存模型",
+      "url": "/wiki/architecture/memory-model.html",
+      "category": "系统架构",
+      "summary": "介绍 8051 操作系统中的内存空间划分和管理方式。",
+      "tags": ["内存模型", "XDATA", "CODE"],
+      "content": "8051 内存模型，DATA，IDATA，XDATA，CODE，堆栈，内存布局，内存分配。"
+    },
+    {
+      "title": "系统资源",
+      "url": "/wiki/architecture/system-resources.html",
+      "category": "系统架构",
+      "summary": "介绍操作系统资源的类型、管理方式和使用原则。",
+      "tags": ["系统资源", "资源管理"],
+      "content": "系统资源，资源管理，内存资源，任务资源，消息队列，信号量，事件，资源分配。"
+    },
+
+    {
+      "title": "任务调度",
+      "url": "/wiki/scheduling/index.html",
+      "category": "任务调度",
+      "summary": "了解实时调度算法、任务优先级和上下文切换机制。",
+      "tags": ["任务调度", "优先级", "调度算法"],
+      "content": "实时调度，抢占式调度，优先级调度，快速任务，上下文切换，系统节拍，确定性。"
+    },
+    {
+      "title": "优先级调度",
+      "url": "/wiki/scheduling/priority-scheduling.html",
+      "category": "任务调度",
+      "summary": "介绍基于任务优先级的调度机制。",
+      "tags": ["优先级", "调度"],
+      "content": "优先级调度，任务优先级，优先级队列，调度器，高优先级任务，低优先级任务。"
+    },
+    {
+      "title": "抢占式调度",
+      "url": "/wiki/scheduling/preemptive-scheduling.html",
+      "category": "任务调度",
+      "summary": "介绍抢占式调度的工作原理和适用场景。",
+      "tags": ["抢占式调度", "Preemptive"],
+      "content": "抢占式调度，任务抢占，优先级，实时响应，任务切换，调度延迟。"
+    },
+    {
+      "title": "任务优先级",
+      "url": "/wiki/scheduling/task-priority.html",
+      "category": "任务调度",
+      "summary": "介绍任务优先级的定义、分配和设计原则。",
+      "tags": ["任务优先级", "实时调度"],
+      "content": "任务优先级，优先级反转，优先级分配，高优先级，低优先级，实时任务。"
+    },
+    {
+      "title": "上下文切换",
+      "url": "/wiki/scheduling/context-switch.html",
+      "category": "任务调度",
+      "summary": "介绍任务上下文保存、恢复和切换过程。",
+      "tags": ["上下文切换", "Context Switch"],
+      "content": "上下文切换，寄存器保存，堆栈，程序计数器，任务切换，调度开销。"
+    },
+    {
+      "title": "快速任务",
+      "url": "/wiki/scheduling/fast-task.html",
+      "category": "任务调度",
+      "summary": "介绍快速任务的设计目的及其与普通任务的区别。",
+      "tags": ["快速任务", "Fast Task"],
+      "content": "快速任务，快速响应，任务优先级，中断响应，实时调度，执行效率。"
+    },
+    {
+      "title": "系统节拍",
+      "url": "/wiki/scheduling/time-tick.html",
+      "category": "任务调度",
+      "summary": "介绍操作系统系统节拍和定时调度机制。",
+      "tags": ["系统节拍", "Timer", "定时器"],
+      "content": "系统节拍，Timer Tick，定时器，中断，时间片，任务延时，时间管理。"
+    },
+    {
+      "title": "调度确定性",
+      "url": "/wiki/scheduling/scheduling-determinism.html",
+      "category": "任务调度",
+      "summary": "介绍实时调度中的确定性及其影响因素。",
+      "tags": ["确定性", "实时调度"],
+      "content": "调度确定性，执行时间，响应时间，最坏执行时间 WCET，任务优先级，实时性能。"
+    },
+
+    {
+      "title": "中断管理",
+      "url": "/wiki/interrupt/index.html",
+      "category": "中断管理",
+      "summary": "介绍单片机中断机制、中断优先级和实时响应。",
+      "tags": ["中断", "ISR", "响应时间"],
+      "content": "8051 中断系统，中断管理，中断服务程序 ISR，中断嵌套，中断优先级，实时响应。"
+    },
+    {
+      "title": "中断基础",
+      "url": "/wiki/interrupt/interrupt-basics.html",
+      "category": "中断管理",
+      "summary": "介绍 8051 单片机中断系统的基本原理。",
+      "tags": ["中断基础", "8051"],
+      "content": "8051 中断，中断向量，中断请求，中断响应，中断服务程序，外部中断，定时器中断。"
+    },
+    {
+      "title": "中断优先级",
+      "url": "/wiki/interrupt/interrupt-priority.html",
+      "category": "中断管理",
+      "summary": "介绍中断优先级的配置和管理。",
+      "tags": ["中断优先级", "ISR"],
+      "content": "中断优先级，8051 中断控制，中断嵌套，高优先级中断，低优先级中断。"
+    },
+    {
+      "title": "中断延迟",
+      "url": "/wiki/interrupt/interrupt-latency.html",
+      "category": "中断管理",
+      "summary": "介绍中断延迟的概念、影响因素和测量方法。",
+      "tags": ["中断延迟", "实时响应"],
+      "content": "中断延迟，Interrupt Latency，中断响应时间，CPU 响应，实时性能，时序分析。"
+    },
+    {
+      "title": "嵌套中断",
+      "url": "/wiki/interrupt/nested-interrupt.html",
+      "category": "中断管理",
+      "summary": "介绍嵌套中断机制及其设计注意事项。",
+      "tags": ["嵌套中断", "中断管理"],
+      "content": "嵌套中断，中断优先级，中断重入，寄存器保护，临界区，中断安全。"
+    },
+    {
+      "title": "中断服务程序与任务",
+      "url": "/wiki/interrupt/isr-and-task.html",
+      "category": "中断管理",
+      "summary": "介绍 ISR 与普通任务之间的协作关系。",
+      "tags": ["ISR", "任务", "中断"],
+      "content": "中断服务程序 ISR，任务通信，事件通知，消息队列，中断上下文，任务上下文。"
+    },
+    {
+      "title": "中断与任务调度",
+      "url": "/wiki/interrupt/interrupt-scheduling.html",
+      "category": "中断管理",
+      "summary": "介绍中断事件对任务调度和任务唤醒的影响。",
+      "tags": ["中断调度", "任务唤醒"],
+      "content": "中断调度，任务唤醒，中断退出，调度器，实时响应，中断与任务协作。"
+    },
+
+    {
+      "title": "内核机制",
+      "url": "/wiki/kernel/index.html",
+      "category": "内核机制",
+      "summary": "介绍操作系统内核提供的任务、时间、通信和资源管理机制。",
+      "tags": ["内核", "任务管理", "资源管理"],
+      "content": "RTOS 内核，任务管理，时间管理，事件，信号量，互斥锁，消息队列，邮箱，内存管理。"
+    },
+    {
+      "title": "任务管理",
+      "url": "/wiki/kernel/task-management.html",
+      "category": "内核机制",
+      "summary": "介绍操作系统中的任务创建、管理和调度。",
+      "tags": ["任务管理", "Task"],
+      "content": "任务创建，任务删除，任务状态，任务控制块，任务调度，任务优先级。"
+    },
+    {
+      "title": "时间管理",
+      "url": "/wiki/kernel/time-management.html",
+      "category": "内核机制",
+      "summary": "介绍延时、定时和系统时间管理机制。",
+      "tags": ["时间管理", "Delay", "Timer"],
+      "content": "时间管理，任务延时，系统节拍，定时器，超时等待，时间精度。"
+    },
+    {
+      "title": "事件机制",
+      "url": "/wiki/kernel/event.html",
+      "category": "内核机制",
+      "summary": "介绍事件通知和任务同步机制。",
+      "tags": ["事件", "Event", "任务同步"],
+      "content": "事件机制，事件标志，事件等待，事件通知，任务同步，中断通知。"
+    },
+    {
+      "title": "信号量",
+      "url": "/wiki/kernel/semaphore.html",
+      "category": "内核机制",
+      "summary": "介绍信号量的原理、类型和典型使用场景。",
+      "tags": ["信号量", "Semaphore"],
+      "content": "信号量，二值信号量，计数信号量，任务同步，资源管理，任务等待。"
+    },
+    {
+      "title": "互斥锁",
+      "url": "/wiki/kernel/mutex.html",
+      "category": "内核机制",
+      "summary": "介绍互斥锁及其在共享资源保护中的应用。",
+      "tags": ["互斥锁", "Mutex"],
+      "content": "互斥锁，Mutex，临界资源，资源保护，任务同步，优先级反转。"
+    },
+    {
+      "title": "消息队列",
+      "url": "/wiki/kernel/message-queue.html",
+      "category": "内核机制",
+      "summary": "介绍消息队列的工作原理和任务间通信方式。",
+      "tags": ["消息队列", "Message Queue"],
+      "content": "消息队列，任务通信，消息发送，消息接收，数据传递，异步通信。"
+    },
+    {
+      "title": "邮箱机制",
+      "url": "/wiki/kernel/mailbox.html",
+      "category": "内核机制",
+      "summary": "介绍邮箱机制及其在嵌入式系统中的应用。",
+      "tags": ["邮箱", "Mailbox"],
+      "content": "邮箱机制，消息传递，任务通信，指针传递，异步通信。"
+    },
+    {
+      "title": "资源管理",
+      "url": "/wiki/kernel/resource-management.html",
+      "category": "内核机制",
+      "summary": "介绍内核资源的申请、释放和管理。",
+      "tags": ["资源管理", "Resource"],
+      "content": "资源管理，资源申请，资源释放，共享资源，资源分配，资源冲突。"
+    },
+    {
+      "title": "内存管理",
+      "url": "/wiki/kernel/memory-management.html",
+      "category": "内核机制",
+      "summary": "介绍嵌入式实时操作系统的内存管理方式。",
+      "tags": ["内存管理", "Memory"],
+      "content": "内存管理，静态内存，动态内存，内存池，XDATA，内存分配，内存碎片。"
+    },
+
+    {
+      "title": "硬件基础",
+      "url": "/wiki/hardware/index.html",
+      "category": "硬件基础",
+      "summary": "介绍 8051 单片机架构、存储空间和开发工具链。",
+      "tags": ["8051", "硬件", "Keil C51"],
+      "content": "MCS-51，8051 单片机，STC 单片机，存储器，CODE，XDATA，IDATA，Keil C51。"
+    },
+    {
+      "title": "MCS-51 架构",
+      "url": "/wiki/hardware/mcs51-architecture.html",
+      "category": "硬件基础",
+      "summary": "介绍 MCS-51 微控制器的内部结构和基本工作原理。",
+      "tags": ["MCS-51", "8051", "CPU"],
+      "content": "MCS-51 架构，8051 CPU，寄存器，定时器，串口，中断，存储器。"
+    },
+    {
+      "title": "8051 存储空间",
+      "url": "/wiki/hardware/8051-memory-space.html",
+      "category": "硬件基础",
+      "summary": "介绍 8051 单片机的内部和外部存储空间。",
+      "tags": ["8051", "存储空间", "内存"],
+      "content": "8051 存储空间，DATA，IDATA，XDATA，CODE，内部 RAM，外部 RAM，程序存储器。"
+    },
+    {
+      "title": "CODE 程序存储器",
+      "url": "/wiki/hardware/code-memory.html",
+      "category": "硬件基础",
+      "summary": "介绍 8051 CODE 空间及程序存储器的使用。",
+      "tags": ["CODE", "ROM", "Flash"],
+      "content": "CODE，程序存储器，ROM，Flash，代码空间，程序存储器寻址。"
+    },
+    {
+      "title": "XDATA 外部数据存储器",
+      "url": "/wiki/hardware/xdata-memory.html",
+      "category": "硬件基础",
+      "summary": "介绍 XDATA 空间及其在 8051 操作系统中的应用。",
+      "tags": ["XDATA", "外部 RAM"],
+      "content": "XDATA，外部数据存储器，外部 RAM，数据空间，内存池，8051 内存布局。"
+    },
+    {
+      "title": "IDATA 内部数据存储器",
+      "url": "/wiki/hardware/idata-memory.html",
+      "category": "硬件基础",
+      "summary": "介绍 IDATA 内部间接寻址空间及其特点。",
+      "tags": ["IDATA", "内部 RAM"],
+      "content": "IDATA，内部 RAM，间接寻址，8051 存储器，内部数据空间。"
+    },
+    {
+      "title": "STC 单片机",
+      "url": "/wiki/hardware/stc-mcu.html",
+      "category": "硬件基础",
+      "summary": "介绍 STC 系列单片机及其在 8051 开发中的应用。",
+      "tags": ["STC", "单片机", "8051"],
+      "content": "STC 单片机，STC12，STC15，STC8，8051 兼容单片机，定时器，中断，串口。"
+    },
+    {
+      "title": "Keil C51 开发环境",
+      "url": "/wiki/hardware/keil-c51.html",
+      "category": "硬件基础",
+      "summary": "介绍 Keil C51 编译器和 8051 项目开发流程。",
+      "tags": ["Keil", "C51", "编译器"],
+      "content": "Keil C51，µVision，编译器，链接器，目标文件，LIB 库，8051 项目开发。"
+    },
+
+    {
+      "title": "开发生态",
+      "url": "/wiki/ecosystem/index.html",
+      "category": "开发生态",
+      "summary": "介绍 HRTOS 配套工具、通信协议、驱动和应用组件。",
+      "tags": ["HRTOS", "开发生态", "组件"],
+      "content": "HRTOS Shell，Modbus RTU，HRTOS COOP，设备驱动，传感器驱动，应用组件。"
+    },
+    {
+      "title": "HRTOS Shell",
+      "url": "/wiki/ecosystem/hrtos-shell.html",
+      "category": "开发生态",
+      "summary": "介绍 HRTOS Shell 命令行交互和系统调试功能。",
+      "tags": ["Shell", "命令行", "调试"],
+      "content": "HRTOS Shell，help，version，task，wait，msg，串口终端，命令行调试。"
+    },
+    {
+      "title": "Modbus RTU",
+      "url": "/wiki/ecosystem/modbus-rtu.html",
+      "category": "开发生态",
+      "summary": "介绍 Modbus RTU 通信协议及其在嵌入式设备中的应用。",
+      "tags": ["Modbus", "RTU", "通信协议"],
+      "content": "Modbus RTU，RS485，CRC16，功能码 FC01，FC03，FC05，FC06，FC10，工业通信。"
+    },
+    {
+      "title": "HRTOS COOP",
+      "url": "/wiki/ecosystem/hrtos-coop.html",
+      "category": "开发生态",
+      "summary": "介绍面向资源受限 8051 芯片的协作式操作系统方案。",
+      "tags": ["COOP", "协作式调度", "8051"],
+      "content": "HRTOS COOP，协作式调度，低资源单片机，89C52RC，任务切换，资源受限系统。"
+    },
+    {
+      "title": "设备驱动",
+      "url": "/wiki/ecosystem/device-driver.html",
+      "category": "开发生态",
+      "summary": "介绍嵌入式设备驱动的组织方式和设计原则。",
+      "tags": ["设备驱动", "Driver", "HAL"],
+      "content": "设备驱动，驱动程序，硬件抽象层，UART，GPIO，定时器，外设接口。"
+    },
+    {
+      "title": "传感器驱动",
+      "url": "/wiki/ecosystem/sensor-driver.html",
+      "category": "开发生态",
+      "summary": "介绍常见传感器的驱动设计和数据采集方法。",
+      "tags": ["传感器", "驱动", "数据采集"],
+      "content": "传感器驱动，红外遥控，MQ-2，光敏传感器，火焰传感器，人体红外，HX711，霍尔传感器。"
+    },
+    {
+      "title": "应用组件",
+      "url": "/wiki/ecosystem/application-components.html",
+      "category": "开发生态",
+      "summary": "介绍可复用嵌入式应用组件的组织与集成。",
+      "tags": ["应用组件", "Components"],
+      "content": "应用组件，HRTOS Components，模块化设计，代码复用，事件测试，队列测试，资源测试。"
+    },
+
+    {
+      "title": "工程实践",
+      "url": "/wiki/engineering/index.html",
+      "category": "工程实践",
+      "summary": "介绍基于实时操作系统的项目组织、任务设计和系统集成。",
+      "tags": ["工程实践", "项目开发", "嵌入式"],
+      "content": "工程实践，项目结构，任务设计，堆栈设计，资源规划，调试，系统集成。"
+    },
+    {
+      "title": "项目结构",
+      "url": "/wiki/engineering/project-structure.html",
+      "category": "工程实践",
+      "summary": "介绍嵌入式项目的目录组织和模块划分。",
+      "tags": ["项目结构", "工程组织"],
+      "content": "项目结构，目录组织，源码，头文件，LIB，BSP，APP，Components，Examples。"
+    },
+    {
+      "title": "任务设计",
+      "url": "/wiki/engineering/task-design.html",
+      "category": "工程实践",
+      "summary": "介绍实时任务的划分、优先级和执行周期设计。",
+      "tags": ["任务设计", "任务调度"],
+      "content": "任务设计，任务划分，优先级，周期任务，事件驱动，阻塞等待，任务通信。"
+    },
+    {
+      "title": "堆栈设计",
+      "url": "/wiki/engineering/stack-design.html",
+      "category": "工程实践",
+      "summary": "介绍 8051 堆栈空间规划及其设计注意事项。",
+      "tags": ["堆栈", "Stack", "内存"],
+      "content": "堆栈设计，Stack，SP，堆栈溢出，函数调用，中断嵌套，任务堆栈。"
+    },
+    {
+      "title": "资源规划",
+      "url": "/wiki/engineering/resource-planning.html",
+      "category": "工程实践",
+      "summary": "介绍嵌入式系统中的内存、任务和内核资源规划。",
+      "tags": ["资源规划", "内存管理"],
+      "content": "资源规划，RAM，XDATA，CODE，任务数量，消息队列，资源池，内存布局。"
+    },
+    {
+      "title": "系统调试",
+      "url": "/wiki/engineering/debugging.html",
+      "category": "工程实践",
+      "summary": "介绍实时操作系统的调试方法和故障定位。",
+      "tags": ["调试", "Debug"],
+      "content": "系统调试，串口调试，Shell，任务状态，断点，日志，故障排查，系统监控。"
+    },
+    {
+      "title": "系统集成",
+      "url": "/wiki/engineering/system-integration.html",
+      "category": "工程实践",
+      "summary": "介绍操作系统、驱动和应用程序的集成方法。",
+      "tags": ["系统集成", "工程开发"],
+      "content": "系统集成，HRTOS LIB，头文件，驱动，应用组件，Keil 工程，系统移植。"
+    },
+
+    {
+      "title": "性能分析",
+      "url": "/wiki/performance/index.html",
+      "category": "性能分析",
+      "summary": "介绍实时操作系统性能指标、测量方法和压力测试。",
+      "tags": ["性能", "Benchmark", "实时响应"],
+      "content": "实时性能，任务切换时间，中断响应时间，压力测试，基准测试，CPU 占用率。"
+    },
+    {
+      "title": "实时性能",
+      "url": "/wiki/performance/real-time-performance.html",
+      "category": "性能分析",
+      "summary": "介绍实时操作系统的主要性能指标和评价方法。",
+      "tags": ["实时性能", "性能指标"],
+      "content": "实时性能，响应时间，执行时间，调度延迟，确定性，最坏执行时间。"
+    },
+    {
+      "title": "上下文切换性能测量",
+      "url": "/wiki/performance/context-switch-measurement.html",
+      "category": "性能分析",
+      "summary": "介绍任务上下文切换时间的测量方法。",
+      "tags": ["上下文切换", "性能测试"],
+      "content": "上下文切换测量，任务切换耗时，CPU 时钟，定时器，性能测试，微秒。"
+    },
+    {
+      "title": "中断响应性能",
+      "url": "/wiki/performance/interrupt-response.html",
+      "category": "性能分析",
+      "summary": "介绍中断响应时间的测试和分析。",
+      "tags": ["中断响应", "性能"],
+      "content": "中断响应时间，ISR，实时响应，中断延迟，测试，性能分析。"
+    },
+    {
+      "title": "压力测试",
+      "url": "/wiki/performance/stress-testing.html",
+      "category": "性能分析",
+      "summary": "介绍操作系统长期运行和高负载条件下的稳定性测试。",
+      "tags": ["压力测试", "稳定性"],
+      "content": "压力测试，长期运行，稳定性测试，任务调度，内存管理，资源竞争，异常检测。"
+    },
+    {
+      "title": "性能基准测试",
+      "url": "/wiki/performance/benchmark.html",
+      "category": "性能分析",
+      "summary": "介绍实时操作系统性能基准测试及结果分析。",
+      "tags": ["Benchmark", "性能基准"],
+      "content": "性能基准测试，Benchmark，任务切换，调度延迟，中断响应，CPU 性能，测试报告。"
+    },
+
+    {
+      "title": "系统比较",
+      "url": "/wiki/comparison/index.html",
+      "category": "系统比较",
+      "summary": "从技术架构、资源需求和应用场景比较不同嵌入式系统方案。",
+      "tags": ["系统比较", "RTOS", "8051"],
+      "content": "裸机与 RTOS，8051 RTOS 生态，RTOS 选择，嵌入式系统比较。"
+    },
+    {
+      "title": "裸机开发与 RTOS 比较",
+      "url": "/wiki/comparison/bare-metal-vs-rtos.html",
+      "category": "系统比较",
+      "summary": "从软件架构、任务管理和系统维护角度比较两种开发方式。",
+      "tags": ["裸机", "RTOS", "比较"],
+      "content": "Bare Metal，裸机程序，超级循环，RTOS，任务调度，系统复杂度，软件维护。"
+    },
+    {
+      "title": "8051 RTOS 生态",
+      "url": "/wiki/comparison/8051-rtos-landscape.html",
+      "category": "系统比较",
+      "summary": "介绍 8051 平台实时操作系统的发展和生态情况。",
+      "tags": ["8051 RTOS", "操作系统生态"],
+      "content": "8051 RTOS，MCS-51 操作系统，HRTOS，CMX-RTX，嵌入式实时操作系统，生态比较。"
+    },
+    {
+      "title": "RTOS 选型",
+      "url": "/wiki/comparison/rtos-selection.html",
+      "category": "系统比较",
+      "summary": "介绍嵌入式实时操作系统的选型因素和评估方法。",
+      "tags": ["RTOS 选型", "系统选择"],
+      "content": "RTOS 选型，硬件平台，内存资源，任务数量，实时性能，开发工具，技术支持，维护。"
+    },
+
+    {
+      "title": "发展历史",
+      "url": "/wiki/history/index.html",
+      "category": "发展历史",
+      "summary": "记录 HRTOS 和 8051 实时操作系统相关的发展历程。",
+      "tags": ["历史", "HRTOS", "发展"],
+      "content": "HRTOS 发展历史，8051，实时操作系统，版本演进，项目起源，技术发展。"
+    },
+    {
+      "title": "项目起源",
+      "url": "/wiki/history/project-origin.html",
+      "category": "发展历史",
+      "summary": "介绍 HRTOS 项目的起源和最初的设计目标。",
+      "tags": ["项目起源", "HRTOS"],
+      "content": "HRTOS 项目起源，2017，8051 实时操作系统，项目定位，设计初衷。"
+    },
+    {
+      "title": "开发历程",
+      "url": "/wiki/history/development-history.html",
+      "category": "发展历史",
+      "summary": "介绍 HRTOS 的开发过程、技术演进和持续维护。",
+      "tags": ["开发历程", "持续维护"],
+      "content": "HRTOS 开发历程，2017，版本迭代，技术改进，文档建设，驱动开发，组件建设。"
+    },
+    {
+      "title": "版本历史",
+      "url": "/wiki/history/version-history.html",
+      "category": "发展历史",
+      "summary": "记录 HRTOS 不同版本的功能和改进。",
+      "tags": ["版本历史", "版本更新"],
+      "content": "HRTOS 版本历史，V3.20，V4.0.0，LTS，功能更新，系统维护，版本发布。"
+    },
+    {
+      "title": "HRTOS 4.0",
+      "url": "/wiki/history/hrtos-4.html",
+      "category": "发展历史",
+      "summary": "介绍 HRTOS 4.0 的设计方向、版本定位和主要变化。",
+      "tags": ["HRTOS 4.0", "V4.0.0"],
+      "content": "HRTOS 4.0，V4.0.0 LTS，8051，系统稳定性，内核改进，产品化，文档体系。"
+    },
+
+    {
+      "title": "术语表",
+      "url": "/wiki/glossary/index.html",
+      "category": "术语表",
+      "summary": "收录嵌入式开发、8051 单片机和实时操作系统常用术语。",
+      "tags": ["术语", "Glossary", "技术词汇"],
+      "content": "RTOS，ISR，CPU，RAM，ROM，CODE，XDATA，IDATA，任务，调度器，实时性，嵌入式术语。"
+    },
+    {
+      "title": "A 类术语",
+      "url": "/wiki/glossary/a.html",
+      "category": "术语表",
+      "summary": "收录以 A 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "A"],
+      "content": "API，Application，Architecture，Assembly，Asynchronous，嵌入式技术词汇。"
+    },
+    {
+      "title": "C 类术语",
+      "url": "/wiki/glossary/c.html",
+      "category": "术语表",
+      "summary": "收录以 C 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "C"],
+      "content": "CPU，CODE，C51，Context，Context Switch，Cooperative Scheduling，技术词汇。"
+    },
+    {
+      "title": "I 类术语",
+      "url": "/wiki/glossary/i.html",
+      "category": "术语表",
+      "summary": "收录以 I 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "I"],
+      "content": "IDATA，ISR，Interrupt，Interrupt Latency，Interrupt Priority，技术词汇。"
+    },
+    {
+      "title": "K 类术语",
+      "url": "/wiki/glossary/k.html",
+      "category": "术语表",
+      "summary": "收录以 K 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "K"],
+      "content": "Kernel，Kernel Architecture，Kernel Object，Kernel Resource，技术词汇。"
+    },
+    {
+      "title": "M 类术语",
+      "url": "/wiki/glossary/m.html",
+      "category": "术语表",
+      "summary": "收录以 M 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "M"],
+      "content": "MCS-51，Memory，Mutex，Message Queue，Modbus，Microcontroller，技术词汇。"
+    },
+    {
+      "title": "P 类术语",
+      "url": "/wiki/glossary/p.html",
+      "category": "术语表",
+      "summary": "收录以 P 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "P"],
+      "content": "Priority，Preemption，Preemptive Scheduling，Program Counter，技术词汇。"
+    },
+    {
+      "title": "R 类术语",
+      "url": "/wiki/glossary/r.html",
+      "category": "术语表",
+      "summary": "收录以 R 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "R"],
+      "content": "RTOS，Real-Time，Real-Time System，Real-Time Scheduling，Resource，技术词汇。"
+    },
+    {
+      "title": "S 类术语",
+      "url": "/wiki/glossary/s.html",
+      "category": "术语表",
+      "summary": "收录以 S 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "S"],
+      "content": "Scheduler，Scheduling，Semaphore，Stack，System Tick，Synchronization，技术词汇。"
+    },
+    {
+      "title": "T 类术语",
+      "url": "/wiki/glossary/t.html",
+      "category": "术语表",
+      "summary": "收录以 T 开头的嵌入式和操作系统技术术语。",
+      "tags": ["术语", "T"],
+      "content": "Task，Task Control Block，Task Priority，Timer，Time Tick，技术词汇。"
+    }
+  ]
+}

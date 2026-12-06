@@ -1,0 +1,723 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>中断机制 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="HRTOS Encyclopedia 中断机制专题，介绍 8051 中断基础、中断优先级、中断嵌套、ISR 与任务协作、中断调度及中断响应延迟等实时系统知识。">
+
+    <meta name="keywords"
+          content="HRTOS,8051 RTOS,中断机制,Interrupt,ISR,中断优先级,中断嵌套,中断响应延迟,实时操作系统">
+
+    <link rel="canonical"
+          href="https://hrtos.com/wiki/interrupt/">
+
+    <link rel="stylesheet"
+          href="../assets/css/wiki.css">
+
+</head>
+
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="container header-inner">
+
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">H</span>
+            <span>
+                HRTOS
+                <small>ENCYCLOPEDIA</small>
+            </span>
+        </a>
+
+        <nav class="nav">
+            <a href="../index.html">百科首页</a>
+            <a href="../index.html#topics">知识分类</a>
+            <a href="https://hrtos.com/" target="_blank" rel="noopener">
+                官方网站
+            </a>
+            <a href="https://hrtos.com/download/index.html"
+               target="_blank" rel="noopener">
+                下载中心
+            </a>
+        </nav>
+
+    </div>
+</header>
+
+
+<!-- Category Header -->
+<section class="category-header">
+    <div class="container">
+
+        <div class="breadcrumb">
+            <a href="../index.html">百科首页</a>
+            <span class="separator">/</span>
+            <span>中断机制</span>
+        </div>
+
+        <div class="category-label">
+            INTERRUPT SYSTEM & ISR ENGINEERING
+        </div>
+
+        <h1>中断机制</h1>
+
+        <p>
+            从 8051 硬件中断体系、中断优先级与中断嵌套，
+            到 ISR 与任务协作、中断调度和响应延迟分析，
+            理解实时操作系统如何响应硬件事件，
+            掌握中断上下文与任务执行之间的协作机制。
+        </p>
+
+        <div style="margin-top:18px;">
+            <span class="tag">8051 / MCS-51</span>
+            <span class="tag">Interrupt & ISR</span>
+            <span class="tag">Real-Time Response</span>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- Main Content -->
+<main class="page-container">
+
+
+    <!-- Introduction -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>专题概述</h2>
+                <p>Overview</p>
+            </div>
+        </div>
+
+        <div class="about-panel">
+
+            <h2>从硬件中断到实时任务响应</h2>
+
+            <p>
+                中断是微控制器响应外部事件和内部硬件事件的重要机制。
+                当定时器、串口、外部引脚或其他外设产生中断请求时，
+                处理器可以暂停当前执行流程，
+                转而执行对应的中断服务程序（ISR）。
+            </p>
+
+            <p style="margin-top:12px;">
+                在实时操作系统中，中断不仅负责快速响应硬件事件，
+                还需要与任务调度、事件通知和系统资源管理进行协调。
+                中断处理方式会影响任务唤醒延迟、
+                系统响应时间以及整体运行确定性。
+            </p>
+
+            <p style="margin-top:12px;">
+                对于 8051 / MCS-51 微控制器，
+                开发者需要理解硬件中断优先级、
+                中断嵌套和现场保护机制，
+                并明确 ISR 与普通任务之间的执行边界。
+                合理设计中断处理流程，
+                是构建稳定实时系统的重要基础。
+            </p>
+
+            <div class="divider"></div>
+
+            <div class="about-links">
+                <a href="../architecture/index.html">系统架构 →</a>
+                <a href="../scheduling/index.html">任务调度 →</a>
+                <a href="../performance/index.html">性能分析 →</a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Interrupt Basics -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>中断基础</h2>
+                <p>Interrupt Basics</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="interrupt-basics.html"
+               class="category-card">
+
+                <div class="category-number">01 / INTERRUPT BASICS</div>
+
+                <h3>8051 中断基础</h3>
+
+                <p>
+                    介绍 8051 中断源、中断请求、
+                    中断响应过程、中断向量以及
+                    中断服务程序的基本工作原理。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Interrupt Priority -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>中断优先级</h2>
+                <p>Interrupt Priority</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="interrupt-priority.html"
+               class="category-card">
+
+                <div class="category-number">02 / INTERRUPT PRIORITY</div>
+
+                <h3>中断优先级机制</h3>
+
+                <p>
+                    介绍 8051 中断优先级的基本机制、
+                    优先级仲裁、中断响应顺序，
+                    以及不同优先级中断之间的执行关系。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Nested Interrupt -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>中断嵌套</h2>
+                <p>Nested Interrupt</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="nested-interrupt.html"
+               class="category-card">
+
+                <div class="category-number">03 / NESTED INTERRUPT</div>
+
+                <h3>中断嵌套机制</h3>
+
+                <p>
+                    介绍中断嵌套的执行条件、
+                    优先级约束、现场保护与栈空间消耗，
+                    分析嵌套中断对系统实时性和稳定性的影响。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ISR and Task -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>ISR 与任务协作</h2>
+                <p>ISR and Task Interaction</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="isr-and-task.html"
+               class="category-card">
+
+                <div class="category-number">04 / ISR AND TASK</div>
+
+                <h3>中断服务程序与任务</h3>
+
+                <p>
+                    介绍 ISR 与普通任务的执行上下文、
+                    职责边界和协作方式，
+                    理解中断如何通过事件与消息机制通知任务。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Interrupt Scheduling -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>中断与任务调度</h2>
+                <p>Interrupt Scheduling</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="interrupt-scheduling.html"
+               class="category-card">
+
+                <div class="category-number">05 / INTERRUPT SCHEDULING</div>
+
+                <h3>中断与任务调度机制</h3>
+
+                <p>
+                    介绍中断触发任务就绪、
+                    调度请求处理、中断退出与任务切换之间的关系，
+                    理解实时操作系统的中断调度边界。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Interrupt Latency -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>中断响应延迟</h2>
+                <p>Interrupt Latency</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="interrupt-latency.html"
+               class="category-card">
+
+                <div class="category-number">06 / INTERRUPT LATENCY</div>
+
+                <h3>中断响应延迟分析</h3>
+
+                <p>
+                    介绍中断响应延迟的定义、
+                    影响因素与测量方法，
+                    分析处理器状态、中断屏蔽及系统执行开销
+                    对实时响应能力的影响。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Interrupt Processing Workflow -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>中断处理与任务协作流程</h2>
+                <p>Interrupt Processing Workflow</p>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <p>
+                在实时操作系统中，
+                一个典型的中断处理过程包括硬件事件触发、
+                中断响应、ISR 执行、任务通知、
+                调度处理以及任务恢复执行等阶段。
+            </p>
+
+            <div class="popular-list"
+                 style="margin-top:18px;">
+
+                <div class="popular-item">
+                    <strong>01. 硬件事件</strong>
+                    <span>定时器、串口或外部引脚产生中断请求</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>02. 中断响应</strong>
+                    <span>处理器响应中断并进入对应中断服务程序</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>03. ISR 执行</strong>
+                    <span>完成必要的硬件处理与状态更新</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>04. 任务通知</strong>
+                    <span>通过系统允许的机制通知相关任务</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>05. 调度处理</strong>
+                    <span>在允许的调度边界处理任务切换请求</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>06. 任务执行</strong>
+                    <span>由就绪任务完成后续应用逻辑</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ISR Engineering -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>中断工程设计原则</h2>
+                <p>ISR Engineering Principles</p>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <p>
+                中断设计需要兼顾响应速度、
+                执行时间、现场保护、资源访问安全
+                以及任务调度的一致性。
+                对资源有限的 8051 系统而言，
+                中断处理的规范性尤为重要。
+            </p>
+
+            <div class="popular-list"
+                 style="margin-top:18px;">
+
+                <div class="popular-item">
+                    <strong>01. 控制 ISR 执行时间</strong>
+                    <span>只处理必要的硬件操作，避免耗时业务逻辑</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>02. 合理设置优先级</strong>
+                    <span>根据事件紧急程度安排中断优先级</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>03. 控制嵌套深度</strong>
+                    <span>评估现场保护成本与栈空间使用情况</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>04. 明确 API 调用边界</strong>
+                    <span>区分中断上下文与任务上下文允许的操作</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>05. 关注响应延迟</strong>
+                    <span>通过测量与测试验证中断响应能力</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Learning Path -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>推荐阅读顺序</h2>
+                <p>Recommended Reading Path</p>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <p>
+                建议从 8051 硬件中断基础开始，
+                逐步学习优先级、嵌套机制与 ISR 和任务之间的协作，
+                最后理解中断调度及实时响应延迟。
+            </p>
+
+            <div class="popular-list"
+                 style="margin-top:18px;">
+
+                <a href="interrupt-basics.html"
+                   class="popular-item">
+                    <strong>01. 8051 中断基础</strong>
+                    <span>理解硬件中断</span>
+                </a>
+
+                <a href="interrupt-priority.html"
+                   class="popular-item">
+                    <strong>02. 中断优先级机制</strong>
+                    <span>理解优先级</span>
+                </a>
+
+                <a href="nested-interrupt.html"
+                   class="popular-item">
+                    <strong>03. 中断嵌套机制</strong>
+                    <span>理解嵌套执行</span>
+                </a>
+
+                <a href="isr-and-task.html"
+                   class="popular-item">
+                    <strong>04. 中断服务程序与任务</strong>
+                    <span>理解上下文协作</span>
+                </a>
+
+                <a href="interrupt-scheduling.html"
+                   class="popular-item">
+                    <strong>05. 中断与任务调度机制</strong>
+                    <span>理解调度边界</span>
+                </a>
+
+                <a href="interrupt-latency.html"
+                   class="popular-item">
+                    <strong>06. 中断响应延迟分析</strong>
+                    <span>分析实时响应</span>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Related Topics -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>相关知识领域</h2>
+                <p>Related Knowledge Areas</p>
+            </div>
+        </div>
+
+        <div class="article-list">
+
+            <a href="../introduction/index.html"
+               class="article-list-item">
+
+                <h3>实时操作系统基础</h3>
+
+                <p>
+                    了解实时系统、RTOS 与 8051 操作系统的基本概念。
+                </p>
+
+            </a>
+
+
+            <a href="../architecture/index.html"
+               class="article-list-item">
+
+                <h3>系统架构</h3>
+
+                <p>
+                    理解内核结构、执行模型和任务运行机制。
+                </p>
+
+            </a>
+
+
+            <a href="../scheduling/index.html"
+               class="article-list-item">
+
+                <h3>任务调度</h3>
+
+                <p>
+                    学习优先级调度、抢占机制、
+                    快速任务与上下文切换。
+                </p>
+
+            </a>
+
+
+            <a href="../kernel/index.html"
+               class="article-list-item">
+
+                <h3>内核功能</h3>
+
+                <p>
+                    了解任务管理、事件通知、
+                    消息队列与系统资源管理。
+                </p>
+
+            </a>
+
+
+            <a href="../hardware/index.html"
+               class="article-list-item">
+
+                <h3>硬件基础</h3>
+
+                <p>
+                    了解 MCS-51 架构、存储器组织与硬件资源。
+                </p>
+
+            </a>
+
+
+            <a href="../performance/index.html"
+               class="article-list-item">
+
+                <h3>性能分析</h3>
+
+                <p>
+                    研究中断响应时间、上下文切换
+                    与实时性能测试。
+                </p>
+
+            </a>
+
+
+            <a href="../engineering/index.html"
+               class="article-list-item">
+
+                <h3>工程实践</h3>
+
+                <p>
+                    学习系统调试、资源规划和嵌入式工程集成。
+                </p>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- About -->
+    <section class="section">
+
+        <div class="about-panel">
+
+            <h2>关于 HRTOS Encyclopedia</h2>
+
+            <p>
+                HRTOS Encyclopedia 是面向 8051 / MCS-51
+                嵌入式实时操作系统领域的专业知识库，
+                涵盖操作系统基础、内核架构、任务调度、
+                中断管理、系统生态、工程实践与性能分析等内容。
+            </p>
+
+            <p style="margin-top:12px;">
+                中断机制专题重点介绍硬件中断与 RTOS
+                内核之间的协作关系，
+                帮助开发者理解 ISR 执行、
+                任务通知、调度边界与实时响应等关键技术。
+            </p>
+
+            <div class="about-links">
+
+                <a href="../index.html">
+                    返回百科首页 →
+                </a>
+
+                <a href="https://hrtos.com/"
+                   target="_blank" rel="noopener">
+                    HRTOS 官方网站 →
+                </a>
+
+                <a href="https://hrtos.com/download/index.html"
+                   target="_blank" rel="noopener">
+                    下载中心 →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- Footer -->
+<footer class="footer">
+
+    <div class="container footer-inner">
+
+        <div>
+            <strong>HRTOS Encyclopedia</strong>
+            <p>
+                8051 / MCS-51 Embedded Real-Time Operating System
+                Knowledge Base
+            </p>
+            <p>
+                Copyright © HRTOS. All Rights Reserved.
+            </p>
+        </div>
+
+        <div class="footer-links">
+
+            <a href="../index.html">百科首页</a>
+
+            <a href="https://hrtos.com/"
+               target="_blank" rel="noopener">
+                官方网站
+            </a>
+
+            <a href="https://hrtos.com/download/index.html"
+               target="_blank" rel="noopener">
+                下载中心
+            </a>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

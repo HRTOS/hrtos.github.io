@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>系统对比与技术选型 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="HRTOS Encyclopedia 系统对比专题，介绍 8051 实时操作系统生态、裸机与 RTOS 架构差异，以及实时操作系统的技术选型方法。">
+
+    <meta name="keywords"
+          content="HRTOS,8051 RTOS,系统对比,8051操作系统,RTOS生态,裸机与RTOS,实时操作系统选型">
+
+    <link rel="canonical"
+          href="https://hrtos.com/wiki/comparison/">
+
+    <link rel="stylesheet"
+          href="../assets/css/wiki.css">
+
+</head>
+
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="container header-inner">
+
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">H</span>
+            <span>
+                HRTOS
+                <small>ENCYCLOPEDIA</small>
+            </span>
+        </a>
+
+        <nav class="nav">
+            <a href="../index.html">百科首页</a>
+            <a href="../index.html#topics">知识分类</a>
+            <a href="https://hrtos.com/" target="_blank" rel="noopener">
+                官方网站
+            </a>
+            <a href="https://hrtos.com/download/index.html"
+               target="_blank" rel="noopener">
+                下载中心
+            </a>
+        </nav>
+
+    </div>
+</header>
+
+
+<!-- Category Header -->
+<section class="category-header">
+    <div class="container">
+
+        <div class="breadcrumb">
+            <a href="../index.html">百科首页</a>
+            <span class="separator">/</span>
+            <span>系统对比与技术选型</span>
+        </div>
+
+        <div class="category-label">
+            RTOS COMPARISON & SELECTION
+        </div>
+
+        <h1>系统对比与技术选型</h1>
+
+        <p>
+            从操作系统生态、软件架构和工程需求出发，
+            理解不同嵌入式软件开发模式的技术差异，
+            建立合理的实时操作系统评价与选型思路。
+        </p>
+
+        <div style="margin-top:18px;">
+            <span class="tag">8051 / MCS-51</span>
+            <span class="tag">RTOS Comparison</span>
+            <span class="tag">System Selection</span>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- Main Content -->
+<main class="page-container">
+
+    <!-- Introduction -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>专题概述</h2>
+                <p>Overview</p>
+            </div>
+        </div>
+
+        <div class="about-panel">
+
+            <h2>从技术比较到合理的系统选型</h2>
+
+            <p>
+                在嵌入式软件开发中，
+                不同系统架构和操作系统具有不同的设计目标、
+                资源需求、功能特点以及适用场景。
+                选择合适的软件架构，
+                是嵌入式项目设计阶段的重要工作。
+            </p>
+
+            <p style="margin-top:12px;">
+                对于 8051 / MCS-51 微控制器，
+                由于处理器性能、内部 RAM、
+                外部数据存储空间和程序存储空间存在限制，
+                系统选型还需要充分考虑硬件资源、
+                实时性要求以及工程实现成本。
+            </p>
+
+            <p style="margin-top:12px;">
+                本专题围绕 8051 操作系统生态、
+                裸机与实时操作系统的架构差异，
+                以及 RTOS 技术选型等内容展开，
+                帮助开发者理解不同方案的优势与局限。
+            </p>
+
+            <div class="divider"></div>
+
+            <div class="about-links">
+                <a href="../architecture/index.html">系统架构 →</a>
+                <a href="../performance/index.html">性能分析 →</a>
+                <a href="../engineering/index.html">工程实践 →</a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- 8051 RTOS Landscape -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>8051 操作系统生态</h2>
+                <p>8051 RTOS Landscape</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="8051-rtos-landscape.html"
+               class="category-card">
+
+                <div class="category-number">01 / RTOS LANDSCAPE</div>
+
+                <h3>8051 实时操作系统生态</h3>
+
+                <p>
+                    了解 8051 / MCS-51 平台上的实时操作系统，
+                    认识不同系统的技术定位、
+                    设计方向与生态特点。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Architecture Comparison -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>软件架构对比</h2>
+                <p>Software Architecture Comparison</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="bare-metal-vs-rtos.html"
+               class="category-card">
+
+                <div class="category-number">02 / BARE-METAL VS RTOS</div>
+
+                <h3>裸机架构与 RTOS 架构</h3>
+
+                <p>
+                    对比传统前后台程序结构与实时操作系统架构，
+                    理解任务组织、程序执行、
+                    资源管理和系统扩展方面的区别。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- System Selection -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>实时操作系统选型</h2>
+                <p>RTOS Selection</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="rtos-selection.html"
+               class="category-card">
+
+                <div class="category-number">03 / SYSTEM SELECTION</div>
+
+                <h3>实时操作系统选型指南</h3>
+
+                <p>
+                    从硬件资源、实时性要求、
+                    系统功能、开发工具、技术文档
+                    以及长期维护等维度，
+                    建立适合项目需求的系统选型方法。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Evaluation Dimensions -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>系统评价维度</h2>
+                <p>System Evaluation Criteria</p>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <p>
+                实时操作系统的评价不能仅依赖单一性能指标，
+                还需要结合硬件平台、软件架构、
+                工程开发和长期维护等因素综合判断。
+            </p>
+
+            <div class="popular-list"
+                 style="margin-top:18px;">
+
+                <div class="popular-item">
+                    <strong>01. 系统定位</strong>
+                    <span>目标平台与设计目标</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>02. 内核架构</strong>
+                    <span>模块组织与内核设计</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>03. 实时调度</strong>
+                    <span>任务调度与响应机制</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>04. 硬件资源</strong>
+                    <span>RAM、XDATA 与 CODE</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>05. 系统性能</strong>
+                    <span>中断响应与上下文切换</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>06. 功能完整性</strong>
+                    <span>任务、通信与资源管理</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>07. 工程生态</strong>
+                    <span>开发工具、文档与示例</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>08. 长期维护</strong>
+                    <span>版本演进与技术支持</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Learning Path -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>推荐阅读顺序</h2>
+                <p>Recommended Reading Path</p>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <p>
+                如果你正在了解 8051 实时操作系统，
+                建议按照以下顺序阅读，
+                从认识系统生态逐步过渡到架构理解和技术选型。
+            </p>
+
+            <div class="popular-list"
+                 style="margin-top:18px;">
+
+                <a href="8051-rtos-landscape.html"
+                   class="popular-item">
+                    <strong>01. 8051 实时操作系统生态</strong>
+                    <span>了解系统生态</span>
+                </a>
+
+                <a href="bare-metal-vs-rtos.html"
+                   class="popular-item">
+                    <strong>02. 裸机架构与 RTOS 架构</strong>
+                    <span>理解架构差异</span>
+                </a>
+
+                <a href="rtos-selection.html"
+                   class="popular-item">
+                    <strong>03. 实时操作系统选型指南</strong>
+                    <span>掌握选型方法</span>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Related Topics -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>相关知识领域</h2>
+                <p>Related Knowledge Areas</p>
+            </div>
+        </div>
+
+        <div class="article-list">
+
+            <a href="../introduction/index.html"
+               class="article-list-item">
+
+                <h3>实时操作系统基础</h3>
+
+                <p>
+                    从基本概念开始，
+                    了解实时系统、RTOS 以及 8051 操作系统。
+                </p>
+
+            </a>
+
+
+            <a href="../architecture/index.html"
+               class="article-list-item">
+
+                <h3>系统架构</h3>
+
+                <p>
+                    了解内核组成、任务模型、
+                    执行机制与内存组织方式。
+                </p>
+
+            </a>
+
+
+            <a href="../scheduling/index.html"
+               class="article-list-item">
+
+                <h3>任务调度</h3>
+
+                <p>
+                    学习优先级调度、抢占式调度、
+                    上下文切换与调度确定性。
+                </p>
+
+            </a>
+
+
+            <a href="../performance/index.html"
+               class="article-list-item">
+
+                <h3>性能分析</h3>
+
+                <p>
+                    通过基准测试、压力测试和实际测量，
+                    评价实时操作系统的运行性能。
+                </p>
+
+            </a>
+
+
+            <a href="../hardware/index.html"
+               class="article-list-item">
+
+                <h3>硬件基础</h3>
+
+                <p>
+                    了解 MCS-51 处理器架构、
+                    存储空间以及 Keil C51 开发环境。
+                </p>
+
+            </a>
+
+
+            <a href="../engineering/index.html"
+               class="article-list-item">
+
+                <h3>工程实践</h3>
+
+                <p>
+                    了解任务设计、资源规划、
+                    栈设计、调试与系统集成。
+                </p>
+
+            </a>
+
+
+            <a href="../ecosystem/index.html"
+               class="article-list-item">
+
+                <h3>系统生态与组件</h3>
+
+                <p>
+                    了解设备驱动、应用组件、
+                    HRTOS Shell 与 Modbus RTU。
+                </p>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- About -->
+    <section class="section">
+
+        <div class="about-panel">
+
+            <h2>关于 HRTOS Encyclopedia</h2>
+
+            <p>
+                HRTOS Encyclopedia 是面向 8051 / MCS-51
+                嵌入式实时操作系统领域的专业知识库，
+                涵盖操作系统基础、内核架构、调度机制、
+                中断管理、硬件基础、系统对比、
+                工程实践与性能分析等内容。
+            </p>
+
+            <p style="margin-top:12px;">
+                本专题注重从技术原理和实际工程需求出发，
+                分析不同软件架构与实时操作系统的特点，
+                为嵌入式系统开发和技术决策提供参考。
+            </p>
+
+            <div class="about-links">
+
+                <a href="../index.html">
+                    返回百科首页 →
+                </a>
+
+                <a href="https://hrtos.com/"
+                   target="_blank" rel="noopener">
+                    HRTOS 官方网站 →
+                </a>
+
+                <a href="https://hrtos.com/download/index.html"
+                   target="_blank" rel="noopener">
+                    下载中心 →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- Footer -->
+<footer class="footer">
+
+    <div class="container footer-inner">
+
+        <div>
+            <strong>HRTOS Encyclopedia</strong>
+            <p>
+                8051 / MCS-51 Embedded Real-Time Operating System
+                Knowledge Base
+            </p>
+            <p>
+                Copyright © HRTOS. All Rights Reserved.
+            </p>
+        </div>
+
+        <div class="footer-links">
+
+            <a href="../index.html">百科首页</a>
+
+            <a href="https://hrtos.com/"
+               target="_blank" rel="noopener">
+                官方网站
+            </a>
+
+            <a href="https://hrtos.com/download/index.html"
+               target="_blank" rel="noopener">
+                下载中心
+            </a>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

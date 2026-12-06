@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>设备驱动 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 8051 嵌入式系统设备驱动的基本原理、分层设计、接口组织、中断协作及驱动开发实践。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 设备驱动, Device Driver, 嵌入式驱动, Keil C51, 外设驱动, 中断">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">生态体系</a>
+            <span>/</span>
+            <span>设备驱动</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">生态体系 · Ecosystem</div>
+
+                    <h1 class="article-title">设备驱动</h1>
+
+                    <p class="article-description">
+                        理解 8051 微控制器外设驱动的设计方法，
+                        从寄存器操作、硬件接口到中断协作与上层软件封装，
+                        建立结构清晰、便于复用和维护的驱动体系。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Ecosystem</span>
+                        <span>·</span>
+                        <span>Device Driver</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 设备驱动概述</h2>
+
+                    <p>
+                        设备驱动（Device Driver）是连接软件与硬件的重要组成部分。
+                        它负责将具体硬件设备的操作过程封装为软件接口，
+                        使上层应用能够通过统一的调用方式访问外设，
+                        而不必直接处理所有底层寄存器和硬件时序细节。
+                    </p>
+
+                    <p>
+                        在 8051 嵌入式系统中，设备驱动通常涉及 GPIO、
+                        定时器、串口、外部中断以及各种外部传感器和控制器件。
+                        驱动程序需要根据具体芯片的数据手册，
+                        完成外设初始化、数据读写、状态检测和异常处理。
+                    </p>
+
+                    <p>
+                        对于运行 RTOS 的系统，驱动还需要考虑任务调度、
+                        中断处理、共享资源访问和任务间数据传递等问题。
+                        因此，驱动不仅是硬件操作代码，也是整个软件架构的重要组成部分。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        设备驱动负责屏蔽硬件操作细节，为上层软件提供明确的设备访问接口。
+                        驱动设计应当同时考虑硬件正确性、资源消耗和运行上下文。
+                    </div>
+
+                    <h2 id="driver-role">2. 设备驱动的作用</h2>
+
+                    <p>
+                        在嵌入式软件中，应用逻辑通常不应直接依赖大量底层寄存器操作。
+                        如果业务代码与硬件细节紧密耦合，
+                        当芯片型号、外设连接或硬件设计发生变化时，
+                        相关代码往往需要进行大范围修改。
+                    </p>
+
+                    <p>设备驱动主要承担以下职责：</p>
+
+                    <ul>
+                        <li><strong>硬件初始化：</strong>配置外设工作模式、时钟和相关控制寄存器。</li>
+                        <li><strong>设备访问：</strong>提供数据读取、数据写入和设备控制接口。</li>
+                        <li><strong>时序控制：</strong>按照硬件要求执行必要的操作时序。</li>
+                        <li><strong>状态检测：</strong>读取设备状态并判断操作是否完成。</li>
+                        <li><strong>中断处理：</strong>处理需要通过中断响应的硬件事件。</li>
+                        <li><strong>错误处理：</strong>识别通信失败、设备异常和超时等情况。</li>
+                        <li><strong>接口封装：</strong>为上层组件和应用提供相对稳定的调用方式。</li>
+                    </ul>
+
+                    <p>
+                        驱动层的主要目标是隔离硬件差异，
+                        使上层应用能够更多地关注业务功能，
+                        而不是具体芯片的寄存器布局和外设控制细节。
+                    </p>
+
+                    <h2 id="driver-architecture">3. 驱动软件架构</h2>
+
+                    <p>
+                        一个结构清晰的嵌入式软件工程，
+                        通常会将设备驱动放在硬件与应用组件之间。
+                        底层驱动负责直接访问硬件，
+                        上层组件则在驱动接口之上实现更完整的功能。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────────────┐
+│              应用层                   │
+│                                      │
+│       设备控制     数据处理           │
+│       业务逻辑     状态管理           │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│            应用组件层                 │
+│                                      │
+│       传感器组件   显示组件           │
+│       通信组件     控制组件           │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│             设备驱动层                │
+│                                      │
+│       GPIO       UART                │
+│       Timer      SPI / I2C           │
+│       外部设备驱动                    │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│              硬件层                   │
+│                                      │
+│       8051 MCU     外部器件           │
+│       寄存器       外设接口           │
+└──────────────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：嵌入式软件中设备驱动的层次位置
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图描述的是一种通用的软件分层方式。
+                        实际项目可以根据规模和功能复杂度调整模块边界，
+                        并不要求所有驱动都必须经过独立的应用组件层。
+                    </p>
+
+                    <p>
+                        在 RTOS 环境下，驱动层还可能调用内核提供的时间管理、
+                        同步和通信服务，但应当明确调用上下文，
+                        避免在不允许阻塞的环境中使用等待型接口。
+                    </p>
+
+                    <h2 id="8051-hardware">4. 8051 硬件访问基础</h2>
+
+                    <p>
+                        8051 设备驱动通常需要直接操作特殊功能寄存器（SFR）、
+                        内部数据存储器和外部设备接口。
+                        驱动开发人员需要了解目标芯片的硬件资源及其访问方式。
+                    </p>
+
+                    <h3>4.1 特殊功能寄存器</h3>
+
+                    <p>
+                        特殊功能寄存器用于控制处理器和片上外设。
+                        例如，端口寄存器用于 GPIO 操作，
+                        定时器控制寄存器用于配置计数和定时功能，
+                        串口控制寄存器则用于设置通信模式和收发状态。
+                    </p>
+
+                    <p>
+                        不同厂商和型号的 8051 兼容芯片，
+                        可能具有不同的扩展 SFR、寄存器地址和配置方式。
+                        编写驱动时应以目标芯片的数据手册为依据。
+                    </p>
+
+                    <h3>4.2 GPIO 接口</h3>
+
+                    <p>
+                        GPIO 是最常见的硬件接口之一，
+                        可以用于读取开关状态、控制 LED、驱动简单外部电路，
+                        也可以通过软件模拟方式实现部分串行通信协议。
+                    </p>
+
+                    <p>
+                        在 STC 等增强型 8051 芯片中，
+                        GPIO 端口通常还具有准双向、推挽输出、开漏输出和高阻输入等模式。
+                        驱动初始化时需要根据电路连接和器件要求选择适当的端口模式。
+                    </p>
+
+                    <h3>4.3 定时器资源</h3>
+
+                    <p>
+                        定时器可以用于产生周期性中断、测量脉冲宽度、
+                        控制通信时序以及实现软件定时功能。
+                        在 RTOS 系统中，部分定时器资源还可能承担系统时基任务。
+                    </p>
+
+                    <h3>4.4 串行通信接口</h3>
+
+                    <p>
+                        UART、SPI 和 I²C 等接口用于微控制器与外部设备交换数据。
+                        驱动需要处理通信配置、数据收发、状态检测和异常情况。
+                        对于复杂通信过程，还需要设计合理的缓冲和数据处理机制。
+                    </p>
+
+                    <h2 id="driver-types">5. 常见设备驱动类型</h2>
+
+                    <p>
+                        根据硬件功能和接口特征，
+                        8051 项目中的设备驱动可以划分为多种类型。
+                        不同驱动的实现方式存在差异，
+                        但都需要明确硬件依赖和对外接口。
+                    </p>
+
+                    <h3>5.1 GPIO 驱动</h3>
+
+                    <p>
+                        GPIO 驱动负责数字输入输出操作，
+                        常用于 LED、按键、继电器和简单控制信号。
+                        设计时需要考虑端口模式、有效电平和引脚复用关系。
+                    </p>
+
+                    <h3>5.2 定时器驱动</h3>
+
+                    <p>
+                        定时器驱动负责定时器的配置、启动、停止和中断管理。
+                        如果定时器同时被系统时基和应用功能使用，
+                        必须明确资源分配关系，避免不同模块重复配置同一硬件资源。
+                    </p>
+
+                    <h3>5.3 UART 驱动</h3>
+
+                    <p>
+                        UART 驱动负责串口初始化、数据发送和数据接收。
+                        对于连续数据流，可以结合接收缓冲区和中断机制，
+                        减少应用程序对底层收发过程的直接干预。
+                    </p>
+
+                    <h3>5.4 存储器驱动</h3>
+
+                    <p>
+                        存储器驱动用于访问 EEPROM、Flash 或其他外部存储设备。
+                        需要考虑读写时序、地址范围、数据完整性和写入寿命等问题。
+                    </p>
+
+                    <h3>5.5 传感器驱动</h3>
+
+                    <p>
+                        传感器驱动负责读取具体器件的数据，
+                        并根据器件协议完成必要的数据转换。
+                        不同传感器可能采用 GPIO 时序、I²C、SPI、
+                        UART 或模拟信号采集等方式与微控制器连接。
+                    </p>
+
+                    <p>
+                        传感器驱动与上层传感器组件之间应保持清晰的职责边界：
+                        驱动负责设备访问，组件可以进一步负责采样策略、
+                        数据处理和状态管理。
+                    </p>
+
+                    <h2 id="driver-interface">6. 驱动接口设计</h2>
+
+                    <p>
+                        驱动接口是底层硬件与上层软件之间的契约。
+                        合理的接口设计能够降低模块之间的耦合，
+                        使驱动更容易被重复使用和独立测试。
+                    </p>
+
+                    <p>一个典型的驱动接口通常包含以下操作：</p>
+
+                    <ul>
+                        <li><strong>初始化接口：</strong>配置设备并建立运行条件。</li>
+                        <li><strong>读取接口：</strong>从设备获取数据或状态。</li>
+                        <li><strong>写入接口：</strong>向设备发送数据或控制命令。</li>
+                        <li><strong>控制接口：</strong>执行启动、停止、复位等操作。</li>
+                        <li><strong>状态接口：</strong>获取设备当前状态或错误信息。</li>
+                    </ul>
+
+                    <p>
+                        对于不同类型的硬件，不必强制采用完全相同的接口形式。
+                        接口应当根据设备特性设计，
+                        并尽量保持参数含义、返回值和错误处理方式明确。
+                    </p>
+
+                    <p>例如，一个简单的 GPIO 驱动接口可以采用以下形式：</p>
+
+                    <pre class="code-block">void GPIO_Init(void);
+
+void GPIO_Write(unsigned char value);
+
+unsigned char GPIO_Read(void);</pre>
+
+                    <p>
+                        以上代码仅用于说明接口组织方式，
+                        并非特定芯片的完整驱动实现。
+                        实际接口需要根据引脚定义、端口配置和具体应用进行设计。
+                    </p>
+
+                    <h2 id="interrupt-driver">7. 驱动与中断机制</h2>
+
+                    <p>
+                        一些外设可以通过中断通知 CPU 发生了特定事件，
+                        例如串口接收完成、定时器溢出或外部引脚状态变化。
+                        使用中断可以减少持续轮询带来的处理器开销，
+                        但也会引入中断上下文与任务上下文之间的协作问题。
+                    </p>
+
+                    <p>
+                        在 RTOS 系统中，驱动通常需要区分两类工作：
+                        必须快速完成的中断处理，以及可以延后到任务上下文执行的处理工作。
+                    </p>
+
+                    <h3>7.1 中断服务程序</h3>
+
+                    <p>
+                        中断服务程序（ISR）负责响应硬件事件。
+                        通常应尽量缩短执行时间，只完成必要的状态读取、
+                        数据保存和事件记录等操作。
+                    </p>
+
+                    <h3>7.2 延后处理</h3>
+
+                    <p>
+                        对于需要较长时间处理的数据，
+                        可以先在中断中保存必要信息，
+                        再由任务完成后续解析、计算或业务操作。
+                        这种方式有助于减少中断处理时间。
+                    </p>
+
+                    <h3>7.3 中断与任务之间的数据传递</h3>
+
+                    <p>
+                        中断和任务可能同时访问同一组数据。
+                        因此需要考虑访问顺序、数据一致性和临界区保护。
+                        对于多字节数据或复合数据结构，
+                        还应分析 8051 指令执行过程中是否可能发生中断打断。
+                    </p>
+
+                    <p>
+                        驱动开发不能仅关注中断是否能够触发，
+                        还需要验证中断响应、数据处理和任务协作过程是否符合系统要求。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="../interrupt/index.html">中断机制</a>。
+                    </p>
+
+                    <h2 id="rtos-driver">8. RTOS 环境下的驱动设计</h2>
+
+                    <p>
+                        在裸机程序中，驱动通常由主循环或中断服务程序直接调用。
+                        引入 RTOS 后，驱动可以由多个任务共享，
+                        也可以由专门的任务负责管理某个外设。
+                    </p>
+
+                    <p>
+                        设计 RTOS 驱动时，需要特别关注以下问题：
+                    </p>
+
+                    <ul>
+                        <li><strong>调用上下文：</strong>明确接口能否在任务和中断上下文中调用。</li>
+                        <li><strong>阻塞行为：</strong>明确驱动操作是否可能等待设备响应。</li>
+                        <li><strong>资源互斥：</strong>多个任务访问同一外设时需要协调访问关系。</li>
+                        <li><strong>数据缓冲：</strong>根据通信速度和数据量设计缓冲区。</li>
+                        <li><strong>超时机制：</strong>避免设备异常导致任务无限期等待。</li>
+                        <li><strong>优先级关系：</strong>避免驱动处理过程对关键任务造成不必要的影响。</li>
+                    </ul>
+
+                    <p>
+                        对于共享 UART、SPI 或 I²C 等硬件接口，
+                        可以通过资源管理或专用设备任务协调访问。
+                        具体方案应根据系统规模、实时性要求和内核提供的服务选择。
+                    </p>
+
+                    <p>
+                        需要注意的是，不能因为某个驱动接口能够在普通 C 程序中调用，
+                        就默认它可以在所有 RTOS 上下文中安全执行。
+                        特别是可能阻塞或依赖调度器的接口，
+                        必须遵循内核规定的调用约束。
+                    </p>
+
+                    <h2 id="driver-design">9. 驱动开发原则</h2>
+
+                    <h3>9.1 硬件依赖明确</h3>
+
+                    <p>
+                        驱动应明确目标芯片、外设资源、引脚连接和时钟条件。
+                        不同芯片的寄存器定义和外设能力可能不同，
+                        不能简单假设所有 8051 兼容芯片都具有相同的硬件资源。
+                    </p>
+
+                    <h3>9.2 接口职责清晰</h3>
+
+                    <p>
+                        驱动应围绕设备访问和控制设计接口，
+                        不宜将复杂的业务流程直接写入底层驱动。
+                        这样可以使驱动在不同应用之间复用。
+                    </p>
+
+                    <h3>9.3 避免不必要的资源消耗</h3>
+
+                    <p>
+                        8051 系统的 RAM 和程序空间通常比较有限。
+                        驱动应合理控制缓冲区大小、静态变量和临时数据，
+                        避免使用与实际需求不匹配的大型数据结构。
+                    </p>
+
+                    <h3>9.4 明确时序要求</h3>
+
+                    <p>
+                        部分外设对时钟、延时和数据采样时序具有严格要求。
+                        驱动实现需要结合目标芯片的实际运行频率和编译结果进行验证。
+                    </p>
+
+                    <h3>9.5 错误处理完整</h3>
+
+                    <p>
+                        对于可能出现通信失败、超时或设备无响应的场景，
+                        驱动应提供明确的错误状态或返回结果，
+                        使上层软件能够采取适当的恢复措施。
+                    </p>
+
+                    <h3>9.6 便于独立测试</h3>
+
+                    <p>
+                        驱动应尽量具备独立测试条件。
+                        可以通过专用测试程序验证初始化、读写、时序和异常处理，
+                        再将其集成到完整应用中。
+                    </p>
+
+                    <h2 id="driver-testing">10. 驱动测试与验证</h2>
+
+                    <p>
+                        驱动能够编译通过，并不意味着它已经满足实际硬件运行要求。
+                        需要结合目标芯片、外围电路和实际运行条件进行测试。
+                    </p>
+
+                    <p>常见的驱动测试内容包括：</p>
+
+                    <ul>
+                        <li><strong>初始化测试：</strong>检查外设寄存器和引脚配置是否正确。</li>
+                        <li><strong>功能测试：</strong>验证基本读写和控制操作。</li>
+                        <li><strong>时序测试：</strong>检查通信时序和信号变化是否符合器件要求。</li>
+                        <li><strong>边界测试：</strong>验证最大数据长度、异常输入和资源边界。</li>
+                        <li><strong>中断测试：</strong>检查中断触发、响应和数据保存过程。</li>
+                        <li><strong>压力测试：</strong>在连续运行和高频访问条件下检查稳定性。</li>
+                        <li><strong>集成测试：</strong>验证驱动与任务、通信机制及上层组件之间的协作。</li>
+                    </ul>
+
+                    <p>
+                        对于具有实时性要求的驱动，
+                        还需要测量关键操作的执行时间和中断响应时间。
+                        测试结果应结合具体时钟频率、编译选项和硬件环境进行分析。
+                    </p>
+
+                    <p>
+                        系统层面的测试与调试方法可参阅
+                        <a href="../engineering/debugging.html">调试与诊断</a>
+                        和
+                        <a href="../performance/index.html">性能分析</a>。
+                    </p>
+
+                    <h2 id="project-organization">11. 驱动工程组织</h2>
+
+                    <p>
+                        为了提高代码复用性和工程可维护性，
+                        驱动文件应当采用清晰的目录结构和统一的命名规则。
+                        驱动实现、公共声明和具体应用代码应尽量分离。
+                    </p>
+
+                    <p>例如，可以采用以下工程结构：</p>
+
+                    <figure>
+                        <pre class="code-block">Project/
+│
+├── app/
+│   ├── main.c
+│   └── application.c
+│
+├── bsp/
+│   ├── bsp_gpio.c
+│   ├── bsp_uart.c
+│   └── bsp_timer.c
+│
+├── drivers/
+│   ├── drv_sensor.c
+│   ├── drv_display.c
+│   └── drv_storage.c
+│
+├── components/
+│   ├── infrared/
+│   ├── button/
+│   └── protocol/
+│
+├── include/
+│   ├── bsp_gpio.h
+│   ├── bsp_uart.h
+│   └── drv_sensor.h
+│
+└── project/
+    └── application.uvproj</pre>
+                        <figcaption>
+                            图 2：一种面向 8051 工程的驱动目录组织示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上述结构是一种参考方案。
+                        对于不同规模的项目，可以将 BSP 与驱动目录合并，
+                        也可以根据器件类型进一步拆分驱动模块。
+                    </p>
+
+                    <p>
+                        在 Keil C51 工程中，
+                        还需要正确配置源文件、头文件搜索路径和芯片相关设置，
+                        并确保驱动代码与实际目标芯片的编译环境相匹配。
+                    </p>
+
+                    <h2 id="summary">12. 小结</h2>
+
+                    <p>
+                        设备驱动是 8051 嵌入式软件体系的重要基础。
+                        它通过封装寄存器操作、外设时序和硬件访问过程，
+                        为上层组件和应用提供相对稳定的接口。
+                    </p>
+
+                    <p>
+                        在 RTOS 环境下，驱动设计还需要考虑任务与中断之间的协作、
+                        共享硬件资源的访问控制、数据缓冲和实时性约束。
+                        这些因素共同决定驱动能否在实际工程中稳定运行。
+                    </p>
+
+                    <p>
+                        一个优秀的驱动不仅需要实现正确的硬件功能，
+                        还应当具有明确的接口边界、合理的资源开销和可验证的运行行为。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="application-components.html">应用组件：嵌入式软件组件的组织方式</a></li>
+                        <li><a href="sensor-driver.html">传感器驱动：传感器接口与数据采集</a></li>
+                        <li><a href="modbus-rtu.html">Modbus RTU：串行通信协议</a></li>
+                        <li><a href="../hardware/mcs51-architecture.html">MCS-51 架构：处理器硬件基础</a></li>
+                        <li><a href="../interrupt/index.html">中断机制：中断响应与任务协作</a></li>
+                        <li><a href="../engineering/project-structure.html">工程结构：嵌入式项目组织</a></li>
+                        <li><a href="../engineering/debugging.html">调试与诊断：驱动测试与问题定位</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的生态体系知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回生态体系</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 设备驱动概述</a>
+                        <a href="#driver-role">2. 设备驱动的作用</a>
+                        <a href="#driver-architecture">3. 驱动软件架构</a>
+                        <a href="#8051-hardware">4. 8051 硬件访问基础</a>
+                        <a href="#driver-types">5. 常见设备驱动类型</a>
+                        <a href="#driver-interface">6. 驱动接口设计</a>
+                        <a href="#interrupt-driver">7. 驱动与中断机制</a>
+                        <a href="#rtos-driver">8. RTOS 环境下的驱动设计</a>
+                        <a href="#driver-design">9. 驱动开发原则</a>
+                        <a href="#driver-testing">10. 驱动测试与验证</a>
+                        <a href="#project-organization">11. 驱动工程组织</a>
+                        <a href="#summary">12. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="application-components.html">应用组件</a></li>
+                        <li><a href="sensor-driver.html">传感器驱动</a></li>
+                        <li><a href="modbus-rtu.html">Modbus RTU</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                        <li><a href="../engineering/project-structure.html">工程结构</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">生态体系</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

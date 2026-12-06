@@ -1,0 +1,740 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快速任务 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 HRTOS 快速任务机制，包括快速任务的设计目的、任务属性、优先级、执行特点、与普通任务的区别及工程应用。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, 快速任务, Fast Task, 高优先级任务, 任务调度, 实时操作系统, MCS-51">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">任务调度</a>
+            <span>/</span>
+            <span>快速任务</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">任务调度 · Scheduling</div>
+                    <h1 class="article-title">快速任务</h1>
+                    <p class="article-description">
+                        了解 HRTOS 面向高响应需求设计的快速任务机制，
+                        探索快速任务与普通任务之间的执行差异、
+                        优先级关系及其在 8051 实时应用中的使用方式。
+                    </p>
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Scheduling</span>
+                        <span>·</span>
+                        <span>Fast Task</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 快速任务概述</h2>
+
+                    <p>
+                        在实时操作系统中，不同任务通常具有不同的响应要求。
+                        一些任务可以按照常规调度流程运行，
+                        而另一些任务则需要尽可能缩短从调度触发到任务开始执行之间的时间。
+                    </p>
+
+                    <p>
+                        为满足不同任务的响应需求，
+                        HRTOS 在普通任务机制之外提供快速任务机制。
+                        快速任务用于承载对执行响应时间具有较高要求的应用功能，
+                        通过专门的任务执行路径减少相应的切换开销。
+                    </p>
+
+                    <p>
+                        快速任务是 HRTOS 任务体系中的一种特殊任务类型。
+                        它不是普通任务简单提高优先级后的另一种称呼，
+                        而是具有独立任务属性和相应执行机制的任务类别。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        快速任务是 HRTOS 提供的高响应任务机制，
+                        适合对任务切换开销和任务启动延迟具有较高要求的应用场景。
+                    </div>
+
+                    <h2 id="design-purpose">2. 快速任务的设计目的</h2>
+
+                    <p>
+                        对于资源受限的 8051 微控制器，
+                        操作系统需要在任务管理能力、调度效率和存储资源之间进行平衡。
+                    </p>
+
+                    <p>
+                        普通任务能够满足大多数多任务应用的执行需求，
+                        但对于部分高响应任务，常规任务切换路径可能带来额外的执行开销。
+                    </p>
+
+                    <p>
+                        HRTOS 通过快速任务机制，为这类应用提供另一种任务组织方式，
+                        使开发者能够根据不同功能的实时要求选择合适的任务类型。
+                    </p>
+
+                    <p>快速任务机制主要关注以下方面：</p>
+
+                    <ul>
+                        <li>降低特定任务执行路径上的上下文切换开销。</li>
+                        <li>缩短高响应任务从调度到开始执行的时间。</li>
+                        <li>为关键应用逻辑提供独立的任务执行机制。</li>
+                        <li>在普通任务与高响应任务之间形成不同的执行层次。</li>
+                        <li>使应用程序能够根据实时要求选择任务类型。</li>
+                    </ul>
+
+                    <p>
+                        需要注意，快速任务并不意味着所有执行过程都具有固定的响应时间。
+                        实际响应能力还受到中断状态、当前执行路径、任务运行时间、
+                        调度条件和硬件平台等因素影响。
+                    </p>
+
+                    <h2 id="task-types">3. 普通任务与快速任务</h2>
+
+                    <p>
+                        HRTOS 同时提供普通任务和快速任务。
+                        两种任务都属于操作系统的任务执行体系，
+                        但它们在任务属性、调度等级和切换机制方面存在区别。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>比较项目</th>
+                                <th>普通任务</th>
+                                <th>快速任务</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>任务类型</td>
+                                <td>常规任务</td>
+                                <td>高响应任务</td>
+                            </tr>
+                            <tr>
+                                <td>任务 ID 范围</td>
+                                <td>0–15</td>
+                                <td>16–17</td>
+                            </tr>
+                            <tr>
+                                <td>优先级等级</td>
+                                <td>1–7</td>
+                                <td>8</td>
+                            </tr>
+                            <tr>
+                                <td>默认任务数量上限</td>
+                                <td>由普通任务配置决定</td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <td>设计重点</td>
+                                <td>通用多任务执行</td>
+                                <td>降低特定切换路径开销</td>
+                            </tr>
+                            <tr>
+                                <td>典型用途</td>
+                                <td>通信、数据处理、周期任务</td>
+                                <td>高响应应用逻辑</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        上表中的 ID 和优先级是 HRTOS 当前配置体系中的任务分类信息，
+                        不应将其理解为所有 RTOS 的通用规则。
+                    </p>
+
+                    <h3>3.1 普通任务</h3>
+
+                    <p>
+                        普通任务用于组织应用程序中的常规功能。
+                        开发者可以将通信协议处理、传感器数据采集、
+                        用户接口和后台处理等功能划分为独立任务。
+                    </p>
+
+                    <p>
+                        普通任务通过内核提供的任务管理和调度机制运行，
+                        可以结合延时、事件和通信机制完成任务之间的协作。
+                    </p>
+
+                    <h3>3.2 快速任务</h3>
+
+                    <p>
+                        快速任务面向具有较高响应要求的应用逻辑。
+                        在满足快速任务执行条件时，
+                        内核可以采用专门的快速任务切换路径，
+                        减少部分普通任务切换过程中的处理开销。
+                    </p>
+
+                    <p>
+                        快速任务适合执行相对短小、响应要求明确的处理逻辑。
+                        如果任务包含大量计算、长时间等待或复杂阻塞操作，
+                        就需要重新评估其是否适合使用快速任务机制。
+                    </p>
+
+                    <h2 id="task-id">4. 快速任务 ID 与配置</h2>
+
+                    <p>
+                        HRTOS 为快速任务分配独立的任务 ID 范围，
+                        以区别于普通任务。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>任务类别</th>
+                                <th>ID 范围</th>
+                                <th>数量</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>普通任务</td>
+                                <td>0–15</td>
+                                <td>最多 16 个</td>
+                            </tr>
+                            <tr>
+                                <td>快速任务</td>
+                                <td>16–17</td>
+                                <td>最多 2 个</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        快速任务的数量受到内核配置限制。
+                        当前配置中的快速任务数量上限为 2，
+                        因此开发者需要合理规划哪些功能真正需要使用快速任务。
+                    </p>
+
+                    <p>
+                        任务 ID 是内核识别任务的重要信息。
+                        在应用程序设计中，应避免将普通任务和快速任务的 ID 范围混淆，
+                        并以对应版本的头文件和 API 文档为准。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>配置注意：</strong>
+                        快速任务数量上限属于内核配置的一部分。
+                        不应通过自行修改任务 ID 或绕过内核资源管理的方式创建额外快速任务。
+                    </div>
+
+                    <h2 id="priority">5. 快速任务的优先级</h2>
+
+                    <p>
+                        任务优先级用于表达不同任务之间的调度等级。
+                        在 HRTOS 的优先级体系中，
+                        快速任务具有高于普通任务的独立优先级等级。
+                    </p>
+
+                    <p>
+                        根据 HRTOS 的任务优先级配置，
+                        普通任务的优先级范围为 1–7，
+                        快速任务的优先级等级为 8。
+                        ISR 和嵌套 ISR 则具有更高的内部执行等级。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">          HRTOS 执行优先级
+
+    ┌─────────────────────────────┐
+    │ 10  嵌套中断 ISR             │
+    ├─────────────────────────────┤
+    │  9  中断 ISR                 │
+    ├─────────────────────────────┤
+    │  8  快速任务                 │
+    ├─────────────────────────────┤
+    │  7  普通任务                 │
+    │  6  普通任务                 │
+    │  5  普通任务                 │
+    │  4  普通任务                 │
+    │  3  普通任务                 │
+    │  2  普通任务                 │
+    │  1  普通任务                 │
+    ├─────────────────────────────┤
+    │  0  IDLE 空闲等级            │
+    └─────────────────────────────┘
+
+       普通任务 < 快速任务
+       快速任务 < ISR 等级</pre>
+                        <figcaption>
+                            图 1：HRTOS 任务与中断优先级等级关系示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上述等级用于描述 HRTOS 内部的优先级体系，
+                        不能简单等同于 MCU 硬件中断控制器的优先级设置。
+                    </p>
+
+                    <p>
+                        快速任务优先级较高，
+                        并不意味着它能够在任何情况下立即抢占正在执行的代码。
+                        实际执行时机仍然受到内核调度规则和中断处理流程约束。
+                    </p>
+
+                    <h2 id="execution-model">6. 快速任务执行模型</h2>
+
+                    <p>
+                        快速任务的主要特点是采用针对高响应需求设计的执行路径。
+                        当系统需要运行快速任务时，
+                        内核根据相应任务状态和调度条件完成任务执行权的转移。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">           系统运行
+               |
+               ▼
+        普通任务正在执行
+               |
+               |
+       快速任务触发条件满足
+               |
+               ▼
+       内核处理快速任务调度
+               |
+               ▼
+       保存必要执行环境
+               |
+               ▼
+        快速任务开始执行
+               |
+               ▼
+       快速任务处理完成
+               |
+               ▼
+       根据内核机制恢复后续执行
+               |
+               ▼
+          系统继续运行</pre>
+                        <figcaption>
+                            图 2：快速任务执行过程的概念示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图用于说明快速任务参与系统运行时的基本关系，
+                        并不代表 HRTOS 内部所有快速任务的具体函数调用顺序。
+                        实际执行流程应以对应版本的内核实现为准。
+                    </p>
+
+                    <h3>6.1 快速任务触发</h3>
+
+                    <p>
+                        快速任务需要通过系统提供的任务管理机制进入可执行状态。
+                        触发方式和具体接口应以对应版本的 API 文档为准。
+                    </p>
+
+                    <h3>6.2 快速任务调度</h3>
+
+                    <p>
+                        当快速任务满足运行条件时，
+                        内核根据快速任务对应的调度规则处理执行权转移。
+                        其优先级等级高于普通任务，
+                        因而能够用于需要较高响应等级的应用逻辑。
+                    </p>
+
+                    <h3>6.3 快速任务执行</h3>
+
+                    <p>
+                        快速任务开始运行后，应尽可能快速完成自身处理工作。
+                        对于需要较长时间处理的数据，
+                        可以考虑将关键响应部分放在快速任务中，
+                        将后续复杂处理交给普通任务完成。
+                    </p>
+
+                    <h2 id="performance">7. 快速任务性能特点</h2>
+
+                    <p>
+                        快速任务机制的一个重要设计目标是降低任务切换过程中的时间开销。
+                        HRTOS 在实际 8051 平台上对普通任务和快速任务进行了性能测量。
+                    </p>
+
+                    <p>
+                        在 STC12C5A60S2、11.0592 MHz、1T 模式的测试环境下，
+                        测得以下切换时间：
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>测试项目</th>
+                                <th>测量时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>普通任务切换</td>
+                                <td>394.33 μs</td>
+                            </tr>
+                            <tr>
+                                <td>普通任务切换（另一测试路径）</td>
+                                <td>550.33 μs</td>
+                            </tr>
+                            <tr>
+                                <td>快速任务切换</td>
+                                <td>143.5 μs</td>
+                            </tr>
+                            <tr>
+                                <td>快速任务切换（另一测试路径）</td>
+                                <td>229.5 μs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        从上述测试数据可以看出，
+                        快速任务在对应测试路径上的切换耗时低于普通任务。
+                        这体现了 HRTOS 快速任务机制在减少特定切换开销方面的作用。
+                    </p>
+
+                    <h3>7.1 切换开销比较</h3>
+
+                    <p>
+                        对于第一组测试数据，
+                        普通任务切换时间为 394.33 μs，
+                        快速任务切换时间为 143.5 μs。
+                    </p>
+
+                    <p>
+                        按照这组数据计算，
+                        快速任务切换时间约为普通任务的 36.4%。
+                        在该测试路径下，切换耗时减少约 63.6%。
+                    </p>
+
+                    <p>
+                        对于第二组测试数据，
+                        普通任务切换时间为 550.33 μs，
+                        快速任务切换时间为 229.5 μs。
+                        快速任务切换时间约为普通任务的 41.7%。
+                    </p>
+
+                    <p>
+                        这些比例仅用于比较对应测试路径，
+                        不代表所有任务类型和所有运行条件下都具有相同的性能比例。
+                    </p>
+
+                    <h3>7.2 测试数据的适用范围</h3>
+
+                    <p>
+                        上述结果来自指定芯片和时钟条件下的实际测量。
+                        不同 8051 兼容芯片可能具有不同的指令执行速度、
+                        存储器访问特性和中断响应能力。
+                    </p>
+
+                    <p>
+                        因此，在其他平台上使用 HRTOS 时，
+                        应重新进行实际测量，而不应直接套用上述时间数据。
+                    </p>
+
+                    <p>
+                        关于测量原理和性能评估方法，
+                        可以进一步阅读
+                        <a href="../performance/context-switch-measurement.html">上下文切换测量</a>。
+                    </p>
+
+                    <h2 id="application">8. 快速任务的应用场景</h2>
+
+                    <p>
+                        快速任务适合用于需要较高响应等级、
+                        同时能够控制执行时间的应用功能。
+                    </p>
+
+                    <h3>8.1 关键状态处理</h3>
+
+                    <p>
+                        当系统中的某些状态变化需要尽快处理时，
+                        可以将关键状态判断和必要的控制逻辑组织为快速任务，
+                        缩短相关处理路径上的调度开销。
+                    </p>
+
+                    <h3>8.2 高响应数据处理</h3>
+
+                    <p>
+                        对于需要及时处理的数据，
+                        可以将数据接收后的关键处理步骤安排在快速任务中，
+                        再由普通任务完成数据整理、记录和后续分析。
+                    </p>
+
+                    <h3>8.3 实时控制逻辑</h3>
+
+                    <p>
+                        在部分控制系统中，
+                        某些状态更新或控制决策具有较高的时间要求。
+                        如果相关处理逻辑足够短小，
+                        可以考虑使用快速任务组织执行。
+                    </p>
+
+                    <h3>8.4 普通任务与快速任务协作</h3>
+
+                    <p>
+                        快速任务并不需要独立完成全部应用功能。
+                        更合理的方式通常是将高响应部分与常规业务处理分离。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">             外部事件
+                 |
+                 ▼
+          快速任务处理
+                 |
+         ┌───────┴────────┐
+         |                |
+         ▼                ▼
+      快速响应         结果通知
+                          |
+                          ▼
+                      普通任务
+                          |
+                          ▼
+                   后续数据处理
+                          |
+                          ▼
+                    应用业务逻辑</pre>
+                        <figcaption>
+                            图 3：快速任务与普通任务协作示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        这种设计将时间敏感的处理逻辑与耗时较长的业务操作分离，
+                        有助于控制关键任务的执行时间，
+                        同时保留普通任务在复杂应用功能组织方面的灵活性。
+                    </p>
+
+                    <h2 id="design">9. 快速任务设计原则</h2>
+
+                    <p>
+                        快速任务具有较高的执行优先级和特殊的切换机制，
+                        因此在应用程序设计中需要合理控制其数量和执行行为。
+                    </p>
+
+                    <h3>9.1 保持任务短小</h3>
+
+                    <p>
+                        快速任务应尽量只处理真正需要快速响应的内容。
+                        对于耗时较长的计算、复杂协议处理和大量数据整理，
+                        可以交由普通任务完成。
+                    </p>
+
+                    <h3>9.2 控制执行时间</h3>
+
+                    <p>
+                        快速任务的执行时间直接影响其他任务获得处理器执行机会的时机。
+                        因此，应尽量避免在快速任务中执行不必要的长时间处理。
+                    </p>
+
+                    <h3>9.3 避免不必要的阻塞</h3>
+
+                    <p>
+                        需要等待外部设备、通信数据或较长时间延时的功能，
+                        通常更适合由普通任务处理。
+                        快速任务应优先完成关键响应逻辑。
+                    </p>
+
+                    <h3>9.4 合理使用任务间通信</h3>
+
+                    <p>
+                        快速任务和普通任务之间可以根据应用需要进行信息传递。
+                        设计时需要明确数据所有权、共享变量访问方式和通信对象的使用边界，
+                        避免出现数据竞争或状态不一致。
+                    </p>
+
+                    <h3>9.5 控制快速任务数量</h3>
+
+                    <p>
+                        HRTOS 当前快速任务数量上限为 2。
+                        应优先将真正具有高响应需求的功能分配给快速任务，
+                        而不是将所有应用任务都提升到快速任务等级。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>工程建议：</strong>
+                        快速任务的核心价值是降低关键执行路径的时间开销，
+                        而不是替代普通任务。
+                        应根据功能实时性、执行时间和系统资源综合决定任务类型。
+                    </div>
+
+                    <h2 id="limitations">10. 快速任务的使用边界</h2>
+
+                    <p>
+                        快速任务能够改善特定执行路径上的响应表现，
+                        但它并不能消除实时系统中的所有时间约束。
+                    </p>
+
+                    <p>使用快速任务时，需要关注以下问题：</p>
+
+                    <ul>
+                        <li>快速任务数量受到内核配置限制。</li>
+                        <li>快速任务执行时间过长会影响其他任务的运行机会。</li>
+                        <li>中断处理和快速任务调度属于不同的执行机制。</li>
+                        <li>快速任务并不等同于硬件中断服务程序。</li>
+                        <li>快速任务不能替代合理的任务划分和系统时间规划。</li>
+                        <li>实际响应时间仍然需要结合完整运行路径进行测量。</li>
+                    </ul>
+
+                    <p>
+                        尤其需要注意，快速任务与 ISR 具有不同的职责。
+                        ISR 主要负责处理硬件中断事件，
+                        快速任务则用于执行操作系统管理下的高响应应用逻辑。
+                    </p>
+
+                    <p>
+                        不应因为快速任务具有较高优先级，
+                        就将其视为可以在任意中断环境中安全调用的普通函数。
+                        具体允许的 API 调用范围和调度行为，
+                        应以 HRTOS 对应版本的 API 文档为准。
+                    </p>
+
+                    <h2 id="summary">11. 小结</h2>
+
+                    <p>
+                        快速任务是 HRTOS 面向高响应需求提供的任务执行机制。
+                        它通过独立的任务类别和专门的执行路径，
+                        为部分关键应用逻辑提供较低的切换开销。
+                    </p>
+
+                    <p>
+                        在 HRTOS 的任务配置体系中，
+                        普通任务使用 0–15 的任务 ID，
+                        快速任务使用 16–17 的任务 ID，
+                        快速任务数量上限为 2，
+                        其优先级等级为 8。
+                    </p>
+
+                    <p>
+                        在 STC12C5A60S2、11.0592 MHz、1T 的测试环境下，
+                        快速任务切换测量时间明显低于对应的普通任务切换路径，
+                        展示了快速任务机制在特定测试条件下的性能优势。
+                    </p>
+
+                    <p>
+                        在实际工程中，应将快速任务用于真正需要高响应能力的功能，
+                        控制任务执行时间，并通过普通任务完成后续复杂业务处理。
+                        这样才能充分发挥快速任务机制的价值。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">任务调度：HRTOS 任务调度机制</a></li>
+                        <li><a href="task-priority.html">任务优先级：任务调度等级与优先级</a></li>
+                        <li><a href="priority-scheduling.html">优先级调度：基于优先级的任务选择</a></li>
+                        <li><a href="preemptive-scheduling.html">抢占式调度：任务执行权的转移</a></li>
+                        <li><a href="context-switch.html">上下文切换：任务执行环境的保存与恢复</a></li>
+                        <li><a href="scheduling-determinism.html">调度确定性：实时调度行为分析</a></li>
+                        <li><a href="../performance/context-switch-measurement.html">上下文切换测量：HRTOS 实际性能数据</a></li>
+                        <li><a href="../performance/real-time-performance.html">实时性能：实时系统性能评价</a></li>
+                        <li><a href="../interrupt/index.html">中断机制：中断与任务的协作</a></li>
+                        <li><a href="../kernel/task-management.html">任务管理：任务创建与状态管理</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的任务调度知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回任务调度</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 快速任务概述</a>
+                        <a href="#design-purpose">2. 快速任务的设计目的</a>
+                        <a href="#task-types">3. 普通任务与快速任务</a>
+                        <a href="#task-id">4. 快速任务 ID 与配置</a>
+                        <a href="#priority">5. 快速任务的优先级</a>
+                        <a href="#execution-model">6. 快速任务执行模型</a>
+                        <a href="#performance">7. 快速任务性能特点</a>
+                        <a href="#application">8. 快速任务的应用场景</a>
+                        <a href="#design">9. 快速任务设计原则</a>
+                        <a href="#limitations">10. 快速任务的使用边界</a>
+                        <a href="#summary">11. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="index.html">任务调度</a></li>
+                        <li><a href="task-priority.html">任务优先级</a></li>
+                        <li><a href="priority-scheduling.html">优先级调度</a></li>
+                        <li><a href="preemptive-scheduling.html">抢占式调度</a></li>
+                        <li><a href="context-switch.html">上下文切换</a></li>
+                        <li><a href="scheduling-determinism.html">调度确定性</a></li>
+                        <li><a href="../performance/index.html">性能分析</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">任务调度</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

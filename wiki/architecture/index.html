@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>系统架构 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="HRTOS Encyclopedia 系统架构专题，介绍 8051 实时操作系统的内核架构、任务模型、执行模型、内存模型、系统分层与资源管理。">
+
+    <meta name="keywords"
+          content="HRTOS,8051 RTOS,系统架构,内核架构,任务模型,执行模型,内存模型">
+
+    <link rel="canonical"
+          href="https://hrtos.com/wiki/architecture/">
+
+    <link rel="stylesheet"
+          href="../assets/css/wiki.css">
+
+</head>
+
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="container header-inner">
+
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">H</span>
+            <span>
+                HRTOS
+                <small>ENCYCLOPEDIA</small>
+            </span>
+        </a>
+
+        <nav class="nav">
+            <a href="../index.html">百科首页</a>
+            <a href="../index.html#topics">知识分类</a>
+            <a href="https://hrtos.com/" target="_blank" rel="noopener">
+                官方网站
+            </a>
+            <a href="https://hrtos.com/download/index.html"
+               target="_blank" rel="noopener">
+                下载中心
+            </a>
+        </nav>
+
+    </div>
+</header>
+
+
+<!-- Category Header -->
+<section class="category-header">
+    <div class="container">
+
+        <div class="breadcrumb">
+            <a href="../index.html">百科首页</a>
+            <span class="separator">/</span>
+            <span>系统架构</span>
+        </div>
+
+        <div class="category-label">
+            SYSTEM ARCHITECTURE
+        </div>
+
+        <h1>系统架构</h1>
+
+        <p>
+            从系统整体组织方式出发，理解实时操作系统的内核组成、
+            任务执行机制、内存组织以及系统资源之间的关系。
+        </p>
+
+        <div style="margin-top:18px;">
+            <span class="tag">8051 / MCS-51</span>
+            <span class="tag">RTOS Architecture</span>
+            <span class="tag">Kernel Design</span>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- Main Content -->
+<main class="page-container">
+
+    <!-- Introduction -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>专题概述</h2>
+                <p>Overview</p>
+            </div>
+        </div>
+
+        <div class="about-panel">
+
+            <h2>理解实时操作系统的内部组织方式</h2>
+
+            <p>
+                操作系统架构描述了系统内部各个组成部分的组织方式、
+                职责划分以及相互之间的协作关系。
+                它决定了任务如何组织、处理器如何分配执行权，
+                以及内核如何管理有限的硬件资源。
+            </p>
+
+            <p style="margin-top:12px;">
+                对于 8051 / MCS-51 微控制器，
+                系统架构还需要充分考虑内部 RAM、
+                外部数据存储空间、程序存储空间、
+                寄存器资源以及处理器执行效率等硬件约束。
+            </p>
+
+            <div class="divider"></div>
+
+            <div class="about-links">
+                <a href="../hardware/index.html">8051 硬件架构 →</a>
+                <a href="../kernel/index.html">内核管理机制 →</a>
+                <a href="../scheduling/index.html">任务调度机制 →</a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Core Architecture -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>核心架构</h2>
+                <p>Core Architecture</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="kernel-architecture.html"
+               class="category-card">
+
+                <div class="category-number">01 / KERNEL</div>
+
+                <h3>内核架构</h3>
+
+                <p>
+                    介绍实时操作系统内核的组成、
+                    核心职责及内部模块之间的组织关系。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+
+            <a href="system-layers.html"
+               class="category-card">
+
+                <div class="category-number">02 / LAYERS</div>
+
+                <h3>系统分层结构</h3>
+
+                <p>
+                    理解硬件层、驱动层、操作系统内核层
+                    与应用层之间的关系。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+
+            <a href="system-resources.html"
+               class="category-card">
+
+                <div class="category-number">03 / RESOURCES</div>
+
+                <h3>系统资源</h3>
+
+                <p>
+                    认识处理器、存储空间、任务控制结构
+                    以及内核资源的组织方式。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Task and Execution -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>任务与执行模型</h2>
+                <p>Task and Execution Model</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="task-model.html"
+               class="category-card">
+
+                <div class="category-number">04 / TASK</div>
+
+                <h3>任务模型</h3>
+
+                <p>
+                    介绍任务的基本概念、任务状态、
+                    任务组织方式与运行特征。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+
+            <a href="execution-model.html"
+               class="category-card">
+
+                <div class="category-number">05 / EXECUTION</div>
+
+                <h3>执行模型</h3>
+
+                <p>
+                    介绍处理器执行过程、
+                    任务运行关系以及内核的执行机制。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Memory Architecture -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>内存架构</h2>
+                <p>Memory Architecture</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="memory-model.html"
+               class="category-card">
+
+                <div class="category-number">06 / MEMORY</div>
+
+                <h3>内存模型</h3>
+
+                <p>
+                    介绍操作系统的数据存储组织、
+                    内存空间规划以及内存使用方式。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Learning Path -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>推荐阅读顺序</h2>
+                <p>Recommended Reading Path</p>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <p>
+                如果你正在学习 8051 实时操作系统，
+                可以按照以下顺序逐步建立系统架构方面的知识。
+            </p>
+
+            <div class="popular-list"
+                 style="margin-top:18px;">
+
+                <a href="kernel-architecture.html"
+                   class="popular-item">
+                    <strong>01. 内核架构</strong>
+                    <span>整体认识</span>
+                </a>
+
+                <a href="system-layers.html"
+                   class="popular-item">
+                    <strong>02. 系统分层结构</strong>
+                    <span>模块组织</span>
+                </a>
+
+                <a href="task-model.html"
+                   class="popular-item">
+                    <strong>03. 任务模型</strong>
+                    <span>任务组织</span>
+                </a>
+
+                <a href="execution-model.html"
+                   class="popular-item">
+                    <strong>04. 执行模型</strong>
+                    <span>运行机制</span>
+                </a>
+
+                <a href="memory-model.html"
+                   class="popular-item">
+                    <strong>05. 内存模型</strong>
+                    <span>存储组织</span>
+                </a>
+
+                <a href="system-resources.html"
+                   class="popular-item">
+                    <strong>06. 系统资源</strong>
+                    <span>资源协调</span>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Related Topics -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>相关知识领域</h2>
+                <p>Related Knowledge Areas</p>
+            </div>
+        </div>
+
+        <div class="article-list">
+
+            <a href="../introduction/index.html"
+               class="article-list-item">
+
+                <h3>实时操作系统基础</h3>
+
+                <p>
+                    从基本概念开始，了解 RTOS、
+                    实时系统与 8051 操作系统。
+                </p>
+
+            </a>
+
+
+            <a href="../scheduling/index.html"
+               class="article-list-item">
+
+                <h3>任务调度</h3>
+
+                <p>
+                    了解优先级调度、抢占式调度、
+                    上下文切换与调度确定性。
+                </p>
+
+            </a>
+
+
+            <a href="../interrupt/index.html"
+               class="article-list-item">
+
+                <h3>中断管理</h3>
+
+                <p>
+                    了解中断响应、中断优先级、
+                    中断嵌套以及中断与任务调度的关系。
+                </p>
+
+            </a>
+
+
+            <a href="../kernel/index.html"
+               class="article-list-item">
+
+                <h3>内核功能</h3>
+
+                <p>
+                    进一步学习任务管理、
+                    时间管理、消息队列与资源管理。
+                </p>
+
+            </a>
+
+
+            <a href="../hardware/index.html"
+               class="article-list-item">
+
+                <h3>硬件基础</h3>
+
+                <p>
+                    了解 MCS-51 架构、
+                    存储空间以及 Keil C51 开发环境。
+                </p>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- About -->
+    <section class="section">
+
+        <div class="about-panel">
+
+            <h2>关于 HRTOS Encyclopedia</h2>
+
+            <p>
+                HRTOS Encyclopedia 是面向 8051 / MCS-51
+                嵌入式实时操作系统领域的专业知识库，
+                涵盖操作系统基础、内核架构、调度机制、
+                中断管理、硬件基础、工程实践与性能分析等内容。
+            </p>
+
+            <div class="about-links">
+
+                <a href="../index.html">
+                    返回百科首页 →
+                </a>
+
+                <a href="https://hrtos.com/"
+                   target="_blank" rel="noopener">
+                    HRTOS 官方网站 →
+                </a>
+
+                <a href="https://hrtos.com/download/index.html"
+                   target="_blank" rel="noopener">
+                    下载中心 →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- Footer -->
+<footer class="footer">
+
+    <div class="container footer-inner">
+
+        <div>
+            <strong>HRTOS Encyclopedia</strong>
+            <p>
+                8051 / MCS-51 Embedded Real-Time Operating System
+                Knowledge Base
+            </p>
+            <p>
+                Copyright © HRTOS. All Rights Reserved.
+            </p>
+        </div>
+
+        <div class="footer-links">
+
+            <a href="../index.html">百科首页</a>
+
+            <a href="https://hrtos.com/"
+               target="_blank" rel="noopener">
+                官方网站
+            </a>
+
+            <a href="https://hrtos.com/download/index.html"
+               target="_blank" rel="noopener">
+                下载中心
+            </a>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

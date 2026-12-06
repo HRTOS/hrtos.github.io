@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Code Memory（程序存储器） | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="介绍 8051 单片机的 Code Memory（程序存储器），包括程序代码存储、ROM 与 Flash、程序空间寻址、Keil C51 存储模型以及程序空间对 HRTOS 系统集成的影响。">
+
+    <meta name="keywords"
+          content="8051, Code Memory, 程序存储器, CODE, ROM, Flash, MCS-51, Keil C51, HRTOS">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+<header class="header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">H</span>
+            <span class="brand-text">HRTOS Encyclopedia</span>
+        </a>
+
+        <nav class="nav">
+            <a href="../index.html">首页</a>
+            <a href="../introduction/index.html">基础概念</a>
+            <a href="../architecture/index.html">系统架构</a>
+            <a href="../kernel/index.html">内核机制</a>
+            <a href="../engineering/index.html">工程实践</a>
+        </nav>
+    </div>
+</header>
+
+<main class="article-container">
+
+    <div class="article-breadcrumb">
+        <a href="../index.html">首页</a>
+        <span>/</span>
+        <a href="index.html">硬件基础</a>
+        <span>/</span>
+        <span>程序存储器</span>
+    </div>
+
+    <div class="article-layout">
+
+        <article class="article-main">
+
+            <header class="article-header">
+                <div class="article-category">
+                    HARDWARE FUNDAMENTALS
+                    <span>硬件基础</span>
+                </div>
+
+                <h1>Code Memory（程序存储器）</h1>
+
+                <p class="article-description">
+                    了解 8051 单片机的程序存储空间、代码存储方式与寻址机制，
+                    以及程序存储器在 Keil C51 工程和 HRTOS 系统中的作用。
+                </p>
+
+                <div class="article-meta">
+                    <span>硬件架构</span>
+                    <span>8051 / MCS-51</span>
+                    <span>基础知识</span>
+                </div>
+            </header>
+
+            <div class="article-content">
+
+                <section>
+                    <h2 id="overview">一、程序存储器概述</h2>
+
+                    <p>
+                        Code Memory 是单片机系统中用于存储程序代码的存储空间，
+                        通常称为程序存储器或代码存储器。在 8051 系统中，
+                        它主要用于保存 CPU 执行的指令，也可以存放需要从程序空间读取的常量数据。
+                    </p>
+
+                    <p>
+                        与用于保存运行时变量的内部数据存储器和外部数据存储器不同，
+                        程序存储器主要承担代码保存与指令读取任务。
+                        CPU 在执行程序时，通过程序计数器（Program Counter，PC）
+                        确定下一条指令所在的程序地址，并从程序存储空间读取指令。
+                    </p>
+
+                    <p>
+                        在传统 8051 系统中，程序通常保存在 ROM、EPROM 或 Flash 中。
+                        现代增强型 8051 单片机通常集成 Flash 程序存储器，
+                        用户可以通过编程器、ISP 或 IAP 等方式写入程序。
+                    </p>
+
+                    <div class="callout">
+                        <strong>核心概念：</strong>
+                        Code Memory 用于保存程序代码，CPU 通过程序计数器访问指令地址。
+                        它与 DATA、IDATA、XDATA 等数据存储空间承担不同的职责。
+                    </div>
+                </section>
+
+                <section>
+                    <h2 id="memory-role">二、程序存储器的主要作用</h2>
+
+                    <h3>1. 保存可执行程序</h3>
+
+                    <p>
+                        程序存储器最基本的用途是保存编译和链接后生成的机器指令。
+                        单片机上电或复位后，CPU 从规定的复位入口开始执行程序，
+                        随后按照程序控制流程读取和执行后续指令。
+                    </p>
+
+                    <p>
+                        对于运行 HRTOS 的 8051 系统而言，
+                        操作系统内核、任务调度逻辑、驱动程序以及用户应用代码，
+                        最终都需要以机器指令的形式存放在程序存储空间中。
+                    </p>
+
+                    <h3>2. 保存只读常量</h3>
+
+                    <p>
+                        程序空间不仅可以保存指令，也可以保存一些不需要在运行期间修改的数据，
+                        例如查找表、字符串、协议常量、固定配置表以及静态资源。
+                    </p>
+
+                    <p>
+                        在资源有限的 8051 系统中，将适合的数据放入程序空间，
+                        可以减少对 RAM 的占用，为任务变量、消息队列和运行时缓冲区保留更多数据空间。
+                    </p>
+
+                    <h3>3. 提供程序地址空间</h3>
+
+                    <p>
+                        程序存储器具有独立的地址空间和访问机制。
+                        CPU 通过 PC 进行指令地址管理，程序跳转、函数调用和中断入口
+                        都与程序地址空间密切相关。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="address-space">三、8051 程序地址空间</h2>
+
+                    <p>
+                        经典 MCS-51 架构具有独立的程序存储器地址空间。
+                        其程序计数器为 16 位，因此经典架构的程序地址空间范围为
+                        0000H 至 FFFFH，总计 64KB。
+                    </p>
+
+                    <p>
+                        需要注意，64KB 是经典 8051 程序地址空间的架构范围，
+                        并不代表每一款 8051 芯片都实际集成了 64KB 程序存储器。
+                        芯片实际可用容量取决于具体型号及其存储器设计。
+                    </p>
+
+                    <figure>
+                        <div class="code-block">
+<pre>
+经典 8051 程序地址空间示意
+
+FFFFH  ┌──────────────────────────┐
+       │                          │
+       │      程序存储空间          │
+       │                          │
+       │  指令代码 / 程序常量       │
+       │                          │
+0000H  └──────────────────────────┘
+
+       地址空间：64KB
+       地址范围：0000H - FFFFH
+</pre>
+                        </div>
+                        <figcaption>
+                            图：经典 MCS-51 的 16 位程序地址空间示意，实际物理容量由芯片型号决定。
+                        </figcaption>
+                    </figure>
+
+                    <h3>程序空间与数据空间相互独立</h3>
+
+                    <p>
+                        8051 采用程序空间与数据空间分离的存储器组织方式。
+                        程序存储器与内部数据存储器、外部数据存储器并不是同一个逻辑地址空间。
+                    </p>
+
+                    <p>
+                        因此，程序空间中的某个地址与 XDATA 空间中的相同数值地址，
+                        并不意味着它们指向同一块物理存储区域。
+                    </p>
+
+                    <p>
+                        关于 8051 整体存储器组织，可参阅
+                        <a href="8051-memory-space.html">8051 Memory Space（8051 存储空间）</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="storage-types">四、程序存储器的常见类型</h2>
+
+                    <h3>1. ROM</h3>
+
+                    <p>
+                        ROM（Read-Only Memory）是一类非易失性存储器。
+                        传统 ROM 通常用于保存固定程序内容，断电后数据不会丢失。
+                    </p>
+
+                    <p>
+                        早期单片机可能使用掩膜 ROM 或其他形式的只读存储器，
+                        程序内容由芯片制造或专用编程流程确定。
+                    </p>
+
+                    <h3>2. EPROM</h3>
+
+                    <p>
+                        EPROM（Erasable Programmable Read-Only Memory）
+                        是可擦除可编程只读存储器。
+                        传统 EPROM 通常需要特定的紫外线擦除方式，
+                        擦除后才能重新写入程序。
+                    </p>
+
+                    <h3>3. EEPROM</h3>
+
+                    <p>
+                        EEPROM（Electrically Erasable Programmable Read-Only Memory）
+                        可以通过电方式擦除和重新写入数据。
+                        不同芯片对 EEPROM 的组织形式、写入粒度和访问方式可能存在差异。
+                    </p>
+
+                    <h3>4. Flash</h3>
+
+                    <p>
+                        Flash 是现代 8051 单片机中常见的程序存储器类型。
+                        它具有非易失性，可以在断电后保存程序内容，
+                        并支持通过专用编程机制进行擦除和写入。
+                    </p>
+
+                    <p>
+                        许多 STC 系列单片机采用片上 Flash 保存用户程序，
+                        并提供 ISP 或 IAP 等编程能力。
+                        具体功能和限制应以对应芯片的数据手册为准。
+                    </p>
+
+                    <div class="callout">
+                        <strong>工程提示：</strong>
+                        程序存储器的容量、擦写寿命、擦除粒度、写入方式和保护机制
+                        都属于具体 MCU 的硬件特性，不能仅根据 8051 内核名称推断。
+                    </div>
+                </section>
+
+                <section>
+                    <h2 id="code-access">五、程序空间的访问方式</h2>
+
+                    <p>
+                        8051 对程序存储器具有专门的访问机制。
+                        CPU 读取指令时由程序计数器提供地址，
+                        而程序中的常量数据通常需要通过适合的程序空间读取指令或编译器机制访问。
+                    </p>
+
+                    <h3>1. 指令读取</h3>
+
+                    <p>
+                        CPU 执行程序时，按照 PC 指向的地址读取机器指令。
+                        顺序执行时，程序地址随着指令执行不断更新；
+                        遇到跳转、函数调用或中断时，程序执行位置会发生变化。
+                    </p>
+
+                    <h3>2. 程序空间常量读取</h3>
+
+                    <p>
+                        在 8051 汇编指令集中，MOVC 指令用于从程序存储器读取代码字节。
+                        典型寻址形式包括通过 DPTR 或 PC 与累加器偏移量组合形成访问地址。
+                    </p>
+
+                    <div class="code-block">
+<pre>
+; 8051 汇编示意
+; 从程序存储空间读取一个字节
+
+MOV  DPTR, #TABLE
+CLR  A
+MOVC A, @A+DPTR
+</pre>
+                    </div>
+
+                    <p>
+                        上述代码展示了通过 DPTR 和累加器偏移量读取程序空间数据的基本思路。
+                        TABLE 表示程序空间中的数据表地址。
+                    </p>
+
+                    <h3>3. 程序空间与数据空间访问指令的区别</h3>
+
+                    <p>
+                        8051 指令集针对不同存储空间提供了不同的访问方式。
+                        例如，MOVC 用于访问程序空间，而 MOVX 用于访问外部数据存储空间。
+                        两者的访问目标和硬件机制不同。
+                    </p>
+
+                    <p>
+                        关于 XDATA 的地址组织与访问方式，可参阅
+                        <a href="xdata-memory.html">XDATA Memory（外部数据存储器）</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="keil-c51">六、Keil C51 中的 CODE 空间</h2>
+
+                    <p>
+                        在 Keil C51 开发环境中，CODE 用于描述程序存储空间。
+                        编译器通过存储类型、变量声明和存储器模型等机制，
+                        帮助开发者明确数据应该放置在哪种存储空间中。
+                    </p>
+
+                    <h3>1. CODE 存储类型</h3>
+
+                    <p>
+                        C51 提供了 CODE 存储类型，用于声明位于程序空间中的数据。
+                        这类数据通常适合保存运行期间不需要修改的常量内容。
+                    </p>
+
+                    <div class="code-block">
+<pre>
+/* Keil C51 示例 */
+
+unsigned char code lookup_table[] = {
+    0x00, 0x01, 0x02, 0x03,
+    0x04, 0x05, 0x06, 0x07
+};
+
+unsigned char code message[] = "HRTOS";
+</pre>
+                    </div>
+
+                    <p>
+                        示例中的数组和字符串声明为 CODE 类型，
+                        用于表达其数据位于程序存储空间。
+                        具体访问代码和生成结果由编译器、目标芯片及工程配置决定。
+                    </p>
+
+                    <h3>2. CODE 与 DATA、IDATA、XDATA 的区别</h3>
+
+                    <p>
+                        在 Keil C51 工程中，常见存储类型包括 CODE、DATA、IDATA 和 XDATA。
+                        它们分别对应不同的存储空间或访问方式。
+                    </p>
+
+                    <div class="code-block">
+<pre>
+存储类型       主要用途
+
+CODE           程序空间，保存代码与只读数据
+DATA           内部直接寻址数据空间
+IDATA          内部间接寻址数据空间
+XDATA          外部数据存储空间
+</pre>
+                    </div>
+
+                    <p>
+                        不同存储空间的容量、寻址方式和访问开销并不相同。
+                        对于 RAM 资源紧张的 8051 系统，
+                        合理使用 CODE 保存只读数据，可以减少数据存储空间的压力。
+                    </p>
+
+                    <p>
+                        关于 Keil C51 的编译器特性和存储类型，可参阅
+                        <a href="keil-c51.html">Keil C51（C51 编译器）</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="code-and-ram">七、CODE 与 RAM 的资源关系</h2>
+
+                    <p>
+                        在 8051 系统中，程序空间和数据空间相互独立。
+                        因此，程序代码占用的 CODE 容量与运行时变量占用的 RAM
+                        是两类不同的资源。
+                    </p>
+
+                    <p>
+                        对于资源受限的单片机项目，不能只关注程序存储器容量，
+                        还需要同时考虑内部 RAM、外部 RAM、堆栈以及各类运行时缓冲区。
+                    </p>
+
+                    <h3>1. 代码容量与运行内存</h3>
+
+                    <p>
+                        一个程序可能具有较大的代码体积，但运行时变量占用较少；
+                        也可能代码规模不大，却需要较多的运行时缓冲区和任务数据。
+                        两者没有简单的正比例关系。
+                    </p>
+
+                    <h3>2. 使用 CODE 保存常量</h3>
+
+                    <p>
+                        对于固定查找表、协议字段定义、静态字符串等数据，
+                        如果不需要在运行期间修改，可以考虑将其放在程序空间。
+                        这样能够避免不必要地消耗有限的 RAM。
+                    </p>
+
+                    <h3>3. RAM 仍然需要独立规划</h3>
+
+                    <p>
+                        即使程序空间容量充足，也不能解决 RAM 不足的问题。
+                        任务控制数据、任务堆栈、消息队列、事件状态和运行时变量
+                        仍然需要占用相应的数据存储空间。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="8051-memory-space.html">8051 Memory Space</a>、
+                        <a href="idata-memory.html">IDATA Memory</a> 和
+                        <a href="xdata-memory.html">XDATA Memory</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="hrtos-relation">八、程序存储器与 HRTOS</h2>
+
+                    <p>
+                        HRTOS 面向 8051 单片机系统，其内核、调度逻辑和相关系统代码
+                        最终都需要占用目标芯片的程序存储空间。
+                        程序存储器容量是评估系统能否集成的重要硬件条件之一。
+                    </p>
+
+                    <h3>1. 内核代码与应用代码</h3>
+
+                    <p>
+                        在完整 HRTOS 工程中，程序空间需要容纳操作系统内核相关代码、
+                        用户应用程序、设备驱动以及其他被工程引用的功能模块。
+                    </p>
+
+                    <p>
+                        因此，项目规划不能只统计用户应用代码，
+                        还应考虑内核库、驱动库、协议模块和编译器运行库等内容。
+                    </p>
+
+                    <h3>2. CODE 容量要求</h3>
+
+                    <p>
+                        HRTOS 完整版本的系统资源要求包括 CODE 不低于 8KB，
+                        同时还需要满足相应的 XDATA 资源条件。
+                        这属于 HRTOS 完整版本的工程资源要求，
+                        不代表所有 8051 芯片都必须具有相同的硬件配置。
+                    </p>
+
+                    <p>
+                        对于程序存储空间或数据存储资源较为有限的芯片，
+                        应根据具体型号、工程规模和系统功能选择适合的方案。
+                        HRTOS COOP 是面向受限资源场景的协作式系统分支。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="../ecosystem/hrtos-coop.html">HRTOS COOP</a>、
+                        <a href="../architecture/memory-model.html">HRTOS 内存模型</a> 和
+                        <a href="../engineering/resource-planning.html">系统资源规划</a>。
+                    </p>
+
+                    <h3>3. 程序空间与系统扩展</h3>
+
+                    <p>
+                        当项目增加传感器驱动、通信协议、Shell 命令和应用组件时，
+                        这些功能通常也会增加程序空间占用。
+                        因此，HRTOS 项目在集成扩展模块时，
+                        应同时评估代码空间和运行时数据空间。
+                    </p>
+
+                    <p>
+                        对于持续扩展的嵌入式项目，
+                        程序存储器规划应与功能模块划分、编译配置和最终链接结果结合进行。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="engineering-practice">九、工程实践与容量检查</h2>
+
+                    <h3>1. 确认芯片实际容量</h3>
+
+                    <p>
+                        在项目开始阶段，应先确认目标 MCU 的程序存储器容量、
+                        可用地址范围、启动区域和特殊保留区域。
+                        这些信息应以芯片官方数据手册和开发工具配置为准。
+                    </p>
+
+                    <h3>2. 检查编译与链接结果</h3>
+
+                    <p>
+                        编译完成后，应检查编译器和链接器生成的代码尺寸统计信息，
+                        确认程序代码是否超过目标芯片的实际存储能力。
+                        对于使用库文件的工程，还需要关注库中实际参与链接的代码。
+                    </p>
+
+                    <h3>3. 预留合理空间</h3>
+
+                    <p>
+                        不建议将程序存储空间完全按照当前代码体积进行规划。
+                        项目后续可能增加驱动、协议、诊断功能和应用逻辑，
+                        应为合理的功能扩展预留空间。
+                    </p>
+
+                    <h3>4. 区分代码容量与 RAM 容量</h3>
+
+                    <p>
+                        当系统出现资源不足时，应先判断问题属于 CODE 空间不足，
+                        还是 DATA、IDATA、XDATA 等数据空间不足。
+                        两者的解决方式不同，不能简单地通过增加程序存储容量
+                        来解决运行时 RAM 不足的问题。
+                    </p>
+
+                    <h3>5. 检查程序空间常量的使用</h3>
+
+                    <p>
+                        对于大型查找表、协议常量和静态字符串，
+                        应检查它们是否被放置在预期的存储空间中。
+                        同时需要确认访问方式符合目标编译器和 MCU 的要求。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="common-mistakes">十、常见理解误区</h2>
+
+                    <h3>误区一：程序空间和 RAM 是同一块内存</h3>
+
+                    <p>
+                        经典 8051 采用独立的程序地址空间和数据地址空间。
+                        两种空间可以具有相同的数值地址，
+                        但并不代表它们属于同一存储区域。
+                    </p>
+
+                    <h3>误区二：CODE 容量等于芯片标称程序容量</h3>
+
+                    <p>
+                        芯片标称容量与工程实际可用空间并不一定完全相同。
+                        特殊保留区域、启动配置、引导程序和其他芯片特性
+                        都可能影响用户程序可用空间。
+                    </p>
+
+                    <h3>误区三：程序空间只能保存机器指令</h3>
+
+                    <p>
+                        程序空间还可以保存适合只读访问的常量数据，
+                        例如查找表和静态字符串。
+                        这也是 8051 系统进行 RAM 优化的重要方式之一。
+                    </p>
+
+                    <h3>误区四：CODE 空间充足就代表系统资源充足</h3>
+
+                    <p>
+                        实时操作系统还需要运行时数据空间来保存任务状态、
+                        堆栈、消息、事件和其他系统对象。
+                        CODE 容量充足并不能代替对 RAM 的规划。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="summary">十一、总结</h2>
+
+                    <p>
+                        Code Memory 是 8051 系统的重要组成部分，
+                        主要负责保存程序指令和适合放入程序空间的只读数据。
+                        经典 MCS-51 具有 64KB 的程序地址空间，
+                        实际可用容量则取决于具体 MCU 的硬件实现。
+                    </p>
+
+                    <p>
+                        在 Keil C51 工程中，CODE 存储类型可以帮助开发者将常量数据
+                        放入程序空间，从而减少对有限 RAM 的占用。
+                        对于运行 HRTOS 的系统，还需要综合考虑内核代码、
+                        用户应用、驱动模块以及运行时数据的资源需求。
+                    </p>
+
+                    <p>
+                        理解程序存储器与数据存储器之间的区别，
+                        是进行 8051 存储器规划、工程集成和系统资源评估的基础。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="further-reading">十二、延伸阅读</h2>
+
+                    <ul>
+                        <li>
+                            <a href="8051-memory-space.html">8051 Memory Space</a>
+                            —— 了解 8051 整体存储器组织。
+                        </li>
+                        <li>
+                            <a href="mcs51-architecture.html">MCS-51 Architecture</a>
+                            —— 了解经典 8051 内核架构。
+                        </li>
+                        <li>
+                            <a href="idata-memory.html">IDATA Memory</a>
+                            —— 了解内部间接寻址数据空间。
+                        </li>
+                        <li>
+                            <a href="xdata-memory.html">XDATA Memory</a>
+                            —— 了解外部数据存储空间。
+                        </li>
+                        <li>
+                            <a href="keil-c51.html">Keil C51</a>
+                            —— 了解 C51 编译器与存储类型。
+                        </li>
+                        <li>
+                            <a href="../architecture/memory-model.html">HRTOS Memory Model</a>
+                            —— 了解 HRTOS 的内存模型。
+                        </li>
+                        <li>
+                            <a href="../engineering/resource-planning.html">Resource Planning</a>
+                            —— 了解嵌入式系统资源规划。
+                        </li>
+                    </ul>
+                </section>
+
+            </div>
+
+            <footer class="article-footer">
+                <a href="index.html">← 返回硬件基础</a>
+                <a href="../index.html">返回百科首页</a>
+            </footer>
+
+        </article>
+
+        <aside class="article-sidebar">
+
+            <div class="article-toc">
+                <h3>目录导航</h3>
+                <ul>
+                    <li><a href="#overview">程序存储器概述</a></li>
+                    <li><a href="#memory-role">主要作用</a></li>
+                    <li><a href="#address-space">程序地址空间</a></li>
+                    <li><a href="#storage-types">存储器类型</a></li>
+                    <li><a href="#code-access">程序空间访问</a></li>
+                    <li><a href="#keil-c51">Keil C51 中的 CODE</a></li>
+                    <li><a href="#code-and-ram">CODE 与 RAM</a></li>
+                    <li><a href="#hrtos-relation">与 HRTOS 的关系</a></li>
+                    <li><a href="#engineering-practice">工程实践</a></li>
+                    <li><a href="#common-mistakes">常见误区</a></li>
+                    <li><a href="#summary">总结</a></li>
+                    <li><a href="#further-reading">延伸阅读</a></li>
+                </ul>
+            </div>
+
+            <div class="article-related">
+                <h3>相关主题</h3>
+                <ul>
+                    <li><a href="8051-memory-space.html">8051 存储空间</a></li>
+                    <li><a href="mcs51-architecture.html">MCS-51 架构</a></li>
+                    <li><a href="idata-memory.html">IDATA Memory</a></li>
+                    <li><a href="xdata-memory.html">XDATA Memory</a></li>
+                    <li><a href="keil-c51.html">Keil C51</a></li>
+                    <li><a href="../architecture/memory-model.html">HRTOS 内存模型</a></li>
+                </ul>
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>HRTOS Encyclopedia</strong>
+            <p>面向 8051 实时操作系统的技术知识库。</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="../index.html">百科首页</a>
+            <a href="index.html">硬件基础</a>
+            <a href="https://hrtos.com/">HRTOS 官网</a>
+            <a href="https://hrtos.com/download/index.html">下载中心</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/wiki.js"></script>
+
+</body>
+</html>

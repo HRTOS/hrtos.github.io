@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>P 类术语 | HRTOS Encyclopedia</title>
+    <meta name="description" content="HRTOS Encyclopedia P 类术语表，介绍 8051、MCS-51、实时操作系统及嵌入式工程中优先级、抢占式调度、程序存储器、指针和通信协议等专业术语。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, Glossary, Priority, Preemption, Preemptive Scheduling, Process, Program Memory, Pointer, Polling, Peripheral, Protocol">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">术语表</a>
+            <span>/</span>
+            <span>P 类术语</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">术语表 · Glossary</div>
+
+                    <h1 class="article-title">P 类术语</h1>
+
+                    <p class="article-description">
+                        收录以字母 P 开头的嵌入式系统、8051 微控制器、
+                        实时操作系统及 HRTOS 相关专业术语，
+                        重点介绍任务优先级、抢占调度、程序存储器、
+                        处理器、中断轮询和通信协议等核心概念。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Glossary</span>
+                        <span>·</span>
+                        <span>Letter P</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 术语分类说明</h2>
+
+                    <p>
+                        P 类术语覆盖实时操作系统和嵌入式软件开发中的多个重要领域，
+                        尤其涉及任务调度、处理器执行、存储器组织和设备通信。
+                    </p>
+
+                    <p>
+                        在 RTOS 中，Priority 和 Preemption 是任务调度设计中的重要概念，
+                        决定了多个任务竞争处理器执行权时的选择与切换行为。
+                        在 8051 开发中，Program Memory、Pointer 和 Peripheral
+                        则涉及程序存储、数据访问和外设控制等基础知识。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>阅读说明：</strong>
+                        本页面介绍通用嵌入式技术概念。
+                        对于 HRTOS 的具体任务优先级定义、调度规则和接口行为，
+                        应以对应版本的系统文档和 API 参考资料为准。
+                    </div>
+
+                    <h2 id="terms">2. P 类术语列表</h2>
+
+                    <h3 id="priority">Priority（优先级）</h3>
+
+                    <p>
+                        优先级是用于表示任务或事件处理重要程度的等级。
+                        在实时操作系统中，调度器通常根据任务优先级
+                        决定多个可运行任务之间的执行顺序。
+                    </p>
+
+                    <p>
+                        在基于优先级的任务调度系统中，
+                        优先级较高的任务通常具有更高的处理器执行权竞争优势。
+                        当高优先级任务满足运行条件时，
+                        调度器可能根据系统调度策略安排其执行。
+                    </p>
+
+                    <p>
+                        HRTOS 使用任务优先级组织任务调度，
+                        并区分快速任务与普通任务等不同执行级别。
+                        任务优先级的配置需要结合应用需求和实时响应要求进行规划。
+                    </p>
+
+                    <p>任务优先级设计需要考虑：</p>
+
+                    <ul>
+                        <li>任务对响应时间的要求。</li>
+                        <li>任务执行频率和执行时间。</li>
+                        <li>任务之间的依赖关系。</li>
+                        <li>共享资源的访问关系。</li>
+                        <li>高优先级任务对低优先级任务的影响。</li>
+                    </ul>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/task-priority.html">任务优先级</a>、
+                        <a href="../scheduling/priority-scheduling.html">优先级调度</a>。
+                    </p>
+
+                    <h3 id="preemption">Preemption（抢占）</h3>
+
+                    <p>
+                        抢占是指当前正在执行的任务或执行实体，
+                        在满足特定条件时被暂停，
+                        将处理器执行权交给其他任务或执行实体的机制。
+                    </p>
+
+                    <p>
+                        在实时操作系统中，抢占通常与任务优先级和调度策略有关。
+                        例如，当一个高优先级任务进入可运行状态时，
+                        系统可能暂停当前低优先级任务，
+                        转而执行高优先级任务。
+                    </p>
+
+                    <p>
+                        抢占机制有助于提高重要任务的响应能力，
+                        但也会带来上下文切换、共享资源保护和任务执行时间分析等问题。
+                    </p>
+
+                    <p>
+                        抢占并不意味着任何时刻都可以无条件切换任务。
+                        系统还需要考虑临界区、中断上下文、调度锁定状态
+                        以及内核允许发生调度的时机。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>、
+                        <a href="../scheduling/context-switch.html">上下文切换</a>。
+                    </p>
+
+                    <h3 id="preemptive-scheduling">Preemptive Scheduling（抢占式调度）</h3>
+
+                    <p>
+                        抢占式调度是一种允许操作系统在任务执行过程中
+                        根据调度条件主动改变处理器执行对象的调度方式。
+                    </p>
+
+                    <p>
+                        与协作式调度不同，抢占式调度不完全依赖当前任务主动让出处理器。
+                        当系统检测到更高优先级任务满足运行条件时，
+                        可以根据调度规则进行任务切换。
+                    </p>
+
+                    <p>抢占式调度通常涉及以下机制：</p>
+
+                    <ul>
+                        <li>任务优先级管理。</li>
+                        <li>可运行任务识别。</li>
+                        <li>任务状态更新。</li>
+                        <li>调度请求处理。</li>
+                        <li>任务上下文保存与恢复。</li>
+                        <li>中断返回时的调度协调。</li>
+                    </ul>
+
+                    <p>
+                        对于 8051 微控制器，抢占式调度还需要充分考虑
+                        寄存器保存、硬件堆栈、内部 RAM 和上下文切换开销。
+                    </p>
+
+                    <p>
+                        HRTOS 的任务调度设计需要结合任务类型和调度级别，
+                        合理安排普通任务、快速任务及中断处理之间的关系。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>、
+                        <a href="../scheduling/fast-task.html">快速任务</a>。
+                    </p>
+
+                    <h3 id="process">Process（进程）</h3>
+
+                    <p>
+                        进程是操作系统中的一种程序执行组织形式，
+                        通常具有独立的地址空间和相对完整的资源管理环境。
+                    </p>
+
+                    <p>
+                        在通用操作系统中，进程通常用于隔离不同应用程序的执行环境，
+                        并由操作系统负责管理进程之间的资源分配与通信。
+                    </p>
+
+                    <p>
+                        需要注意，Process 和 Task 并不是完全相同的概念。
+                        进程通常具有更完整的资源和执行环境，
+                        而任务在嵌入式 RTOS 中通常表示一个可被调度的执行单元。
+                    </p>
+
+                    <p>
+                        对于许多面向单片机的 RTOS，
+                        系统通常以任务为主要调度对象，
+                        并不一定具备桌面操作系统中完整的进程隔离机制。
+                    </p>
+
+                    <p>
+                        因此，在阅读 HRTOS 文档时，
+                        应重点理解 Task（任务）这一概念，
+                        不应直接将通用操作系统中的进程模型套用到 8051 RTOS。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../architecture/task-model.html">任务模型</a>、
+                        <a href="../kernel/task-management.html">任务管理</a>。
+                    </p>
+
+                    <h3 id="program-memory">Program Memory（程序存储器）</h3>
+
+                    <p>
+                        程序存储器用于存放处理器执行所需的程序指令和常量数据。
+                        在 8051 架构中，程序存储器通常通过 CODE 空间进行访问。
+                    </p>
+
+                    <p>
+                        经典 8051 采用独立的程序存储器寻址空间，
+                        可以使用片内程序存储器，也可以根据芯片设计访问外部程序存储器。
+                    </p>
+
+                    <p>
+                        在 Keil C51 开发环境中，
+                        程序代码和使用 CODE 存储类型声明的数据
+                        可以放置在程序存储空间中。
+                    </p>
+
+                    <p>程序存储器主要涉及：</p>
+
+                    <ul>
+                        <li>程序指令存储。</li>
+                        <li>常量数据存储。</li>
+                        <li>程序地址空间管理。</li>
+                        <li>代码容量与链接布局。</li>
+                        <li>片内与片外程序存储器配置。</li>
+                    </ul>
+
+                    <p>
+                        对于 HRTOS 项目，内核代码、应用程序代码和相关常量
+                        都需要考虑目标芯片的 CODE 空间容量。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../hardware/code-memory.html">代码存储器</a>、
+                        <a href="../hardware/keil-c51.html">Keil C51</a>。
+                    </p>
+
+                    <h3 id="pointer">Pointer（指针）</h3>
+
+                    <p>
+                        指针是用于保存其他数据对象地址的变量或数据类型。
+                        程序可以通过指针间接访问目标变量、数组、结构体或存储器区域。
+                    </p>
+
+                    <p>
+                        在 C 语言中，指针是实现数据结构、
+                        函数参数传递和动态访问存储空间的重要工具。
+                    </p>
+
+                    <p>
+                        在 8051 的 Keil C51 编译环境中，
+                        由于处理器具有不同的存储器空间，
+                        指针还涉及存储空间类型和指针表示形式。
+                    </p>
+
+                    <p>
+                        例如，DATA、IDATA、XDATA 和 CODE 空间
+                        具有不同的访问特点。
+                        在进行指针操作时，需要注意目标数据所在的存储空间。
+                    </p>
+
+                    <p>
+                        指针使用不当可能造成非法访问、数据覆盖、
+                        缓冲区越界和存储空间使用异常。
+                        对于资源有限的 8051 系统，
+                        应特别关注指针类型和内存布局。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>、
+                        <a href="../hardware/keil-c51.html">Keil C51</a>。
+                    </p>
+
+                    <h3 id="polling">Polling（轮询）</h3>
+
+                    <p>
+                        轮询是一种通过周期性检查设备状态或事件标志，
+                        判断是否需要执行相应处理的工作方式。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，轮询常用于检查 GPIO 输入、
+                        外设状态寄存器、通信接收标志和传感器数据就绪状态。
+                    </p>
+
+                    <p>轮询方式具有以下特点：</p>
+
+                    <ul>
+                        <li>实现方式相对直接。</li>
+                        <li>不一定需要额外的中断配置。</li>
+                        <li>响应时间与轮询周期有关。</li>
+                        <li>频繁检查可能增加处理器负载。</li>
+                        <li>长时间等待可能降低 CPU 利用效率。</li>
+                    </ul>
+
+                    <p>
+                        在 RTOS 中，轮询可以放在周期性任务中执行，
+                        也可以与事件等待机制、中断通知机制结合使用。
+                    </p>
+
+                    <p>
+                        对于需要快速响应外部变化的应用，
+                        应根据事件发生频率、响应时间要求和 CPU 资源情况，
+                        选择合适的检测方式。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../interrupt/index.html">中断机制</a>、
+                        <a href="../kernel/event.html">事件机制</a>。
+                    </p>
+
+                    <h3 id="peripheral">Peripheral（外设）</h3>
+
+                    <p>
+                        外设是处理器核心之外，
+                        用于实现特定输入、输出、计时、通信或控制功能的硬件单元。
+                    </p>
+
+                    <p>
+                        8051 微控制器通常集成定时器、串口、外部中断控制逻辑、
+                        GPIO 等外设资源。
+                        不同厂商的增强型 8051 芯片还可能提供 ADC、
+                        PWM、SPI、I2C 等扩展功能。
+                    </p>
+
+                    <p>
+                        外设通常通过特殊功能寄存器或相关硬件接口进行配置和控制。
+                        应用程序需要按照芯片手册规定的寄存器定义和操作时序访问外设。
+                    </p>
+
+                    <p>
+                        在 RTOS 项目中，外设驱动通常负责封装硬件操作，
+                        为上层任务提供相对统一的设备访问接口。
+                    </p>
+
+                    <p>常见外设包括：</p>
+
+                    <ul>
+                        <li>GPIO：通用输入输出接口。</li>
+                        <li>UART：通用异步收发器。</li>
+                        <li>Timer：定时器。</li>
+                        <li>ADC：模数转换器。</li>
+                        <li>PWM：脉冲宽度调制模块。</li>
+                        <li>SPI：串行外设接口。</li>
+                        <li>I2C：双线串行通信接口。</li>
+                    </ul>
+
+                    <p>
+                        相关内容：
+                        <a href="../ecosystem/device-driver.html">设备驱动</a>、
+                        <a href="../hardware/stc-mcu.html">STC 微控制器</a>。
+                    </p>
+
+                    <h3 id="protocol">Protocol（协议）</h3>
+
+                    <p>
+                        协议是通信双方共同遵循的一组规则，
+                        用于规定数据格式、传输过程、控制方式和错误处理行为。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，通信协议可以用于设备内部模块之间的数据交换，
+                        也可以用于微控制器与外部设备、上位机或其他控制器之间的通信。
+                    </p>
+
+                    <p>通信协议通常涉及以下内容：</p>
+
+                    <ul>
+                        <li>数据帧格式。</li>
+                        <li>地址与设备标识。</li>
+                        <li>数据长度和字段定义。</li>
+                        <li>校验方式。</li>
+                        <li>命令与响应规则。</li>
+                        <li>超时和错误处理。</li>
+                    </ul>
+
+                    <p>
+                        例如，Modbus RTU 是工业设备中常见的串行通信协议，
+                        可通过串口实现主从设备之间的数据交换。
+                    </p>
+
+                    <p>
+                        在 HRTOS 应用中，可以将协议处理组织为独立任务，
+                        结合串口驱动和消息通信机制实现数据接收、解析和响应。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../ecosystem/modbus-rtu.html">Modbus RTU</a>、
+                        <a href="../ecosystem/device-driver.html">设备驱动</a>。
+                    </p>
+
+                    <h3 id="preemption-threshold">Preemption Threshold（抢占阈值）</h3>
+
+                    <p>
+                        抢占阈值是一种用于限制任务抢占行为的调度控制概念。
+                        在支持该机制的 RTOS 中，
+                        可以通过设定阈值控制哪些优先级的任务能够抢占当前任务。
+                    </p>
+
+                    <p>
+                        这种机制可用于降低特定任务执行期间发生不必要上下文切换的可能性，
+                        但也可能影响其他任务的响应时间。
+                    </p>
+
+                    <p>
+                        抢占阈值并不是所有 RTOS 都具备的标准功能，
+                        其定义和具体行为取决于操作系统的调度实现。
+                        不应将其与任务优先级本身或中断优先级混为一谈。
+                    </p>
+
+                    <p>
+                        在进行实时系统设计时，
+                        需要明确区分任务抢占限制、临界区保护和中断屏蔽等不同机制。
+                    </p>
+
+                    <h3 id="periodic-task">Periodic Task（周期性任务）</h3>
+
+                    <p>
+                        周期性任务是按照固定或预先设定的时间间隔重复执行的任务。
+                        这类任务在工业控制、数据采集和设备状态监测等场景中十分常见。
+                    </p>
+
+                    <p>
+                        例如，温度采集任务可以每隔一定时间读取传感器数据，
+                        控制任务可以按照固定周期更新控制输出。
+                    </p>
+
+                    <p>
+                        周期性任务设计需要关注任务周期、执行时间、
+                        调度延迟和周期抖动等因素。
+                    </p>
+
+                    <p>
+                        如果任务需要保持稳定的执行周期，
+                        应避免简单地将任务执行时间与相对延时累加，
+                        而应结合系统时基设计周期控制方式。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../kernel/time-management.html">时间管理</a>、
+                        <a href="../scheduling/time-tick.html">系统时钟节拍</a>。
+                    </p>
+
+                    <h2 id="rtos-context">3. P 类术语在 HRTOS 中的联系</h2>
+
+                    <p>
+                        P 类术语涉及 HRTOS 系统设计中的多个关键环节。
+                        Priority 决定任务调度中的优先级关系，
+                        Preemption 和 Preemptive Scheduling 描述任务执行权的转移方式，
+                        Periodic Task 则涉及任务的时间组织。
+                    </p>
+
+                    <p>
+                        Program Memory 和 Pointer 涉及 8051 平台的软件存储与数据访问，
+                        Peripheral 和 Protocol 则构成应用程序与外部硬件通信的重要基础。
+                    </p>
+
+                    <p>
+                        这些概念并不是孤立存在的。
+                        在实际项目中，开发者需要将任务调度、
+                        硬件资源访问、通信协议和存储器约束结合起来考虑。
+                    </p>
+
+                    <h2 id="summary">4. 小结</h2>
+
+                    <p>
+                        P 类术语覆盖了实时操作系统和嵌入式开发中的重要知识点，
+                        包括优先级、抢占、抢占式调度、进程、程序存储器、
+                        指针、轮询、外设、通信协议、抢占阈值和周期性任务。
+                    </p>
+
+                    <p>
+                        其中，任务优先级与抢占调度是理解 RTOS 运行机制的重要基础，
+                        程序存储器和指针则是掌握 8051 软件开发的关键知识。
+                    </p>
+
+                    <p>
+                        通过结合具体硬件平台和 HRTOS 内核机制理解这些术语，
+                        可以更系统地掌握嵌入式实时操作系统的工程设计方法。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">术语表：全部专业术语</a></li>
+                        <li><a href="a.html">A 类术语：API、Architecture 和 Atomic Operation 等</a></li>
+                        <li><a href="r.html">R 类术语：实时系统与 RTOS 相关术语</a></li>
+                        <li><a href="s.html">S 类术语：调度、信号量和系统相关术语</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                        <li><a href="../hardware/index.html">8051 硬件基础</a></li>
+                        <li><a href="../kernel/index.html">内核机制</a></li>
+                        <li><a href="../ecosystem/index.html">HRTOS 生态系统</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的专业术语分类，
+                        收录以字母 P 开头的技术术语。
+                    </p>
+                    <p>
+                        <a href="index.html">返回术语表</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 术语分类说明</a>
+                        <a href="#terms">2. P 类术语列表</a>
+                        <a href="#priority">Priority</a>
+                        <a href="#preemption">Preemption</a>
+                        <a href="#preemptive-scheduling">Preemptive Scheduling</a>
+                        <a href="#process">Process</a>
+                        <a href="#program-memory">Program Memory</a>
+                        <a href="#pointer">Pointer</a>
+                        <a href="#polling">Polling</a>
+                        <a href="#peripheral">Peripheral</a>
+                        <a href="#protocol">Protocol</a>
+                        <a href="#preemption-threshold">Preemption Threshold</a>
+                        <a href="#periodic-task">Periodic Task</a>
+                        <a href="#rtos-context">3. P 类术语之间的联系</a>
+                        <a href="#summary">4. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../kernel/index.html">内核机制</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                        <li><a href="../hardware/index.html">硬件基础</a></li>
+                        <li><a href="../engineering/index.html">工程实践</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">术语表</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

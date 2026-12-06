@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>执行模型 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 HRTOS 在 8051 单片机上的执行模型，包括系统初始化、任务执行、调度过程、中断处理与上下文切换。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 执行模型, RTOS, 任务调度, 中断, 上下文切换">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="index.html" class="active">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">系统架构</a>
+            <span>/</span>
+            <span>执行模型</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">系统架构 · Architecture</div>
+
+                    <h1 class="article-title">执行模型</h1>
+
+                    <p class="article-description">
+                        从系统启动到任务运行，理解 HRTOS 在 8051 单片机上的程序执行路径、
+                        调度行为以及中断与任务之间的协作关系。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Architecture</span>
+                        <span>·</span>
+                        <span>Execution Model</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 执行模型概述</h2>
+
+                    <p>
+                        执行模型描述操作系统运行期间，处理器如何在系统初始化代码、
+                        用户任务、内核调度逻辑和中断服务程序之间分配执行权。
+                        它是理解实时操作系统运行机制的重要基础。
+                    </p>
+
+                    <p>
+                        在传统的 8051 裸机程序中，应用程序通常由主函数和中断服务程序构成。
+                        主函数通过循环不断检查事件、执行功能模块，中断服务程序负责处理
+                        外部事件或定时任务。这种方式在功能规模扩大后，容易出现程序结构
+                        耦合、执行流程复杂以及实时性难以管理等问题。
+                    </p>
+
+                    <p>
+                        HRTOS 引入任务与调度机制，将应用程序组织为多个相对独立的执行单元。
+                        内核负责管理任务状态、调度执行顺序，并协调任务与中断之间的关系。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        执行模型关注的是程序在运行时如何获得处理器执行权，
+                        而任务模型关注的是任务如何定义和组织。
+                    </div>
+
+                    <h2 id="execution-flow">2. 系统执行流程</h2>
+
+                    <p>
+                        HRTOS 的运行过程可以划分为系统初始化、任务创建与就绪、
+                        调度器启动、任务执行以及运行期间的事件响应等阶段。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌────────────────────────────┐
+│       MCU 上电 / 复位       │
+└──────────────┬─────────────┘
+               │
+               ▼
+┌────────────────────────────┐
+│       系统初始化            │
+│  硬件初始化 / 内核初始化    │
+└──────────────┬─────────────┘
+               │
+               ▼
+┌────────────────────────────┐
+│       创建应用任务          │
+│  配置任务入口 / 优先级等    │
+└──────────────┬─────────────┘
+               │
+               ▼
+┌────────────────────────────┐
+│       启动调度器            │
+│  选择可运行任务             │
+└──────────────┬─────────────┘
+               │
+               ▼
+┌────────────────────────────┐
+│       执行当前任务          │
+└──────────────┬─────────────┘
+               │
+       ┌───────┴────────┐
+       │                │
+       ▼                ▼
+┌──────────────┐  ┌──────────────┐
+│ 任务主动等待  │  │  中断事件到达 │
+│ 或让出执行权  │  │  ISR 处理     │
+└──────┬───────┘  └──────┬───────┘
+       │                │
+       └───────┬────────┘
+               │
+               ▼
+┌────────────────────────────┐
+│       内核调度              │
+│  根据任务状态选择执行对象   │
+└──────────────┬─────────────┘
+               │
+               ▼
+┌────────────────────────────┐
+│       上下文切换            │
+│  恢复目标任务执行环境       │
+└──────────────┬─────────────┘
+               │
+               └─────── 返回任务执行
+</pre>
+                        <figcaption>
+                            图 1：典型的 RTOS 系统执行流程示意图
+                        </figcaption>
+                    </figure>
+
+                    <h2 id="initialization">3. 系统初始化阶段</h2>
+
+                    <p>
+                        微控制器复位后，处理器首先执行启动代码，随后进入应用程序的初始化流程。
+                        在这一阶段，应用程序需要完成必要的硬件配置，并初始化操作系统内核。
+                    </p>
+
+                    <p>典型的初始化工作包括：</p>
+
+                    <ul>
+                        <li>配置时钟、GPIO、串口等基础硬件资源。</li>
+                        <li>初始化操作系统内核的数据结构。</li>
+                        <li>配置系统时基及相关定时器。</li>
+                        <li>创建应用任务并配置任务属性。</li>
+                        <li>完成启动调度器前的必要准备。</li>
+                    </ul>
+
+                    <p>
+                        初始化阶段的代码通常在调度器启动之前执行。
+                        此时系统尚未进入正常的多任务调度状态，应用程序需要保证初始化顺序正确，
+                        避免任务依赖的资源尚未准备完成就开始运行。
+                    </p>
+
+                    <h2 id="scheduler-start">4. 调度器启动</h2>
+
+                    <p>
+                        调度器启动标志着系统从初始化阶段进入多任务运行阶段。
+                        内核根据当前任务状态及调度策略，选择一个符合运行条件的任务，
+                        并将处理器执行权交给该任务。
+                    </p>
+
+                    <p>
+                        在多任务系统中，任务并不是同时占用一个处理器执行。
+                        对于单核 8051 微控制器，在任意时刻通常只有一个任务占用处理器执行指令。
+                        操作系统通过任务切换，让多个任务按照调度规则交替运行。
+                    </p>
+
+                    <p>
+                        调度器需要关注任务是否处于就绪状态、任务优先级以及当前系统运行条件。
+                        当发生任务等待、任务唤醒或其他调度事件时，内核可能重新选择执行任务。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>注意：</strong>
+                        调度器启动后的具体行为取决于内核实现。
+                        不同 RTOS 在首次任务启动、调度触发条件和上下文恢复方式上可能存在差异。
+                    </div>
+
+                    <h2 id="task-execution">5. 任务执行</h2>
+
+                    <p>
+                        任务是 RTOS 中组织应用逻辑的基本执行单元。
+                        每个任务通常具有独立的入口函数，并按照自身逻辑运行。
+                    </p>
+
+                    <p>
+                        一个典型的周期性任务可以采用循环结构，在循环中完成数据采集、
+                        状态处理或通信等工作：
+                    </p>
+
+                    <pre><code class="language-c">void Task_Sensor(void)
+{
+    while (1)
+    {
+        Sensor_Read();
+        Sensor_Process();
+
+        /* 等待下一次执行条件 */
+        os_delay(100);
+    }
+}</code></pre>
+
+                    <p>
+                        当任务需要等待一定时间、等待事件或等待其他内核资源时，
+                        可以通过相应的内核接口进入等待状态。
+                        在等待期间，任务不再持续占用处理器执行应用代码，
+                        内核可以安排其他就绪任务运行。
+                    </p>
+
+                    <p>
+                        任务从等待状态恢复后，将从内核保存的执行位置继续运行。
+                        这种机制使应用程序能够按照功能划分任务，而不必将所有逻辑集中在一个
+                        主循环中。
+                    </p>
+
+                    <h2 id="interrupt-execution">6. 中断执行</h2>
+
+                    <p>
+                        中断是 8051 系统响应外部硬件事件和内部定时事件的重要机制。
+                        当中断请求被处理器接受时，处理器会转入对应的中断服务程序，
+                        暂停原有执行流程并处理相应事件。
+                    </p>
+
+                    <p>
+                        在 RTOS 环境中，中断服务程序（ISR）与普通任务具有不同的执行上下文。
+                        ISR 通常用于完成快速、必要的事件处理，并在适当的情况下通知任务，
+                        由任务继续完成耗时较长的业务逻辑。
+                    </p>
+
+                    <p>常见的中断处理工作包括：</p>
+
+                    <ul>
+                        <li>读取或清除外设中断状态。</li>
+                        <li>采集必要的硬件数据。</li>
+                        <li>更新中断相关状态。</li>
+                        <li>向任务发送事件或通知。</li>
+                        <li>完成必要的中断退出处理。</li>
+                    </ul>
+
+                    <div class="callout callout-info">
+                        <strong>设计原则：</strong>
+                        中断服务程序应尽量保持简短。复杂的数据处理、协议解析和业务逻辑
+                        通常更适合放在任务上下文中执行。
+                    </div>
+
+                    <p>
+                        中断与任务之间的关系并不是简单的并行执行。
+                        对于单核 8051，ISR 和任务共享同一个处理器，
+                        处理器需要在中断响应和任务执行之间切换执行流程。
+                    </p>
+
+                    <h2 id="context-switch">7. 上下文切换</h2>
+
+                    <p>
+                        上下文切换是多任务操作系统实现任务交替运行的基础机制。
+                        当内核决定由一个任务切换到另一个任务时，需要保存当前任务的执行环境，
+                        并恢复目标任务之前保存的执行环境。
+                    </p>
+
+                    <p>上下文切换通常涉及以下内容：</p>
+
+                    <ul>
+                        <li>程序执行位置。</li>
+                        <li>处理器寄存器状态。</li>
+                        <li>堆栈指针及相关栈内容。</li>
+                        <li>内核维护的任务运行状态。</li>
+                    </ul>
+
+                    <p>
+                        8051 的寄存器组织、堆栈结构和存储空间布局具有自身特点。
+                        因此，针对 8051 设计的 RTOS 必须充分考虑处理器架构，
+                        合理安排任务上下文的保存与恢复过程。
+                    </p>
+
+                    <p>
+                        上下文切换的实现方式会直接影响系统的运行开销和响应性能。
+                        切换过程越复杂，需要保存和恢复的状态越多，所产生的处理器开销也可能越大。
+                    </p>
+
+                    <h2 id="execution-coordination">8. 任务与中断的协作</h2>
+
+                    <p>
+                        在实际嵌入式系统中，任务与中断通常需要协同完成一个完整的功能。
+                        中断负责快速感知硬件事件，任务负责后续处理。
+                    </p>
+
+                    <p>例如，一个串口接收功能可以按照以下思路组织：</p>
+
+                    <ol>
+                        <li>串口接收到数据后产生中断。</li>
+                        <li>中断服务程序读取必要的数据。</li>
+                        <li>中断处理逻辑将数据交给内核管理的通信机制或缓冲区。</li>
+                        <li>接收任务被通知或唤醒。</li>
+                        <li>接收任务完成数据解析和业务处理。</li>
+                    </ol>
+
+                    <p>
+                        这种分工能够避免在中断服务程序中执行大量复杂操作，
+                        同时让应用逻辑保持相对清晰的任务结构。
+                    </p>
+
+                    <h2 id="execution-determinism">9. 执行确定性</h2>
+
+                    <p>
+                        实时系统不仅关注程序能否正确执行，还关注任务和事件能否在规定时间内得到响应。
+                        因此，执行模型需要考虑调度行为、任务优先级、中断响应以及上下文切换开销。
+                    </p>
+
+                    <p>
+                        对于资源受限的 8051 微控制器，系统执行路径应尽可能清晰，
+                        关键操作的时间开销应能够通过测试和测量进行评估。
+                    </p>
+
+                    <p>影响执行确定性的因素包括：</p>
+
+                    <ul>
+                        <li>任务调度策略及优先级配置。</li>
+                        <li>任务临界区和共享资源访问。</li>
+                        <li>中断服务程序的执行时间。</li>
+                        <li>上下文切换所需的处理器开销。</li>
+                        <li>系统时基和定时机制。</li>
+                        <li>任务自身的执行时间及阻塞行为。</li>
+                    </ul>
+
+                    <p>
+                        执行确定性并不意味着所有任务都具有固定执行时间，
+                        而是要求系统的关键执行路径和响应边界能够得到合理分析与验证。
+                    </p>
+
+                    <h2 id="summary">10. 小结</h2>
+
+                    <p>
+                        执行模型将系统初始化、任务运行、中断响应、内核调度和上下文切换
+                        组织为一个完整的运行过程。
+                    </p>
+
+                    <p>
+                        理解这一过程，有助于开发者从整体上认识 RTOS 如何管理处理器执行权，
+                        以及应用任务如何与内核和硬件中断协同工作。
+                    </p>
+
+                    <p>
+                        在 8051 平台上，执行模型还需要结合有限的 RAM、寄存器资源、
+                        堆栈空间和处理器指令架构进行设计。
+                        这些因素共同决定了 RTOS 的实现方式和运行性能。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="kernel-architecture.html">内核架构：了解内核的整体组成</a></li>
+                        <li><a href="task-model.html">任务模型：理解任务的组织与状态</a></li>
+                        <li><a href="system-layers.html">系统分层：了解系统各层之间的关系</a></li>
+                        <li><a href="system-resources.html">系统资源：了解内核资源管理</a></li>
+                        <li><a href="memory-model.html">内存模型：理解 8051 存储空间组织</a></li>
+                        <li><a href="../scheduling/index.html">任务调度：了解调度策略与运行规则</a></li>
+                        <li><a href="../interrupt/index.html">中断机制：了解中断处理与任务协作</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的系统架构知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回系统架构</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 执行模型概述</a>
+                        <a href="#execution-flow">2. 系统执行流程</a>
+                        <a href="#initialization">3. 系统初始化阶段</a>
+                        <a href="#scheduler-start">4. 调度器启动</a>
+                        <a href="#task-execution">5. 任务执行</a>
+                        <a href="#interrupt-execution">6. 中断执行</a>
+                        <a href="#context-switch">7. 上下文切换</a>
+                        <a href="#execution-coordination">8. 任务与中断的协作</a>
+                        <a href="#execution-determinism">9. 执行确定性</a>
+                        <a href="#summary">10. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="kernel-architecture.html">内核架构</a></li>
+                        <li><a href="task-model.html">任务模型</a></li>
+                        <li><a href="memory-model.html">内存模型</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">系统架构</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

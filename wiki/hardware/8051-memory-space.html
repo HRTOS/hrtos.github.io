@@ -1,0 +1,875 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>8051 Memory Space（8051 存储空间） | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="系统介绍 8051 单片机的存储器架构，包括 CODE、DATA、IDATA、SFR、XDATA 等存储空间，地址范围、寻址方式、存储器访问机制，以及 HRTOS 工程中的内存资源规划。">
+
+    <meta name="keywords"
+          content="8051 Memory Space, 8051存储空间, MCS-51, CODE, DATA, IDATA, XDATA, SFR, Keil C51, HRTOS, 单片机内存架构">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+<header class="header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">H</span>
+            <span class="brand-text">HRTOS Encyclopedia</span>
+        </a>
+
+        <nav class="nav">
+            <a href="../index.html">首页</a>
+            <a href="../introduction/index.html">基础概念</a>
+            <a href="../architecture/index.html">系统架构</a>
+            <a href="../kernel/index.html">内核机制</a>
+            <a href="../engineering/index.html">工程实践</a>
+        </nav>
+    </div>
+</header>
+
+<main class="article-container">
+
+    <div class="article-breadcrumb">
+        <a href="../index.html">首页</a>
+        <span>/</span>
+        <a href="index.html">硬件基础</a>
+        <span>/</span>
+        <span>8051 存储空间</span>
+    </div>
+
+    <div class="article-layout">
+
+        <article class="article-main">
+
+            <header class="article-header">
+                <div class="article-category">
+                    HARDWARE FUNDAMENTALS
+                    <span>硬件基础</span>
+                </div>
+
+                <h1>8051 Memory Space（8051 存储空间）</h1>
+
+                <p class="article-description">
+                    深入理解 MCS-51 的存储器组织方式，掌握程序空间、内部数据空间、
+                    特殊功能寄存器空间和外部数据空间之间的关系，
+                    为 8051 嵌入式软件开发与 HRTOS 系统集成建立内存基础。
+                </p>
+
+                <div class="article-meta">
+                    <span>硬件架构</span>
+                    <span>8051 / MCS-51</span>
+                    <span>存储器组织</span>
+                </div>
+            </header>
+
+            <div class="article-content">
+
+                <section>
+                    <h2 id="overview">一、8051 存储空间概述</h2>
+
+                    <p>
+                        存储器组织是 8051 单片机体系结构中的重要组成部分。
+                        与采用统一线性地址空间的处理器不同，
+                        经典 MCS-51 采用程序存储空间与数据存储空间分离的组织方式，
+                        不同类型的存储器具有各自的地址范围和访问机制。
+                    </p>
+
+                    <p>
+                        在传统 8051 架构中，程序存储器用于保存指令和程序常量，
+                        内部数据存储器用于保存运行时变量和处理器状态，
+                        外部数据存储器则提供额外的数据存储能力。
+                        特殊功能寄存器（SFR）用于访问 CPU、定时器、串口和其他片上外设。
+                    </p>
+
+                    <p>
+                        理解这些存储空间之间的区别，
+                        对于编写 Keil C51 程序、优化 RAM 使用、
+                        设计任务堆栈以及集成 HRTOS 都非常重要。
+                    </p>
+
+                    <div class="callout">
+                        <strong>核心概念：</strong>
+                        8051 并不是只有一块连续的内存。
+                        CODE、DATA、IDATA、XDATA 和 SFR 分别承担不同的功能，
+                        它们的地址数值即使相同，也不一定指向同一存储区域。
+                    </div>
+                </section>
+
+                <section>
+                    <h2 id="memory-architecture">二、8051 存储器总体架构</h2>
+
+                    <p>
+                        经典 MCS-51 的存储器体系可以从程序空间和数据空间两个主要维度理解。
+                        程序空间由程序计数器访问，数据空间则通过不同的数据寻址方式进行访问。
+                    </p>
+
+                    <figure>
+                        <div class="code-block">
+<pre>
+              经典 8051 存储器组织
+              ====================
+
+              ┌──────────────────────┐
+              │    程序存储空间       │
+              │                      │
+              │    CODE              │
+              │    0000H - FFFFH     │
+              │    最大地址范围 64KB  │
+              └──────────────────────┘
+                       ▲
+                       │ PC / MOVC
+                       │
+
+              ┌──────────────────────┐
+              │      数据空间         │
+              │                      │
+              │  内部数据存储空间     │
+              │  ┌────────────────┐  │
+              │  │ DATA           │  │
+              │  │ 00H - 7FH      │  │
+              │  ├────────────────┤  │
+              │  │ IDATA          │  │
+              │  │ 00H - FFH      │  │
+              │  └────────────────┘  │
+              │                      │
+              │  特殊功能寄存器       │
+              │  ┌────────────────┐  │
+              │  │ SFR            │  │
+              │  │ 80H - FFH      │  │
+              │  └────────────────┘  │
+              │                      │
+              │  外部数据存储空间     │
+              │  ┌────────────────┐  │
+              │  │ XDATA          │  │
+              │  │ 0000H - FFFFH  │  │
+              │  │ 最大地址范围64KB │  │
+              │  └────────────────┘  │
+              └──────────────────────┘
+</pre>
+                        </div>
+                        <figcaption>
+                            图：经典 8051 存储器空间示意。DATA、IDATA、SFR 与 XDATA
+                            具有不同的寻址和访问方式，图中范围不代表每款芯片都集成了对应容量。
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图展示的是经典架构的逻辑地址组织。
+                        不同 8051 兼容芯片可能在内部 RAM、扩展 RAM、Flash 容量、
+                        外设映射和访问速度方面进行扩展。
+                    </p>
+
+                    <p>
+                        因此，在实际开发中，既要理解 MCS-51 的基本架构，
+                        也要查看目标 MCU 的数据手册，确认芯片真正提供的存储资源。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="code-space">三、CODE：程序存储空间</h2>
+
+                    <p>
+                        CODE 是程序存储空间，主要用于保存 CPU 执行的机器指令，
+                        也可以保存需要从程序空间读取的常量数据。
+                    </p>
+
+                    <p>
+                        经典 8051 使用 16 位程序计数器（PC），
+                        因此具有 0000H 至 FFFFH 的程序地址范围，
+                        对应最大 64KB 的程序地址空间。
+                    </p>
+
+                    <h3>1. 主要用途</h3>
+
+                    <ul>
+                        <li>保存操作系统和应用程序指令。</li>
+                        <li>保存设备驱动和通信协议代码。</li>
+                        <li>保存查找表、固定字符串和其他只读常量。</li>
+                        <li>提供程序跳转、函数调用和中断服务程序的地址空间。</li>
+                    </ul>
+
+                    <h3>2. 访问方式</h3>
+
+                    <p>
+                        CPU 通过 PC 读取程序指令。
+                        程序代码中的常量数据可以使用 MOVC 指令访问。
+                        程序空间与数据空间相互独立，不能将 CODE 地址直接当作 XDATA 地址使用。
+                    </p>
+
+                    <h3>3. Keil C51 中的 CODE</h3>
+
+                    <div class="code-block">
+<pre>
+/* Keil C51 示例 */
+
+unsigned char code lookup_table[] = {
+    0x10, 0x20, 0x30, 0x40
+};
+
+unsigned char code version_string[] = "HRTOS";
+</pre>
+                    </div>
+
+                    <p>
+                        上述声明用于将只读数据放置在程序空间。
+                        对于 RAM 资源有限的 8051 系统，
+                        合理使用 CODE 保存常量可以减少内部或外部数据存储空间的占用。
+                    </p>
+
+                    <p>
+                        更多内容可参阅
+                        <a href="code-memory.html">Code Memory（程序存储器）</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="data-space">四、DATA：内部直接寻址数据空间</h2>
+
+                    <p>
+                        DATA 通常指经典 8051 内部 RAM 中可以通过直接寻址方式访问的低 128 字节区域。
+                        地址范围为 00H 至 7FH。
+                    </p>
+
+                    <p>
+                        这部分空间在传统 8051 中承担着重要的运行时数据存储任务，
+                        包括寄存器组、位寻址区域以及通用 RAM。
+                    </p>
+
+                    <h3>1. 内部 RAM 的基本划分</h3>
+
+                    <p>
+                        经典 8051 的低 128 字节内部 RAM 通常可以进一步划分为三个区域：
+                    </p>
+
+                    <ul>
+                        <li>00H～1FH：四组工作寄存器组。</li>
+                        <li>20H～2FH：可位寻址的内部 RAM 区域。</li>
+                        <li>30H～7FH：通用内部 RAM 区域。</li>
+                    </ul>
+
+                    <figure>
+                        <div class="code-block">
+<pre>
+经典 8051 内部低 128 字节 RAM
+
+7FH  ┌─────────────────────────┐
+     │                         │
+     │    通用 RAM 区域         │
+     │    30H - 7FH            │
+30H  ├─────────────────────────┤
+     │    位寻址 RAM 区域       │
+     │    20H - 2FH            │
+20H  ├─────────────────────────┤
+     │    Bank 3               │
+18H  ├─────────────────────────┤
+     │    Bank 2               │
+10H  ├─────────────────────────┤
+     │    Bank 1               │
+08H  ├─────────────────────────┤
+     │    Bank 0               │
+00H  └─────────────────────────┘
+</pre>
+                        </div>
+                        <figcaption>
+                            图：经典 8051 内部低 128 字节 RAM 的典型组织方式。
+                        </figcaption>
+                    </figure>
+
+                    <h3>2. DATA 的特点</h3>
+
+                    <p>
+                        DATA 可以通过直接寻址方式访问，通常具有较高的访问效率。
+                        但其容量有限，必须合理分配给运行时变量、局部数据和其他关键对象。
+                    </p>
+
+                    <p>
+                        在资源受限的 8051 工程中，
+                        DATA 空间往往是最需要精细管理的资源之一。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="idata-space">五、IDATA：内部间接寻址数据空间</h2>
+
+                    <p>
+                        IDATA 是通过间接寻址方式访问的内部数据存储空间。
+                        在经典 8051 中，间接寻址可覆盖内部 RAM 的 00H 至 FFH 地址范围。
+                    </p>
+
+                    <p>
+                        对于只有标准 128 字节内部 RAM 的经典 8051，
+                        实际存在的内部 RAM 仍然只有 00H 至 7FH。
+                        80H 至 FFH 区域在间接寻址时并不会自动变成额外 RAM；
+                        该区域的具体实现取决于芯片是否具有上 128 字节内部 RAM。
+                    </p>
+
+                    <h3>1. IDATA 与 DATA 的区别</h3>
+
+                    <p>
+                        DATA 与 IDATA 的区别主要在于寻址方式。
+                        DATA 使用直接寻址访问，IDATA 使用间接寻址访问。
+                        在经典 8051 中，二者在低 128 字节内部 RAM 上存在地址重叠。
+                    </p>
+
+                    <div class="code-block">
+<pre>
+/* Keil C51 示例 */
+
+unsigned char data  direct_value;
+unsigned char idata indirect_buffer[16];
+</pre>
+                    </div>
+
+                    <p>
+                        以上声明展示了 C51 中两种内部存储类型的使用形式。
+                        实际可用容量和编译器分配结果应结合芯片型号与工程配置确认。
+                    </p>
+
+                    <h3>2. 上 128 字节内部 RAM</h3>
+
+                    <p>
+                        一些增强型 8051 芯片提供额外的上 128 字节内部 RAM。
+                        在这类芯片中，80H 至 FFH 可以通过间接寻址访问内部 RAM，
+                        而相同数值范围通过直接寻址访问时对应 SFR 空间。
+                    </p>
+
+                    <div class="callout">
+                        <strong>重要区别：</strong>
+                        在具有上 128 字节 RAM 的增强型 8051 中，
+                        80H～FFH 的间接寻址访问与直接寻址访问可能指向不同的硬件区域。
+                        不能仅根据地址数值判断实际访问对象。
+                    </div>
+
+                    <p>
+                        更多内容可参阅
+                        <a href="idata-memory.html">IDATA Memory（内部间接寻址存储器）</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="sfr-space">六、SFR：特殊功能寄存器空间</h2>
+
+                    <p>
+                        SFR（Special Function Register）是特殊功能寄存器空间，
+                        用于访问 8051 CPU 内部控制单元以及片上外设。
+                    </p>
+
+                    <p>
+                        与普通 RAM 不同，SFR 中的寄存器通常具有明确的硬件控制功能。
+                        软件读写这些寄存器，可以改变 CPU 状态、配置外设以及控制硬件行为。
+                    </p>
+
+                    <h3>1. 地址范围</h3>
+
+                    <p>
+                        经典 8051 的 SFR 地址范围为 80H 至 FFH。
+                        并非该范围内的每一个地址都对应有效寄存器，
+                        实际定义由芯片架构和具体型号决定。
+                    </p>
+
+                    <h3>2. 常见特殊功能寄存器</h3>
+
+                    <div class="code-block">
+<pre>
+常见 8051 SFR
+
+ACC     累加器
+B       B 寄存器
+PSW     程序状态字
+SP      堆栈指针
+DPTR    数据指针
+P0-P3   I/O 端口寄存器
+TMOD    定时器工作方式寄存器
+TCON    定时器控制寄存器
+SCON    串口控制寄存器
+IE      中断允许寄存器
+IP      中断优先级寄存器
+</pre>
+                    </div>
+
+                    <h3>3. 位寻址 SFR</h3>
+
+                    <p>
+                        经典 8051 中，部分 SFR 地址支持位寻址。
+                        软件可以直接操作寄存器中的某一位，
+                        常用于控制标志位、I/O 状态和外设控制逻辑。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 驱动开发而言，
+                        定时器、串口、中断控制和 GPIO 等硬件功能
+                        都可能涉及对 SFR 的配置与访问。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="xdata-space">七、XDATA：外部数据存储空间</h2>
+
+                    <p>
+                        XDATA 是外部数据存储空间，经典 8051 使用 MOVX 指令访问。
+                        其逻辑地址范围为 0000H 至 FFFFH，最大为 64KB。
+                    </p>
+
+                    <p>
+                        传统 8051 可以通过外部总线连接外部 RAM，
+                        从而扩展运行时数据存储能力。
+                        现代增强型 8051 也可能在芯片内部集成 XDATA 兼容的扩展 RAM，
+                        不一定需要外接物理存储器。
+                    </p>
+
+                    <h3>1. XDATA 的主要用途</h3>
+
+                    <ul>
+                        <li>保存较大的运行时数据结构。</li>
+                        <li>存放通信接收和发送缓冲区。</li>
+                        <li>存放消息队列和数据处理缓冲区。</li>
+                        <li>为操作系统内核和应用程序提供额外的数据空间。</li>
+                    </ul>
+
+                    <h3>2. XDATA 的访问方式</h3>
+
+                    <p>
+                        经典 8051 通过 MOVX 指令访问外部数据空间。
+                        访问地址可以通过 DPTR 或特定的间接寻址方式提供。
+                    </p>
+
+                    <div class="code-block">
+<pre>
+/* Keil C51 示例 */
+
+unsigned char xdata receive_buffer[128];
+unsigned char xdata transmit_buffer[128];
+</pre>
+                    </div>
+
+                    <p>
+                        上述声明展示了将缓冲区放置在 XDATA 空间的常见方式。
+                        具体访问效率取决于 MCU 的内部结构、外部总线实现和编译器生成代码。
+                    </p>
+
+                    <h3>3. XDATA 与芯片实际资源</h3>
+
+                    <p>
+                        需要区分 XDATA 的逻辑地址范围与芯片实际提供的 RAM 容量。
+                        经典架构允许访问最大 64KB 的 XDATA 地址空间，
+                        但具体 MCU 可能只提供其中一部分地址对应的物理存储器。
+                    </p>
+
+                    <p>
+                        在使用增强型 8051 时，应重点查看芯片手册中关于内部扩展 RAM、
+                        XRAM、外部总线和存储器映射的说明。
+                    </p>
+
+                    <p>
+                        更多内容可参阅
+                        <a href="xdata-memory.html">XDATA Memory（外部数据存储器）</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="addressing">八、不同存储空间的寻址方式</h2>
+
+                    <p>
+                        8051 不同存储空间具有不同的寻址机制。
+                        理解这些机制有助于正确编写汇编程序、理解 C51 编译结果，
+                        也有助于分析程序的执行效率。
+                    </p>
+
+                    <div class="code-block">
+<pre>
+存储空间    典型访问方式             主要访问指令或机制
+
+CODE        程序计数器 / 程序读取    指令取指、MOVC
+DATA        直接寻址                 MOV
+IDATA       间接寻址                 MOV @Ri
+SFR         直接寻址                 MOV
+XDATA       外部数据访问             MOVX
+</pre>
+                    </div>
+
+                    <p>
+                        上表是经典 8051 的基本访问方式概览。
+                        不同寻址方式的可用范围和具体行为应结合指令集与目标芯片实现理解。
+                    </p>
+
+                    <h3>程序空间与数据空间的独立性</h3>
+
+                    <p>
+                        8051 的程序空间和数据空间具有独立的逻辑地址体系。
+                        例如，CODE 地址 1000H 与 XDATA 地址 1000H
+                        属于不同的地址空间，不能因为数值相同就认为它们指向同一位置。
+                    </p>
+
+                    <h3>直接寻址与间接寻址</h3>
+
+                    <p>
+                        直接寻址由指令中的地址字段指定访问位置；
+                        间接寻址则通过寄存器中的地址信息确定访问位置。
+                        不同寻址方式适用于不同的数据组织和访问场景。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="keil-memory-types">九、Keil C51 中的存储类型</h2>
+
+                    <p>
+                        Keil C51 提供了与 8051 存储器架构对应的存储类型，
+                        使开发者可以在 C 语言层面指定变量所在的存储空间。
+                    </p>
+
+                    <div class="code-block">
+<pre>
+/* Keil C51 存储类型示例 */
+
+unsigned char data  data_value;
+unsigned char idata idata_value;
+unsigned char xdata xdata_value;
+unsigned char code  code_value;
+</pre>
+                    </div>
+
+                    <p>
+                        常见存储类型及其用途如下：
+                    </p>
+
+                    <ul>
+                        <li><strong>data：</strong>内部直接寻址数据空间。</li>
+                        <li><strong>idata：</strong>内部间接寻址数据空间。</li>
+                        <li><strong>xdata：</strong>外部数据存储空间。</li>
+                        <li><strong>code：</strong>程序存储空间。</li>
+                        <li><strong>pdata：</strong>分页外部数据访问相关的存储类型，具体使用方式取决于目标硬件与编译器配置。</li>
+                    </ul>
+
+                    <p>
+                        存储类型的选择会影响变量的存储位置、访问方式和代码生成结果。
+                        对于 RAM 紧张的 8051 项目，合理指定存储类型是重要的工程优化手段。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="keil-c51.html">Keil C51（C51 编译器）</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="memory-comparison">十、不同存储空间对比</h2>
+
+                    <p>
+                        为了更清晰地理解 8051 的内存结构，
+                        可以从地址范围、主要用途和访问方式几个维度进行比较。
+                    </p>
+
+                    <div class="code-block">
+<pre>
+名称     典型地址范围       主要用途
+
+CODE     0000H-FFFFH       程序指令与只读常量
+DATA     00H-7FH           内部直接寻址 RAM
+IDATA    00H-FFH           内部间接寻址 RAM
+SFR      80H-FFH           特殊功能寄存器
+XDATA    0000H-FFFFH       外部数据存储空间
+</pre>
+                    </div>
+
+                    <p>
+                        以上范围描述的是经典 MCS-51 的逻辑地址组织。
+                        DATA 与 IDATA 的低地址区域存在重叠；
+                        IDATA 的高地址范围是否具有实际 RAM，
+                        取决于芯片是否实现上 128 字节内部 RAM。
+                    </p>
+
+                    <p>
+                        SFR 与 IDATA 在 80H～FFH 区域可能通过不同寻址方式访问不同硬件对象。
+                        XDATA 和 CODE 则属于不同的逻辑地址空间。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="hrtos-memory">十一、8051 存储空间与 HRTOS</h2>
+
+                    <p>
+                        对于运行实时操作系统的 8051 项目，
+                        存储器不仅用于保存程序和普通变量，
+                        还需要支持任务运行、调度管理、任务间通信和系统资源管理。
+                    </p>
+
+                    <h3>1. CODE：保存系统代码</h3>
+
+                    <p>
+                        HRTOS 内核相关代码、应用任务代码、设备驱动和协议模块
+                        最终都需要占用程序存储空间。
+                        系统集成时应检查完整工程的代码空间使用情况，
+                        而不是只统计应用程序自身的代码量。
+                    </p>
+
+                    <h3>2. XDATA：承载系统运行数据</h3>
+
+                    <p>
+                        HRTOS 完整版本要求 XDATA 不低于 1KB。
+                        XDATA 是系统数据资源规划中的重要部分，
+                        可用于满足内核和应用所需的运行时数据存储需求。
+                    </p>
+
+                    <p>
+                        实际工程中，任务数据、消息队列、资源管理对象和应用缓冲区
+                        都需要根据具体实现和配置合理安排。
+                    </p>
+
+                    <h3>3. DATA 与 IDATA：有限的内部资源</h3>
+
+                    <p>
+                        传统 8051 的内部 RAM 容量较小，
+                        因此需要特别关注全局变量、局部变量、函数调用深度和堆栈使用情况。
+                        不合理的内部 RAM 分配可能导致程序运行异常。
+                    </p>
+
+                    <h3>4. 资源规划需要整体考虑</h3>
+
+                    <p>
+                        HRTOS 工程不能只看某一种存储空间是否足够，
+                        而应同时评估 CODE、XDATA、内部 RAM 和各任务堆栈的使用情况。
+                        系统功能、任务数量、通信缓冲区和驱动模块都会影响资源分配。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="../architecture/memory-model.html">HRTOS 内存模型</a>、
+                        <a href="../architecture/system-resources.html">系统资源</a> 和
+                        <a href="../engineering/resource-planning.html">资源规划</a>。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="engineering-practice">十二、工程实践与内存规划</h2>
+
+                    <h3>1. 首先确认 MCU 存储资源</h3>
+
+                    <p>
+                        在建立工程之前，应确认目标芯片实际拥有的 Flash、
+                        内部 RAM、扩展 RAM 和其他特殊存储资源。
+                        不同厂商、不同型号之间可能存在明显差异。
+                    </p>
+
+                    <h3>2. 根据数据特点选择存储空间</h3>
+
+                    <p>
+                        程序指令和固定常量通常适合放入 CODE；
+                        高频访问且容量较小的数据可以根据需要放入内部 RAM；
+                        较大的运行时缓冲区可以考虑使用 XDATA。
+                        具体选择还需要考虑访问效率和编译器支持。
+                    </p>
+
+                    <h3>3. 检查堆栈与变量占用</h3>
+
+                    <p>
+                        内部 RAM 资源有限时，必须关注函数调用深度、
+                        中断嵌套、局部变量和任务堆栈。
+                        不能仅根据全局变量的静态占用量判断 RAM 是否充足。
+                    </p>
+
+                    <h3>4. 检查链接结果</h3>
+
+                    <p>
+                        编译和链接完成后，应检查代码空间和各类数据空间的占用统计，
+                        确认没有超出芯片实际可用资源。
+                        对于使用预编译库的工程，还应结合库的实际链接结果进行分析。
+                    </p>
+
+                    <h3>5. 为功能扩展预留空间</h3>
+
+                    <p>
+                        传感器驱动、通信协议、Shell 和应用组件
+                        都可能增加代码或数据空间占用。
+                        工程初期就应考虑未来扩展需求，
+                        避免系统后期因为资源不足而被迫重新调整架构。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="common-mistakes">十三、常见理解误区</h2>
+
+                    <h3>误区一：8051 只有一种内存空间</h3>
+
+                    <p>
+                        8051 具有独立的程序空间和数据空间，
+                        数据空间内部还包含不同的寻址区域和特殊功能寄存器。
+                        不能将所有地址简单理解为一块连续 RAM。
+                    </p>
+
+                    <h3>误区二：CODE 与 XDATA 地址相同就是同一地址</h3>
+
+                    <p>
+                        CODE 和 XDATA 属于不同的逻辑地址空间。
+                        相同的地址数值并不意味着访问的是同一个存储对象。
+                    </p>
+
+                    <h3>误区三：IDATA 的 256 字节一定都存在</h3>
+
+                    <p>
+                        经典 8051 的间接寻址范围可以覆盖 256 个地址，
+                        但标准 8051 通常只具有低 128 字节内部 RAM。
+                        高 128 字节是否存在取决于具体芯片实现。
+                    </p>
+
+                    <h3>误区四：芯片支持 64KB XDATA 就一定有 64KB RAM</h3>
+
+                    <p>
+                        64KB 是经典 XDATA 逻辑地址空间的最大范围，
+                        不代表芯片内部一定集成了 64KB RAM。
+                        实际物理容量需要查阅芯片数据手册。
+                    </p>
+
+                    <h3>误区五：CODE 足够就代表 HRTOS 可以正常运行</h3>
+
+                    <p>
+                        操作系统除了需要程序空间，还需要运行时数据空间。
+                        任务堆栈、系统对象和通信缓冲区等都需要占用 RAM。
+                        因此，CODE 和 RAM 必须分别评估。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="summary">十四、总结</h2>
+
+                    <p>
+                        8051 的存储器组织具有明显的空间分离特征。
+                        CODE 用于程序指令和只读数据，
+                        DATA 与 IDATA 用于内部数据访问，
+                        SFR 用于控制 CPU 和片上外设，
+                        XDATA 则提供额外的数据存储空间。
+                    </p>
+
+                    <p>
+                        这些存储空间具有不同的地址范围、访问指令和硬件实现。
+                        在 Keil C51 开发中，正确使用存储类型能够帮助开发者更精确地管理变量位置，
+                        提高有限存储资源的利用效率。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 工程，理解 8051 存储空间是系统资源规划的基础。
+                        只有同时考虑程序容量、数据空间、任务堆栈和运行时缓冲区，
+                        才能建立可靠、可维护的嵌入式实时系统。
+                    </p>
+                </section>
+
+                <section>
+                    <h2 id="further-reading">十五、延伸阅读</h2>
+
+                    <ul>
+                        <li>
+                            <a href="mcs51-architecture.html">MCS-51 Architecture</a>
+                            —— 了解经典 8051 内核架构。
+                        </li>
+                        <li>
+                            <a href="code-memory.html">Code Memory</a>
+                            —— 了解程序存储空间与 CODE。
+                        </li>
+                        <li>
+                            <a href="idata-memory.html">IDATA Memory</a>
+                            —— 了解内部间接寻址数据空间。
+                        </li>
+                        <li>
+                            <a href="xdata-memory.html">XDATA Memory</a>
+                            —— 了解外部数据存储空间。
+                        </li>
+                        <li>
+                            <a href="keil-c51.html">Keil C51</a>
+                            —— 了解 C51 编译器和存储类型。
+                        </li>
+                        <li>
+                            <a href="stc-mcu.html">STC MCU</a>
+                            —— 了解 STC 系列 8051 单片机。
+                        </li>
+                        <li>
+                            <a href="../architecture/memory-model.html">HRTOS Memory Model</a>
+                            —— 了解 HRTOS 内存模型。
+                        </li>
+                        <li>
+                            <a href="../engineering/resource-planning.html">Resource Planning</a>
+                            —— 了解系统资源规划方法。
+                        </li>
+                    </ul>
+                </section>
+
+            </div>
+
+            <footer class="article-footer">
+                <a href="index.html">← 返回硬件基础</a>
+                <a href="../index.html">返回百科首页</a>
+            </footer>
+
+        </article>
+
+        <aside class="article-sidebar">
+
+            <div class="article-toc">
+                <h3>目录导航</h3>
+                <ul>
+                    <li><a href="#overview">存储空间概述</a></li>
+                    <li><a href="#memory-architecture">总体架构</a></li>
+                    <li><a href="#code-space">CODE 程序空间</a></li>
+                    <li><a href="#data-space">DATA 数据空间</a></li>
+                    <li><a href="#idata-space">IDATA 数据空间</a></li>
+                    <li><a href="#sfr-space">SFR 特殊功能寄存器</a></li>
+                    <li><a href="#xdata-space">XDATA 外部数据空间</a></li>
+                    <li><a href="#addressing">寻址方式</a></li>
+                    <li><a href="#keil-memory-types">Keil C51 存储类型</a></li>
+                    <li><a href="#memory-comparison">存储空间对比</a></li>
+                    <li><a href="#hrtos-memory">与 HRTOS 的关系</a></li>
+                    <li><a href="#engineering-practice">工程实践</a></li>
+                    <li><a href="#common-mistakes">常见误区</a></li>
+                    <li><a href="#summary">总结</a></li>
+                    <li><a href="#further-reading">延伸阅读</a></li>
+                </ul>
+            </div>
+
+            <div class="article-related">
+                <h3>相关主题</h3>
+                <ul>
+                    <li><a href="mcs51-architecture.html">MCS-51 架构</a></li>
+                    <li><a href="code-memory.html">Code Memory</a></li>
+                    <li><a href="idata-memory.html">IDATA Memory</a></li>
+                    <li><a href="xdata-memory.html">XDATA Memory</a></li>
+                    <li><a href="keil-c51.html">Keil C51</a></li>
+                    <li><a href="stc-mcu.html">STC MCU</a></li>
+                    <li><a href="../architecture/memory-model.html">HRTOS 内存模型</a></li>
+                </ul>
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>HRTOS Encyclopedia</strong>
+            <p>面向 8051 实时操作系统的技术知识库。</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="../index.html">百科首页</a>
+            <a href="index.html">硬件基础</a>
+            <a href="https://hrtos.com/">HRTOS 官网</a>
+            <a href="https://hrtos.com/download/index.html">下载中心</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/wiki.js"></script>
+
+</body>
+</html>

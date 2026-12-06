@@ -1,0 +1,782 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>8051 RTOS 生态全景 | HRTOS Encyclopedia</title>
+    <meta name="description" content="全面介绍 8051 微控制器实时操作系统生态，包括 Keil RTX51、RTX51 Tiny、商业 RTOS、开源 RTOS 及专用 8051 操作系统的发展现状与技术特点。">
+    <meta name="keywords" content="8051 RTOS, 8051操作系统, MCS-51, HRTOS, RTX51, RTX51 Tiny, 嵌入式实时操作系统, 8051 RTOS Landscape">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">系统比较</a>
+            <span>/</span>
+            <span>8051 RTOS 生态全景</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">系统比较 · Comparison</div>
+
+                    <h1 class="article-title">8051 RTOS 生态全景</h1>
+
+                    <p class="article-description">
+                        从经典商业内核到专用 8051 实时操作系统，
+                        了解 MCS-51 平台的 RTOS 技术路线、生态组成、
+                        发展现状及其在现代嵌入式系统中的定位。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Comparison</span>
+                        <span>·</span>
+                        <span>8051 RTOS Landscape</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 8051 RTOS 生态概述</h2>
+
+                    <p>
+                        8051（MCS-51）是经典的 8 位微控制器架构，
+                        广泛应用于工业控制、仪器仪表、家电控制、
+                        专用控制器以及各类资源受限的嵌入式设备。
+                    </p>
+
+                    <p>
+                        随着嵌入式软件复杂度不断增加，
+                        传统的前后台程序结构逐渐难以满足多功能应用的组织需求。
+                        实时操作系统通过任务管理、任务调度、时间管理和通信机制，
+                        为复杂应用提供更加清晰的软件组织方式。
+                    </p>
+
+                    <p>
+                        与 ARM Cortex-M、RISC-V 等主流嵌入式平台相比，
+                        8051 RTOS 生态的规模相对有限。
+                        这与处理器资源、存储器结构、工具链差异以及市场发展方向有关。
+                    </p>
+
+                    <p>
+                        尽管如此，8051 并没有完全退出嵌入式应用领域。
+                        在成熟产品维护、成本敏感型设备以及既有硬件平台中，
+                        8051 仍然具有一定的工程应用价值。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心观点：</strong>
+                        8051 RTOS 是一个具有鲜明平台特征的细分技术领域。
+                        评价其生态不能简单套用 32 位操作系统的规模标准，
+                        而应关注对 8051 架构的适配程度、资源利用效率、
+                        工具链兼容性和工程支持能力。
+                    </div>
+
+                    <h2 id="ecosystem-structure">2. 8051 RTOS 生态组成</h2>
+
+                    <p>
+                        从技术和工程应用角度来看，
+                        8051 RTOS 生态并不只是几个内核项目的集合，
+                        而是由处理器平台、开发工具、操作系统内核、
+                        驱动程序、组件和应用开发资料共同构成。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌────────────────────────────────────────┐
+│                应用层                  │
+│                                        │
+│   工业控制  仪器仪表  智能设备  通信终端 │
+└────────────────────┬───────────────────┘
+                     │
+                     ▼
+┌────────────────────────────────────────┐
+│              RTOS 内核层               │
+│                                        │
+│  RTX51   RTX51 Tiny   专用 8051 RTOS    │
+│                                        │
+│  任务管理 / 调度 / 时间 / IPC / 资源管理 │
+└────────────────────┬───────────────────┘
+                     │
+                     ▼
+┌────────────────────────────────────────┐
+│              软件生态层                │
+│                                        │
+│  BSP / 驱动 / 组件 / 示例 / API 文档     │
+│  调试工具 / 性能测试 / 工程模板          │
+└────────────────────┬───────────────────┘
+                     │
+                     ▼
+┌────────────────────────────────────────┐
+│              开发工具层                │
+│                                        │
+│       Keil C51 / SDCC / 汇编工具         │
+└────────────────────┬───────────────────┘
+                     │
+                     ▼
+┌────────────────────────────────────────┐
+│              硬件平台层                │
+│                                        │
+│       Intel 8051 / AT89 / STC 等         │
+└────────────────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：8051 RTOS 生态系统组成示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        其中，内核决定操作系统的基本运行机制，
+                        工具链决定开发和编译环境，
+                        而驱动、组件、示例和文档则直接影响系统的工程使用体验。
+                    </p>
+
+                    <p>
+                        一个具备完整工程支持能力的 RTOS 项目，
+                        通常需要同时考虑内核功能和外围开发资源，
+                        而不是仅提供一个能够完成任务切换的程序库。
+                    </p>
+
+                    <h2 id="historical-development">3. 8051 RTOS 的发展历程</h2>
+
+                    <p>
+                        8051 实时操作系统的发展与 8 位微控制器的普及、
+                        商业嵌入式工具链的发展以及微控制器资源扩展密切相关。
+                    </p>
+
+                    <h3>3.1 早期嵌入式软件组织方式</h3>
+
+                    <p>
+                        在实时操作系统广泛应用之前，
+                        许多 8051 项目采用前后台结构。
+                        前台通过中断处理外部事件，
+                        后台通过主循环轮询不同功能模块。
+                    </p>
+
+                    <p>
+                        这种方式具有实现简单、资源占用较低的优点，
+                        但随着功能增加，主循环中的模块数量和状态管理复杂度也会不断增加。
+                    </p>
+
+                    <h3>3.2 商业 RTOS 的出现</h3>
+
+                    <p>
+                        随着嵌入式软件规模扩大，
+                        商业实时内核开始为 8051 平台提供多任务管理能力。
+                        Keil RTX51 是其中具有代表性的经典产品。
+                    </p>
+
+                    <p>
+                        RTX51 提供了面向 8051 的任务管理和实时调度能力，
+                        并区分 RTX51 Full 与 RTX51 Tiny 两种不同的实现形式。
+                        两者在任务调度、通信机制和资源需求方面存在明显区别。
+                    </p>
+
+                    <h3>3.3 专用内核与项目化发展</h3>
+
+                    <p>
+                        不同应用对 8051 RTOS 的需求并不相同。
+                        有些项目只需要简单的协作式任务切换，
+                        有些项目则需要优先级调度、事件等待、
+                        消息通信和资源管理。
+                    </p>
+
+                    <p>
+                        因此，面向特定 8051 芯片和开发工具链构建的专用操作系统，
+                        逐渐形成了不同的技术路线。
+                    </p>
+
+                    <p>
+                        这类项目的价值不仅取决于内核代码本身，
+                        也取决于其长期维护、文档完整性、驱动适配和工程支持能力。
+                    </p>
+
+                    <h2 id="representative-systems">4. 代表性 8051 RTOS</h2>
+
+                    <p>
+                        8051 平台具有一定历史积累的实时内核并不算多。
+                        以下介绍几个具有代表性的系统或技术路线。
+                    </p>
+
+                    <h3>4.1 Keil RTX51</h3>
+
+                    <p>
+                        <strong>Keil RTX51</strong> 是面向 8051 系列微控制器的经典实时内核，
+                        与 Keil C51 开发环境具有紧密联系。
+                    </p>
+
+                    <p>
+                        RTX51 Full 提供抢占式和时间片轮转等任务调度能力，
+                        支持任务优先级、邮箱、信号和内存池等机制。
+                    </p>
+
+                    <p>
+                        RTX51 Tiny 则面向资源更加受限的单片机应用，
+                        采用精简的内核设计，不提供 Full 版本的全部功能。
+                    </p>
+
+                    <p>其技术特点可以概括为：</p>
+
+                    <ul>
+                        <li>针对经典 8051 架构设计。</li>
+                        <li>与 Keil C51 工具链集成。</li>
+                        <li>提供不同资源需求的内核版本。</li>
+                        <li>具有较为明确的任务管理和调度机制。</li>
+                        <li>适合研究经典 8051 RTOS 的设计方式。</li>
+                    </ul>
+
+                    <p>
+                        需要注意，RTX51 是具有历史背景的经典产品。
+                        在选择时，应进一步核实对应版本的授权方式、
+                        工具链兼容性和当前维护支持情况。
+                    </p>
+
+                    <h3>4.2 RTX51 Tiny</h3>
+
+                    <p>
+                        RTX51 Tiny 是 RTX51 产品体系中的精简内核，
+                        主要针对程序空间和数据存储资源有限的应用。
+                    </p>
+
+                    <p>
+                        与 RTX51 Full 相比，
+                        Tiny 版本的功能范围更加有限，
+                        其设计重点是降低内核资源需求。
+                    </p>
+
+                    <p>
+                        这也反映了 8051 RTOS 的一个重要设计方向：
+                        操作系统的功能规模必须与目标芯片的资源条件相匹配。
+                    </p>
+
+                    <h3>4.3 专用 8051 RTOS</h3>
+
+                    <p>
+                        除经典商业产品外，
+                        还有一些针对 8051 架构开发的独立内核和项目。
+                        这些项目在任务模型、调度算法、资源管理和开发方式上各有特点。
+                    </p>
+
+                    <p>
+                        专用内核通常可以围绕具体芯片和编译环境进行设计，
+                        不必完全遵循大型通用 RTOS 的架构。
+                    </p>
+
+                    <p>
+                        但在评估这类项目时，
+                        需要进一步检查源代码或库文件的可用性、
+                        文档完整程度、工程示例、测试数据以及持续维护情况。
+                    </p>
+
+                    <h3>4.4 HRTOS</h3>
+
+                    <p>
+                        HRTOS 是面向 8051 / MCS-51 微控制器构建的实时操作系统项目，
+                        项目始于 2017 年，定位于持续维护的 8051 专用操作系统。
+                    </p>
+
+                    <p>
+                        HRTOS 采用面向 8051 平台的设计路线，
+                        围绕任务调度、时间管理、任务通信、
+                        资源管理和工程应用构建内核及配套开发资源。
+                    </p>
+
+                    <p>HRTOS 的工程体系包括：</p>
+
+                    <ul>
+                        <li><strong>内核：</strong>提供任务管理、调度及相关操作系统机制。</li>
+                        <li><strong>开发接口：</strong>提供面向应用程序的 API。</li>
+                        <li><strong>硬件驱动：</strong>围绕常见外设构建驱动程序。</li>
+                        <li><strong>组件：</strong>提供可用于工程开发的扩展功能。</li>
+                        <li><strong>通信协议：</strong>包括 Modbus RTU 等应用支持。</li>
+                        <li><strong>Shell：</strong>提供命令交互和系统管理能力。</li>
+                        <li><strong>技术文档：</strong>包括系统手册、API 参考和工程示例。</li>
+                    </ul>
+
+                    <p>
+                        HRTOS 的一个重要特点是围绕 8051 平台持续建设配套资源，
+                        将内核、驱动、组件、文档和应用示例作为一个整体进行组织。
+                    </p>
+
+                    <p>
+                        HRTOS 的具体功能边界、配置要求和性能数据，
+                        应以对应版本的官方技术文档和测试报告为准。
+                    </p>
+
+                    <p>
+                        官方资源：
+                        <a href="https://hrtos.com/" target="_blank" rel="noopener">HRTOS 官网</a>。
+                    </p>
+
+                    <h2 id="technical-routes">5. 8051 RTOS 的主要技术路线</h2>
+
+                    <p>
+                        从内核实现方式来看，
+                        8051 RTOS 可以采用不同的任务调度和资源组织方案。
+                        这些方案并不存在绝对的优劣关系，
+                        需要根据应用需求进行选择。
+                    </p>
+
+                    <h3>5.1 协作式调度</h3>
+
+                    <p>
+                        协作式调度通常要求任务在适当的位置主动交出处理器执行权，
+                        调度器再选择其他可运行任务。
+                    </p>
+
+                    <p>其主要特点包括：</p>
+
+                    <ul>
+                        <li>内核实现相对简单。</li>
+                        <li>任务切换时机主要由任务主动控制。</li>
+                        <li>通常具有较低的调度管理开销。</li>
+                        <li>任务长时间不让出执行权时，会影响其他任务运行。</li>
+                    </ul>
+
+                    <h3>5.2 抢占式调度</h3>
+
+                    <p>
+                        抢占式调度允许符合条件的高优先级任务获得处理器执行权，
+                        不必等待当前低优先级任务主动让出处理器。
+                    </p>
+
+                    <p>其主要特点包括：</p>
+
+                    <ul>
+                        <li>支持基于优先级的任务调度。</li>
+                        <li>能够提高高优先级任务的响应能力。</li>
+                        <li>需要更加完善的上下文管理机制。</li>
+                        <li>需要考虑临界区、共享资源和任务同步问题。</li>
+                    </ul>
+
+                    <h3>5.3 混合式调度与快速任务机制</h3>
+
+                    <p>
+                        一些专用 8051 RTOS 会根据不同任务的实时性要求，
+                        提供不同层次的任务调度能力。
+                    </p>
+
+                    <p>
+                        例如，可以通过快速任务机制缩短特定任务的调度响应路径，
+                        同时保留普通任务的常规调度机制。
+                    </p>
+
+                    <p>
+                        这种设计需要结合中断处理、上下文保存和任务优先级进行分析，
+                        不能仅凭接口名称判断实际响应能力。
+                    </p>
+
+                    <h2 id="resource-constraints">6. 8051 平台的资源约束</h2>
+
+                    <p>
+                        8051 RTOS 与现代 32 位 RTOS 的一个重要区别，
+                        在于其处理器架构和存储资源存在明显限制。
+                    </p>
+
+                    <h3>6.1 RAM 资源</h3>
+
+                    <p>
+                        传统 8051 内部 RAM 容量有限，
+                        任务控制信息、堆栈、全局变量和通信缓冲区都需要合理规划。
+                    </p>
+
+                    <p>
+                        部分增强型 8051 芯片提供扩展 XDATA，
+                        可以为内核数据结构和应用数据提供额外存储空间。
+                    </p>
+
+                    <h3>6.2 CODE 空间</h3>
+
+                    <p>
+                        RTOS 内核、应用程序、驱动和协议栈都需要占用程序存储空间。
+                        对于资源受限的芯片，
+                        需要控制代码规模并合理组织功能模块。
+                    </p>
+
+                    <h3>6.3 上下文切换成本</h3>
+
+                    <p>
+                        8051 的寄存器组织和堆栈机制与现代处理器不同。
+                        任务切换需要考虑寄存器保存、堆栈操作、
+                        编译器生成代码和内存模型等因素。
+                    </p>
+
+                    <h3>6.4 编译器与存储模型</h3>
+
+                    <p>
+                        Keil C51 等传统 8051 编译工具具有特定的存储类型、
+                        指针模型和函数调用约定。
+                        RTOS 的内核设计必须充分考虑这些因素。
+                    </p>
+
+                    <p>
+                        因此，8051 RTOS 的性能和资源占用，
+                        不宜仅通过代码行数或任务数量进行评价。
+                    </p>
+
+                    <h2 id="ecosystem-comparison">7. 不同 8051 RTOS 路线对比</h2>
+
+                    <p>
+                        下表从技术定位和工程组织方式进行概括性比较。
+                        其中的描述用于理解不同技术路线，
+                        不代表对所有版本和具体实现进行完整测试。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>技术路线</th>
+                                <th>主要定位</th>
+                                <th>典型特点</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>RTX51 Full</td>
+                                <td>经典商业内核</td>
+                                <td>多任务、优先级调度及通信机制</td>
+                            </tr>
+                            <tr>
+                                <td>RTX51 Tiny</td>
+                                <td>精简实时内核</td>
+                                <td>降低资源需求，功能相对精简</td>
+                            </tr>
+                            <tr>
+                                <td>专用 8051 RTOS</td>
+                                <td>平台专用内核</td>
+                                <td>围绕特定架构和应用进行设计</td>
+                            </tr>
+                            <tr>
+                                <td>HRTOS</td>
+                                <td>持续维护的 8051 操作系统</td>
+                                <td>内核、驱动、组件、文档和工程资源建设</td>
+                            </tr>
+                            <tr>
+                                <td>自研调度框架</td>
+                                <td>项目内部解决方案</td>
+                                <td>针对单一应用定制，依赖开发者维护</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="callout callout-info">
+                        <strong>比较说明：</strong>
+                        不同系统的版本年代、授权方式、功能范围和硬件要求可能不同。
+                        实际选型应以对应产品的官方资料、具体版本和实测结果为依据。
+                    </div>
+
+                    <h2 id="modern-ecosystem">8. 8051 RTOS 与现代嵌入式生态</h2>
+
+                    <p>
+                        当前嵌入式实时操作系统的主要发展方向，
+                        已经逐渐集中到 ARM Cortex-M、RISC-V 等平台。
+                        FreeRTOS、RT-Thread、Zephyr 等系统形成了较为广泛的工具和开发生态。
+                    </p>
+
+                    <p>
+                        这些系统拥有不同规模的驱动、开发工具、
+                        软件组件和社区资源。
+                        但它们的主流支持平台并不意味着可以直接运行在传统 8051 上。
+                    </p>
+
+                    <p>
+                        例如，FreeRTOS 的官方支持设备资料中列出了部分
+                        Silicon Labs 8051 兼容微控制器，
+                        但不能据此认为所有经典 8051 芯片都具有官方支持。
+                    </p>
+
+                    <p>
+                        对于传统 8051 项目，仍然需要关注：
+                    </p>
+
+                    <ul>
+                        <li>目标芯片是否有对应的内核移植。</li>
+                        <li>编译器是否得到支持。</li>
+                        <li>上下文切换机制是否适配芯片架构。</li>
+                        <li>内核资源需求是否符合硬件条件。</li>
+                        <li>是否具有实际可用的工程示例。</li>
+                    </ul>
+
+                    <p>
+                        8051 RTOS 的竞争重点并不一定是与大型通用操作系统比较功能数量，
+                        而是能否在特定硬件平台上提供可靠、完整且易于使用的工程解决方案。
+                    </p>
+
+                    <h2 id="ecosystem-challenges">9. 8051 RTOS 生态面临的挑战</h2>
+
+                    <h3>9.1 市场规模与开发者数量</h3>
+
+                    <p>
+                        现代嵌入式开发逐渐向 32 位平台集中，
+                        传统 8051 RTOS 的开发者群体相对有限。
+                        这使得相关项目在社区建设和持续开发方面面临一定挑战。
+                    </p>
+
+                    <h3>9.2 历史工具链兼容性</h3>
+
+                    <p>
+                        部分经典 8051 软件依赖特定编译器版本、
+                        链接器配置和开发环境。
+                        新的开发者需要理解这些历史工具链特征，
+                        才能顺利构建和维护项目。
+                    </p>
+
+                    <h3>9.3 文档与工程资料</h3>
+
+                    <p>
+                        只有内核代码而缺少系统手册、API 说明、
+                        配置指南和完整示例，会显著增加工程使用成本。
+                    </p>
+
+                    <p>
+                        因此，文档体系和工程示例也是 8051 RTOS 项目成熟度的重要组成部分。
+                    </p>
+
+                    <h3>9.4 长期维护</h3>
+
+                    <p>
+                        许多嵌入式产品具有较长的生命周期。
+                        操作系统不仅需要满足当前项目需求，
+                        还需要考虑问题修复、资料更新、版本管理和后续技术支持。
+                    </p>
+
+                    <h2 id="future">10. 8051 RTOS 的发展方向</h2>
+
+                    <p>
+                        尽管 8051 不再是现代嵌入式处理器的主流性能平台，
+                        但在既有设备和特定应用场景中，
+                        仍然存在持续维护和改进的需求。
+                    </p>
+
+                    <p>未来的 8051 RTOS 建设可以关注以下方向：</p>
+
+                    <ul>
+                        <li><strong>工程化：</strong>从单一内核扩展到完整开发资源体系。</li>
+                        <li><strong>模块化：</strong>将驱动、通信协议和应用组件独立组织。</li>
+                        <li><strong>文档化：</strong>建立系统手册、API 参考和实践知识库。</li>
+                        <li><strong>国际化：</strong>完善中英文技术资料，扩大信息可访问范围。</li>
+                        <li><strong>自动化测试：</strong>加强功能测试、压力测试和性能测试。</li>
+                        <li><strong>持续维护：</strong>建立清晰的版本管理和问题反馈机制。</li>
+                        <li><strong>应用积累：</strong>形成可复用的传感器、外设和通信组件。</li>
+                    </ul>
+
+                    <p>
+                        对于专用 8051 操作系统而言，
+                        建立长期可维护的工程体系，
+                        可能比单纯增加内核功能更加重要。
+                    </p>
+
+                    <h2 id="selection">11. 如何选择 8051 RTOS</h2>
+
+                    <p>
+                        选择操作系统时，应首先明确应用需求和硬件条件，
+                        而不是仅根据操作系统的名称或功能列表作出决定。
+                    </p>
+
+                    <p>建议重点评估以下因素：</p>
+
+                    <ol>
+                        <li>目标 MCU 的型号、存储器容量和运行速度。</li>
+                        <li>是否支持当前使用的 Keil C51 或其他编译环境。</li>
+                        <li>是否具备满足应用需求的调度机制。</li>
+                        <li>任务、通信对象和系统资源是否有明确边界。</li>
+                        <li>是否提供完整的 API 文档和工程示例。</li>
+                        <li>是否有可信的性能测试和压力测试资料。</li>
+                        <li>授权方式、维护状态及后续技术支持能力。</li>
+                    </ol>
+
+                    <p>
+                        如果应用只需要简单的任务轮询，
+                        传统前后台结构或协作式调度可能已经足够。
+                        如果涉及多个独立功能模块、优先级控制和事件同步，
+                        则可以进一步考虑具备相应机制的 RTOS。
+                    </p>
+
+                    <p>
+                        详细的选型思路可以参阅
+                        <a href="rtos-selection.html">RTOS 选型指南</a>。
+                    </p>
+
+                    <h2 id="summary">12. 小结</h2>
+
+                    <p>
+                        8051 RTOS 是嵌入式实时操作系统发展历史中的一个重要细分领域。
+                        从经典的 Keil RTX51 到面向特定平台开发的专用内核，
+                        不同技术路线体现了 8 位微控制器在资源约束下实现多任务管理的不同方式。
+                    </p>
+
+                    <p>
+                        对于 8051 RTOS 而言，
+                        内核能力只是整个工程体系的一部分。
+                        驱动、组件、工具链适配、技术文档、示例和持续维护，
+                        同样决定了一个系统的实际工程价值。
+                    </p>
+
+                    <p>
+                        在现代嵌入式生态不断向 32 位平台扩展的背景下，
+                        8051 RTOS 仍然可以围绕存量应用、
+                        专用设备和特定成本约束场景持续发展。
+                    </p>
+
+                    <p>
+                        HRTOS Encyclopedia 希望通过系统化整理 8051 RTOS 的技术知识、
+                        架构原理和工程实践，
+                        为这一细分领域建立更加完整、开放的技术资料体系。
+                    </p>
+
+                    <h2 id="references">参考资料</h2>
+
+                    <ul>
+                        <li>
+                            <a href="https://www.keil.com/rtos/tpcl/15.htm"
+                               target="_blank" rel="noopener">
+                                Keil RTX51
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.keil.com/rtos/tpcl/16.htm"
+                               target="_blank" rel="noopener">
+                                Keil RTX51 Tiny
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.keil.com/c51/rtx51/chips.asp"
+                               target="_blank" rel="noopener">
+                                RTX51 Supported Devices
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.freertos.org/"
+                               target="_blank" rel="noopener">
+                                FreeRTOS Official Website
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://hrtos.com/"
+                               target="_blank" rel="noopener">
+                                HRTOS Official Website
+                            </a>
+                        </li>
+                    </ul>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">系统比较：RTOS 技术比较专题</a></li>
+                        <li><a href="bare-metal-vs-rtos.html">裸机与 RTOS：软件架构差异</a></li>
+                        <li><a href="rtos-selection.html">RTOS 选型：如何选择适合的实时操作系统</a></li>
+                        <li><a href="../introduction/what-is-8051-rtos.html">什么是 8051 RTOS</a></li>
+                        <li><a href="../architecture/index.html">系统架构：HRTOS 内部结构</a></li>
+                        <li><a href="../engineering/index.html">工程实践：8051 RTOS 工程开发</a></li>
+                        <li><a href="../performance/index.html">性能分析：实时性能与测试</a></li>
+                        <li><a href="../history/index.html">发展历程：HRTOS 项目历史</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的系统比较知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回系统比较</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 8051 RTOS 生态概述</a>
+                        <a href="#ecosystem-structure">2. 生态组成</a>
+                        <a href="#historical-development">3. 发展历程</a>
+                        <a href="#representative-systems">4. 代表性 8051 RTOS</a>
+                        <a href="#technical-routes">5. 主要技术路线</a>
+                        <a href="#resource-constraints">6. 平台资源约束</a>
+                        <a href="#ecosystem-comparison">7. 技术路线对比</a>
+                        <a href="#modern-ecosystem">8. 现代嵌入式生态</a>
+                        <a href="#ecosystem-challenges">9. 生态面临的挑战</a>
+                        <a href="#future">10. 发展方向</a>
+                        <a href="#selection">11. 如何选择 8051 RTOS</a>
+                        <a href="#summary">12. 小结</a>
+                        <a href="#references">参考资料</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="bare-metal-vs-rtos.html">裸机与 RTOS</a></li>
+                        <li><a href="rtos-selection.html">RTOS 选型</a></li>
+                        <li><a href="../introduction/what-is-8051-rtos.html">什么是 8051 RTOS</a></li>
+                        <li><a href="../architecture/index.html">系统架构</a></li>
+                        <li><a href="../performance/index.html">性能分析</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">系统比较</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>M 开头的术语 | HRTOS Encyclopedia</title>
+    <meta name="description" content="HRTOS Encyclopedia M 字母术语表，介绍 MCS-51、Memory、Mailbox、Message Queue、Mutex、Microcontroller、Multitasking 等嵌入式系统与实时操作系统专业术语。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, MCS-51, Memory, Mailbox, Message Queue, Mutex, Microcontroller, Multitasking, Glossary">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">术语词典</a>
+            <span>/</span>
+            <span>M</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">术语词典 · Glossary</div>
+
+                    <h1 class="article-title">M 开头的术语</h1>
+
+                    <p class="article-description">
+                        汇总以字母 M 开头的嵌入式系统、8051 微控制器、
+                        实时操作系统及 HRTOS 相关专业术语，
+                        帮助理解存储器、任务通信、同步机制和处理器架构等核心概念。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Glossary</span>
+                        <span>·</span>
+                        <span>Letter M</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 术语分类概述</h2>
+
+                    <p>
+                        在嵌入式系统和实时操作系统领域，
+                        M 开头的术语涉及多个重要技术方向，
+                        包括微控制器架构、存储器管理、任务间通信、
+                        多任务执行以及同步与互斥机制。
+                    </p>
+
+                    <p>
+                        对于 8051 / MCS-51 平台，
+                        存储器组织方式和处理器资源管理具有特别重要的意义。
+                        同时，随着 RTOS 的引入，
+                        邮箱、消息队列和互斥机制等概念也成为应用开发中的常见术语。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>阅读说明：</strong>
+                        本页面按照英文术语的字母顺序组织，
+                        每个词条提供英文名称、中文解释、技术定义和相关知识链接。
+                    </div>
+
+                    <h2 id="mcs51">2. MCS-51</h2>
+
+                    <h3>2.1 MCS-51（Microcontroller System 51）</h3>
+
+                    <p>
+                        MCS-51 是 Intel 推出的经典 8 位微控制器体系结构系列，
+                        通常用于指代以 8051 为代表的一类微控制器架构及其兼容产品。
+                    </p>
+
+                    <p>
+                        MCS-51 具有独立的程序存储器和数据存储器空间，
+                        采用 8 位 CPU 架构，并提供定时器、中断控制、
+                        串行通信和通用输入输出等基本功能。
+                    </p>
+
+                    <p>
+                        后续大量厂商在 8051 架构基础上进行了扩展，
+                        形成了具有不同运行速度、存储容量和外设资源的兼容芯片。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        8051、8-bit MCU、Harvard Architecture、Microcontroller。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../hardware/mcs51-architecture.html">MCS-51 架构</a>、
+                        <a href="../hardware/stc-mcu.html">STC 微控制器</a>。
+                    </p>
+
+                    <h2 id="mailbox">3. Mailbox</h2>
+
+                    <h3>3.1 Mailbox（邮箱）</h3>
+
+                    <p>
+                        Mailbox 是实时操作系统中常见的任务间通信机制，
+                        用于在任务之间传递消息或数据对象。
+                    </p>
+
+                    <p>
+                        一个任务可以向邮箱发送消息，
+                        另一个任务则可以通过接收操作获取消息。
+                        这种机制有助于将数据生产者和数据消费者分离，
+                        降低不同任务之间的直接依赖。
+                    </p>
+
+                    <p>
+                        在嵌入式应用中，邮箱可以用于传递传感器数据、
+                        通信处理结果、控制命令和系统事件等信息。
+                    </p>
+
+                    <p>
+                        邮箱的具体实现方式取决于操作系统，
+                        可能采用单消息存储、指针传递或其他数据传递形式。
+                        不能将所有 RTOS 的邮箱机制视为完全相同。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        IPC、Inter-Task Communication、Message Passing。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../kernel/mailbox.html">邮箱机制</a>、
+                        <a href="../kernel/message-queue.html">消息队列</a>。
+                    </p>
+
+                    <h2 id="memory">4. Memory</h2>
+
+                    <h3>4.1 Memory（存储器）</h3>
+
+                    <p>
+                        Memory 是用于存储程序指令和数据的硬件资源。
+                        在嵌入式系统中，存储器通常包括程序存储器、
+                        数据存储器以及其他专用存储区域。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器，
+                        传统存储器结构主要包括程序存储器 CODE、
+                        内部数据存储器 DATA、间接寻址内部 RAM IDATA、
+                        外部数据存储器 XDATA 和位寻址区域 BIT 等。
+                    </p>
+
+                    <p>
+                        不同存储区域具有不同的寻址方式、访问指令和使用特点。
+                        在 Keil C51 开发环境中，
+                        这些存储区域也对应不同的存储类型和编译器扩展关键字。
+                    </p>
+
+                    <p>
+                        对于运行 RTOS 的 8051 系统，
+                        存储器不仅需要容纳应用数据，
+                        还需要为任务控制信息、任务堆栈、
+                        通信缓冲区和内核对象预留空间。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        RAM、ROM、CODE、DATA、IDATA、XDATA、Memory Model。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../architecture/memory-model.html">内存模型</a>、
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>。
+                    </p>
+
+                    <h3>4.2 Memory Management（内存管理）</h3>
+
+                    <p>
+                        Memory Management 是操作系统对存储资源进行组织、
+                        分配、使用和管理的过程。
+                    </p>
+
+                    <p>
+                        在通用操作系统中，内存管理可能涉及虚拟内存、
+                        页面映射、动态分配和内存保护等复杂机制。
+                    </p>
+
+                    <p>
+                        在资源受限的 8051 RTOS 中，
+                        内存管理通常更加关注有限 RAM 空间的合理分配、
+                        固定容量对象管理、缓冲区使用和资源边界控制。
+                    </p>
+
+                    <p>
+                        由于不同 8051 芯片的内部 RAM 和外部 RAM 配置差异较大，
+                        应用程序需要结合具体芯片和编译器配置进行内存规划。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        RAM Allocation、Memory Pool、Memory Resource。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../kernel/memory-management.html">内存管理</a>、
+                        <a href="../engineering/resource-planning.html">资源规划</a>。
+                    </p>
+
+                    <h3>4.3 Memory Model（内存模型）</h3>
+
+                    <p>
+                        Memory Model 描述处理器或编译器如何组织、
+                        访问和管理存储器空间。
+                    </p>
+
+                    <p>
+                        在 8051 平台中，内存模型通常与 DATA、
+                        IDATA、XDATA 和 CODE 等存储区域相关。
+                        Keil C51 还提供 Small、Compact 和 Large 等内存模型，
+                        用于控制变量和函数数据的默认存储方式及访问约定。
+                    </p>
+
+                    <p>
+                        选择不同的编译器内存模型，
+                        可能影响程序的数据访问方式、代码生成和存储资源使用。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        Small Model、Compact Model、Large Model、Memory Space。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../architecture/memory-model.html">内存模型</a>、
+                        <a href="../hardware/keil-c51.html">Keil C51</a>。
+                    </p>
+
+                    <h2 id="message">5. Message</h2>
+
+                    <h3>5.1 Message（消息）</h3>
+
+                    <p>
+                        Message 是任务之间传递的信息单元，
+                        可以包含命令、状态、数据或事件相关信息。
+                    </p>
+
+                    <p>
+                        在 RTOS 中，消息通常通过邮箱、消息队列
+                        或其他进程间通信机制进行传递。
+                    </p>
+
+                    <p>
+                        消息机制可以降低任务之间的直接调用关系，
+                        使不同功能模块能够通过约定的数据格式进行协作。
+                    </p>
+
+                    <p>
+                        设计消息结构时，需要考虑消息长度、
+                        数据类型、消息所有权和缓冲区容量。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        IPC、Message Passing、Message Object。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../kernel/message-queue.html">消息队列</a>、
+                        <a href="../kernel/mailbox.html">邮箱</a>。
+                    </p>
+
+                    <h3>5.2 Message Queue（消息队列）</h3>
+
+                    <p>
+                        Message Queue 是 RTOS 中用于任务间消息传递的通信机制。
+                        消息通常按照一定的顺序存储在队列中，
+                        由接收任务按照队列规则读取。
+                    </p>
+
+                    <p>
+                        消息队列可以实现生产者与消费者之间的解耦。
+                        例如，串口接收任务将数据或解析结果放入队列，
+                        协议处理任务再从队列中获取消息并执行后续处理。
+                    </p>
+
+                    <p>
+                        消息队列通常需要考虑以下参数：
+                    </p>
+
+                    <ul>
+                        <li>队列容量。</li>
+                        <li>消息数据长度。</li>
+                        <li>消息存储方式。</li>
+                        <li>发送和接收操作的行为。</li>
+                        <li>队列满和队列空时的处理方式。</li>
+                        <li>任务等待与唤醒机制。</li>
+                    </ul>
+
+                    <p>
+                        在 RAM 有限的 8051 系统中，
+                        队列容量和消息结构应根据实际应用需求进行规划，
+                        避免不必要的缓冲区占用。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        FIFO、IPC、Producer、Consumer、Queue。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../kernel/message-queue.html">消息队列</a>、
+                        <a href="../engineering/task-design.html">任务设计</a>。
+                    </p>
+
+                    <h2 id="microcontroller">6. Microcontroller</h2>
+
+                    <h3>6.1 Microcontroller（微控制器）</h3>
+
+                    <p>
+                        Microcontroller，简称 MCU，
+                        是一种将处理器核心、存储器和外设接口集成在单个芯片上的控制器。
+                    </p>
+
+                    <p>
+                        微控制器通常用于工业控制、家用电器、
+                        仪器仪表、通信设备和消费电子产品等嵌入式应用。
+                    </p>
+
+                    <p>
+                        与通用微处理器系统相比，
+                        MCU 通常具有更加紧凑的硬件结构，
+                        可以直接通过片上外设完成输入输出、定时、
+                        中断和通信等控制任务。
+                    </p>
+
+                    <p>
+                        8051、AVR、PIC、STM32 和其他 MCU 系列
+                        都是嵌入式开发中常见的微控制器平台。
+                    </p>
+
+                    <p>
+                        HRTOS 主要面向 8051 / MCS-51 微控制器平台，
+                        通过操作系统内核为应用提供多任务运行和系统管理能力。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        MCU、Embedded System、CPU、Peripheral。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../hardware/stc-mcu.html">STC 微控制器</a>、
+                        <a href="../hardware/mcs51-architecture.html">MCS-51 架构</a>。
+                    </p>
+
+                    <h2 id="microprocessor">7. Microprocessor</h2>
+
+                    <h3>7.1 Microprocessor（微处理器）</h3>
+
+                    <p>
+                        Microprocessor 是以 CPU 为核心的处理器芯片，
+                        负责执行程序指令、进行数据运算和控制系统运行。
+                    </p>
+
+                    <p>
+                        与通常集成了较多片上存储器和外设的微控制器不同，
+                        微处理器系统通常需要配合外部存储器、
+                        输入输出控制器和其他外围芯片构成完整系统。
+                    </p>
+
+                    <p>
+                        微处理器和微控制器在应用领域上存在交集，
+                        但两者的集成程度、系统结构和设计目标有所不同。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        CPU、Processor、Microcontroller、Computer Architecture。
+                    </p>
+
+                    <h2 id="multitasking">8. Multitasking</h2>
+
+                    <h3>8.1 Multitasking（多任务）</h3>
+
+                    <p>
+                        Multitasking 是指系统在多个任务之间组织和分配处理器执行时间，
+                        使多个任务能够按照调度规则交替执行或并发推进。
+                    </p>
+
+                    <p>
+                        对于单核 8051 微控制器，
+                        多任务通常表现为多个任务共享同一个处理器，
+                        由 RTOS 通过调度和上下文切换管理执行权。
+                    </p>
+
+                    <p>
+                        多任务机制可以将复杂应用拆分为多个职责明确的执行单元，
+                        使采集、通信、显示和控制等功能能够相对独立地组织。
+                    </p>
+
+                    <p>
+                        需要注意的是，单核处理器上的多任务并不意味着多个任务
+                        在同一时刻真正并行执行，而是通过执行权切换实现任务协作。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        Task、Scheduling、Context Switching、Concurrency。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../introduction/what-is-rtos.html">什么是 RTOS</a>、
+                        <a href="../scheduling/context-switch.html">上下文切换</a>、
+                        <a href="../engineering/task-design.html">任务设计</a>。
+                    </p>
+
+                    <h2 id="mutex">9. Mutex</h2>
+
+                    <h3>9.1 Mutex（互斥锁）</h3>
+
+                    <p>
+                        Mutex 是 Mutual Exclusion 的缩写，
+                        中文通常称为互斥锁或互斥机制，
+                        用于控制多个任务对共享资源的访问。
+                    </p>
+
+                    <p>
+                        当一个任务获得互斥锁后，
+                        其他需要访问同一受保护资源的任务通常需要等待，
+                        直到当前任务释放互斥锁。
+                    </p>
+
+                    <p>
+                        互斥机制常用于保护共享变量、公共数据结构、
+                        外设访问接口和其他需要串行访问的资源。
+                    </p>
+
+                    <p>
+                        在多任务应用中，正确使用互斥机制可以降低数据竞争风险，
+                        但不合理的加锁顺序和锁持有时间也可能导致死锁、
+                        优先级反转或任务等待时间增加。
+                    </p>
+
+                    <p>
+                        互斥锁与信号量虽然都可以参与任务同步，
+                        但两者的设计语义并不完全相同。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        Mutual Exclusion、Critical Section、Deadlock、Priority Inversion。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../kernel/mutex.html">互斥机制</a>、
+                        <a href="../kernel/semaphore.html">信号量</a>。
+                    </p>
+
+                    <h2 id="module">10. Module</h2>
+
+                    <h3>10.1 Module（模块）</h3>
+
+                    <p>
+                        Module 是软件工程中用于组织程序功能的基本结构概念。
+                        一个模块通常负责相对独立的功能，
+                        并通过接口与其他模块进行交互。
+                    </p>
+
+                    <p>
+                        在嵌入式软件中，模块可以对应驱动程序、
+                        协议处理组件、业务逻辑或系统服务。
+                    </p>
+
+                    <p>
+                        良好的模块化设计能够降低代码之间的耦合，
+                        提高程序的可读性、可复用性和维护效率。
+                    </p>
+
+                    <p>
+                        在 RTOS 项目中，模块与任务并不是同一个概念。
+                        一个模块可以由多个任务使用，
+                        一个任务也可以调用多个模块提供的功能。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        Software Module、Modularity、Interface、Component。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../ecosystem/application-components.html">应用组件</a>、
+                        <a href="../engineering/project-structure.html">项目结构</a>。
+                    </p>
+
+                    <h2 id="modbus">11. Modbus</h2>
+
+                    <h3>11.1 Modbus（工业通信协议）</h3>
+
+                    <p>
+                        Modbus 是一种广泛应用于工业自动化领域的通信协议，
+                        用于在控制设备、仪表和其他工业设备之间交换数据。
+                    </p>
+
+                    <p>
+                        Modbus 定义了功能码和数据访问规则，
+                        常见功能包括读取线圈、读取寄存器、
+                        写入线圈和写入保持寄存器等。
+                    </p>
+
+                    <p>
+                        Modbus RTU 是 Modbus 串行通信模式之一，
+                        通常通过 UART 和 RS-485 等物理接口实现设备通信。
+                    </p>
+
+                    <p>
+                        在 8051 应用中，可以将串口接收、
+                        协议解析和数据处理组织为不同的软件功能，
+                        并根据实时性要求使用 RTOS 任务进行协调。
+                    </p>
+
+                    <p>
+                        <strong>相关关键词：</strong>
+                        Modbus RTU、UART、RS-485、Function Code、CRC。
+                    </p>
+
+                    <p>
+                        延伸阅读：
+                        <a href="../ecosystem/modbus-rtu.html">Modbus RTU</a>。
+                    </p>
+
+                    <h2 id="summary">12. 小结</h2>
+
+                    <p>
+                        M 开头的术语涵盖了嵌入式系统中多个重要技术领域。
+                        从 MCS-51 和 Microcontroller 等硬件架构概念，
+                        到 Memory 和 Memory Management 等存储器相关概念，
+                        再到 Mailbox、Message Queue、Mutex 和 Multitasking 等 RTOS 机制，
+                        共同构成了理解 8051 实时操作系统的重要知识基础。
+                    </p>
+
+                    <p>
+                        在 HRTOS 的学习和应用过程中，
+                        建议将这些术语与具体的内核机制、系统架构和工程实践结合起来，
+                        从概念理解逐步过渡到实际项目设计。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="../architecture/memory-model.html">内存模型：8051 存储空间组织</a></li>
+                        <li><a href="../hardware/mcs51-architecture.html">MCS-51 架构：8051 处理器基础</a></li>
+                        <li><a href="../kernel/memory-management.html">内存管理：系统存储资源管理</a></li>
+                        <li><a href="../kernel/mailbox.html">邮箱：任务间消息传递</a></li>
+                        <li><a href="../kernel/message-queue.html">消息队列：任务通信机制</a></li>
+                        <li><a href="../kernel/mutex.html">互斥机制：共享资源访问控制</a></li>
+                        <li><a href="../kernel/semaphore.html">信号量：任务同步机制</a></li>
+                        <li><a href="../engineering/task-design.html">任务设计：多任务应用组织方法</a></li>
+                        <li><a href="../ecosystem/modbus-rtu.html">Modbus RTU：工业串行通信协议</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的术语词典知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回术语词典</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 术语分类概述</a>
+                        <a href="#mcs51">2. MCS-51</a>
+                        <a href="#mailbox">3. Mailbox</a>
+                        <a href="#memory">4. Memory</a>
+                        <a href="#message">5. Message</a>
+                        <a href="#microcontroller">6. Microcontroller</a>
+                        <a href="#microprocessor">7. Microprocessor</a>
+                        <a href="#multitasking">8. Multitasking</a>
+                        <a href="#mutex">9. Mutex</a>
+                        <a href="#module">10. Module</a>
+                        <a href="#modbus">11. Modbus</a>
+                        <a href="#summary">12. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>术语索引</h3>
+                    <ul>
+                        <li><a href="a.html">A - A 开头的术语</a></li>
+                        <li><a href="c.html">C - C 开头的术语</a></li>
+                        <li><a href="i.html">I - I 开头的术语</a></li>
+                        <li><a href="k.html">K - K 开头的术语</a></li>
+                        <li><a href="m.html">M - M 开头的术语</a></li>
+                        <li><a href="p.html">P - P 开头的术语</a></li>
+                        <li><a href="r.html">R - R 开头的术语</a></li>
+                        <li><a href="s.html">S - S 开头的术语</a></li>
+                        <li><a href="t.html">T - T 开头的术语</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">术语词典</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

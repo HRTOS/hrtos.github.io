@@ -1,0 +1,836 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性能基准测试 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 HRTOS 在 8051 微控制器上的性能基准测试方法，包括任务切换、中断响应、调度延迟、时间管理和系统资源开销等指标。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS Benchmark, 性能基准测试, 任务切换, 中断响应, 实时性能, 调度延迟">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">性能评估</a>
+            <span>/</span>
+            <span>性能基准测试</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">性能评估 · Performance</div>
+                    <h1 class="article-title">性能基准测试</h1>
+                    <p class="article-description">
+                        通过统一的测试环境、测量方法和性能指标，
+                        评估 HRTOS 在 8051 微控制器上的执行效率、
+                        调度开销及实时响应能力。
+                    </p>
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Performance</span>
+                        <span>·</span>
+                        <span>Benchmark</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 性能基准测试概述</h2>
+
+                    <p>
+                        性能基准测试（Benchmark）是通过一组可重复的测试项目，
+                        对操作系统或软件系统的运行效率进行定量评估的方法。
+                        在嵌入式实时操作系统中，基准测试主要用于衡量内核执行各种操作时的时间开销、
+                        资源占用以及系统在不同负载条件下的运行表现。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器而言，处理器运算能力和 RAM 容量通常比较有限。
+                        操作系统内核不仅需要完成任务调度、时间管理和通信等功能，
+                        还需要尽可能控制自身运行所产生的额外开销。
+                    </p>
+
+                    <p>
+                        HRTOS 面向 8051 / MCS-51 系列微控制器，
+                        通过多任务管理、优先级调度、中断处理及内核服务等机制，
+                        为嵌入式应用提供运行基础。
+                        性能基准测试可以帮助开发者了解这些机制在具体硬件平台上的实际表现。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        Benchmark 用于衡量系统在规定测试条件下的性能表现。
+                        测试结果应当与具体 MCU 型号、时钟频率、编译器配置及测试方法一起记录，
+                        才具有可比较性。
+                    </div>
+
+                    <h2 id="test-objectives">2. 测试目标</h2>
+
+                    <p>
+                        HRTOS 性能基准测试并不是单纯追求某一个最小时间指标，
+                        而是从多个方面评估操作系统内核的运行特征。
+                    </p>
+
+                    <p>主要测试目标包括：</p>
+
+                    <ul>
+                        <li>测量任务上下文切换所需的时间。</li>
+                        <li>测量高优先级任务的调度响应时间。</li>
+                        <li>评估中断进入及退出的处理开销。</li>
+                        <li>测量事件等待与唤醒过程的时间开销。</li>
+                        <li>评估系统时基及任务延时机制的运行特征。</li>
+                        <li>观察不同任务数量和系统负载下的性能变化。</li>
+                        <li>评估内核运行所需的 RAM 和程序存储空间。</li>
+                        <li>验证系统在长时间运行和高负载条件下的稳定性。</li>
+                    </ul>
+
+                    <p>
+                        不同测试项目反映的是不同的系统能力。
+                        例如，上下文切换时间主要体现任务切换开销，
+                        中断响应时间则反映中断处理路径的执行特征。
+                        两者不能简单地互相替代。
+                    </p>
+
+                    <h2 id="test-environment">3. 测试环境</h2>
+
+                    <p>
+                        基准测试必须明确测试环境。
+                        同一套操作系统在不同 8051 兼容芯片、不同工作频率以及不同编译器优化配置下，
+                        可能产生不同的测试结果。
+                    </p>
+
+                    <h3>3.1 硬件平台</h3>
+
+                    <p>
+                        测试时应记录 MCU 型号、运行频率、时钟模式、
+                        RAM 配置和定时器资源等信息。
+                    </p>
+
+                    <p>
+                        HRTOS 的测试可以使用 STC 系列 8051 兼容微控制器作为目标平台。
+                        例如，STC12C5A60S2 和 STC8H8U64K
+                        可以用于不同性能和资源条件下的测试。
+                    </p>
+
+                    <h3>3.2 软件环境</h3>
+
+                    <p>软件环境主要包括：</p>
+
+                    <ul>
+                        <li>Keil C51 编译器及其版本。</li>
+                        <li>HRTOS 内核及其版本。</li>
+                        <li>内核配置参数。</li>
+                        <li>编译优化等级。</li>
+                        <li>测试程序及辅助测量代码。</li>
+                        <li>外设驱动和中断配置。</li>
+                    </ul>
+
+                    <h3>3.3 测试环境示例</h3>
+
+                    <p>
+                        以下列出一种 HRTOS 测试环境的参考配置。
+                        这些参数用于说明测试记录方式，不代表所有测试项目都采用完全相同的配置。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">测试对象：HRTOS
+目标架构：8051 / MCS-51
+测试平台：STC12C5A60S2
+系统时钟：11.0592 MHz
+编译工具：Keil C51
+运行模式：1T
+系统时基：Timer0
+测试内容：
+    任务调度
+    上下文切换
+    中断响应
+    事件等待与唤醒
+    系统运行稳定性</pre>
+                        <figcaption>
+                            表 1：HRTOS 性能测试环境示例
+                        </figcaption>
+                    </figure>
+
+                    <div class="callout callout-warning">
+                        <strong>测试注意：</strong>
+                        不同芯片即使具有相同的标称时钟频率，
+                        也可能因为指令执行周期、存储器访问速度及外设实现差异而产生不同结果。
+                        跨平台比较时必须明确硬件条件。
+                    </div>
+
+                    <h2 id="performance-metrics">4. 核心性能指标</h2>
+
+                    <p>
+                        RTOS 性能评估需要使用多个相互补充的指标。
+                        对于 8051 平台，以下指标具有较高的参考价值。
+                    </p>
+
+                    <h3>4.1 上下文切换时间</h3>
+
+                    <p>
+                        上下文切换时间（Context Switch Time）
+                        是指处理器从一个任务的执行环境切换到另一个任务执行环境所产生的时间开销。
+                    </p>
+
+                    <p>测量时通常需要关注：</p>
+
+                    <ul>
+                        <li>当前任务上下文保存时间。</li>
+                        <li>调度器选择目标任务的时间。</li>
+                        <li>目标任务上下文恢复时间。</li>
+                        <li>任务切换完整路径的总时间。</li>
+                    </ul>
+
+                    <p>
+                        上下文切换开销会影响任务调度效率。
+                        当系统中存在频繁的任务切换时，
+                        过高的切换开销可能占用较多处理器时间。
+                    </p>
+
+                    <p>
+                        详细内容可参阅
+                        <a href="context-switch-measurement.html">上下文切换测量</a>。
+                    </p>
+
+                    <h3>4.2 中断响应时间</h3>
+
+                    <p>
+                        中断响应时间用于描述外部中断事件发生后，
+                        处理器开始执行对应中断处理程序之前所经历的时间。
+                    </p>
+
+                    <p>
+                        该指标与处理器中断响应机制、当前中断状态、
+                        中断优先级和编译器生成的中断入口代码等因素有关。
+                    </p>
+
+                    <p>
+                        对于实时系统，中断响应能力是衡量系统及时处理外部事件的重要指标。
+                    </p>
+
+                    <p>
+                        详细内容可参阅
+                        <a href="interrupt-response.html">中断响应测试</a>。
+                    </p>
+
+                    <h3>4.3 任务调度延迟</h3>
+
+                    <p>
+                        任务调度延迟用于描述某个任务满足运行条件后，
+                        到该任务实际获得处理器执行权之间的时间间隔。
+                    </p>
+
+                    <p>
+                        调度延迟可能受到当前任务执行状态、
+                        中断处理过程、任务优先级和调度机制等因素影响。
+                    </p>
+
+                    <h3>4.4 事件等待与唤醒时间</h3>
+
+                    <p>
+                        事件等待和唤醒测试用于评估任务通过内核通信机制进行协作时的时间开销。
+                    </p>
+
+                    <p>
+                        测试可以记录任务进入等待状态、
+                        事件发生、等待任务被唤醒以及任务恢复执行等关键时间点。
+                    </p>
+
+                    <h3>4.5 系统资源占用</h3>
+
+                    <p>
+                        除执行时间外，内核所占用的存储空间也是 8051 RTOS 的重要性能指标。
+                    </p>
+
+                    <ul>
+                        <li>CODE：内核及相关模块占用的程序存储空间。</li>
+                        <li>XDATA：内核控制结构及扩展数据空间占用。</li>
+                        <li>IDATA：内部间接寻址 RAM 使用情况。</li>
+                        <li>DATA：直接寻址内部 RAM 使用情况。</li>
+                        <li>STACK：运行期间硬件堆栈的使用情况。</li>
+                    </ul>
+
+                    <p>
+                        资源占用需要结合实际链接映射文件和运行时堆栈分析进行评估。
+                        不同存储区的容量和访问特性不能简单合并比较。
+                    </p>
+
+                    <h2 id="measurement-method">5. 性能测量方法</h2>
+
+                    <p>
+                        测量方法直接影响 Benchmark 的可信度。
+                        在 8051 微控制器上，可以结合定时器、GPIO 引脚和外部逻辑分析设备进行测量。
+                    </p>
+
+                    <h3>5.1 定时器测量</h3>
+
+                    <p>
+                        定时器可以提供硬件时间基准。
+                        在被测操作开始和结束的位置读取定时器计数值，
+                        根据计数差值计算操作所消耗的时间。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">开始测量
+    │
+    ▼
+读取定时器计数值 T1
+    │
+    ▼
+执行被测内核操作
+    │
+    ▼
+读取定时器计数值 T2
+    │
+    ▼
+计算计数差值
+    │
+    ▼
+转换为实际时间</pre>
+                        <figcaption>
+                            图 1：基于定时器的性能测量流程
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        如果定时器以固定频率计数，
+                        则测量时间可以根据计数差值和定时器频率计算。
+                    </p>
+
+                    <p>
+                        对于计数器向上计数的情况，
+                        需要正确处理计数器溢出。
+                        如果测试操作可能跨越多个计数周期，
+                        应使用扩展计数或其他可靠的计时方法。
+                    </p>
+
+                    <h3>5.2 GPIO 测量</h3>
+
+                    <p>
+                        GPIO 测量通常通过在测试代码的关键位置改变引脚电平，
+                        利用示波器或逻辑分析仪观察电平变化之间的时间间隔。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">GPIO 输出时序示意：
+
+测试开始       测试结束
+    │              │
+    ▼              ▼
+____┌──────────────┐____
+    │              │
+    └──────────────┘
+
+      <---- Δt ---->
+
+Δt = 被测操作的执行时间</pre>
+                        <figcaption>
+                            图 2：GPIO 脉冲宽度测量示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        GPIO 测量的优点是可以直接观察硬件引脚上的实际变化，
+                        并且不会依赖软件读取时间戳的精度。
+                        但 GPIO 写操作本身也会引入额外开销，
+                        因此需要考虑测量代码对结果的影响。
+                    </p>
+
+                    <h3>5.3 多次重复测量</h3>
+
+                    <p>
+                        单次测量可能受到中断干扰、定时器读取开销及其他运行条件影响。
+                        因此，建议在相同条件下重复执行测试，
+                        并记录多次测量结果。
+                    </p>
+
+                    <p>常见统计指标包括：</p>
+
+                    <ul>
+                        <li>最小值：多次测试中观察到的最小时间。</li>
+                        <li>最大值：多次测试中观察到的最大时间。</li>
+                        <li>平均值：所有有效测试结果的算术平均值。</li>
+                        <li>中位数：排序后位于中间位置的测试结果。</li>
+                        <li>标准差：反映测试结果的离散程度。</li>
+                    </ul>
+
+                    <p>
+                        测量结果应保留原始数据。
+                        只报告平均值可能掩盖偶发的长延迟，
+                        因而不适合单独用于评价实时系统的响应能力。
+                    </p>
+
+                    <h2 id="benchmark-items">6. HRTOS 基准测试项目</h2>
+
+                    <p>
+                        对 HRTOS 进行性能评估时，
+                        可以按照内核功能划分测试项目，
+                        分别分析不同机制的执行开销。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">HRTOS Benchmark
+        │
+        ├── 调度性能
+        │     ├── 普通任务切换
+        │     ├── 快速任务切换
+        │     └── 优先级调度
+        │
+        ├── 中断性能
+        │     ├── 中断响应
+        │     └── 中断处理开销
+        │
+        ├── 时间性能
+        │     ├── 系统时基
+        │     ├── 任务延时
+        │     └── 超时处理
+        │
+        ├── 通信性能
+        │     ├── 事件通知
+        │     ├── 消息队列
+        │     └── 邮箱通信
+        │
+        └── 资源性能
+              ├── RAM 占用
+              ├── CODE 占用
+              └── 堆栈使用</pre>
+                        <figcaption>
+                            图 3：HRTOS 性能基准测试项目分类
+                        </figcaption>
+                    </figure>
+
+                    <h3>6.1 普通任务切换测试</h3>
+
+                    <p>
+                        普通任务切换测试用于评估常规任务之间进行执行权转移时的时间开销。
+                        可以构建两个或多个任务，
+                        通过任务主动让出执行权或其他调度条件触发任务切换，
+                        记录切换过程所消耗的时间。
+                    </p>
+
+                    <h3>6.2 快速任务测试</h3>
+
+                    <p>
+                        如果系统提供快速任务或专用的高优先级执行路径，
+                        可以单独测试这类任务的响应和切换开销。
+                    </p>
+
+                    <p>
+                        测试时需要明确快速任务的触发方式、
+                        调度条件及其与普通任务之间的关系，
+                        避免将不同执行路径的数据混合统计。
+                    </p>
+
+                    <h3>6.3 中断响应测试</h3>
+
+                    <p>
+                        中断响应测试可以通过外部信号触发中断，
+                        并利用 GPIO 记录中断处理程序开始执行时的时间点。
+                    </p>
+
+                    <p>
+                        测试应分别考虑处理器空闲状态、
+                        普通任务运行状态以及存在其他中断活动时的情况。
+                    </p>
+
+                    <h3>6.4 通信机制测试</h3>
+
+                    <p>
+                        通信测试可以分别测量事件、消息队列和邮箱等机制的操作开销。
+                        测试过程中应明确消息长度、队列容量、
+                        任务优先级以及是否发生任务阻塞和唤醒。
+                    </p>
+
+                    <h3>6.5 高负载测试</h3>
+
+                    <p>
+                        高负载测试用于观察系统在持续任务运行和频繁调度条件下的表现。
+                        可以设置多个周期性任务和事件处理任务，
+                        观察系统调度行为、运行稳定性和资源使用情况。
+                    </p>
+
+                    <h2 id="test-results">7. HRTOS 性能测试数据示例</h2>
+
+                    <p>
+                        以下数据为 HRTOS 在 STC12C5A60S2 平台上的已有测试记录，
+                        可用于说明性能测试结果的组织方式。
+                        测试平台采用 11.0592 MHz 系统时钟和 1T 运行模式。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">测试平台：STC12C5A60S2
+系统时钟：11.0592 MHz
+运行模式：1T
+
+测试项目                  测试结果
+--------------------------------------
+主程序启动至首个任务      11.025 ms
+普通任务切换              394.33 / 550.33 μs
+快速任务切换              143.50 / 229.50 μs
+中断响应                  12.167 μs
+事件等待相关测试          720.917 μs</pre>
+                        <figcaption>
+                            表 2：HRTOS 在 STC12C5A60S2 上的性能测试记录
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上述数据属于特定测试环境下的实测记录。
+                        普通任务切换和快速任务切换分别存在两个测试值，
+                        应结合原始测试程序确认各自对应的具体测量边界和执行路径。
+                    </p>
+
+                    <p>
+                        主程序启动至首个任务的时间，
+                        反映的是从启动流程到首个任务开始执行之间的整体时间间隔，
+                        不应直接视为单次上下文切换时间。
+                    </p>
+
+                    <p>
+                        中断响应数据则需要结合中断触发点、
+                        中断入口定义及测量位置进行解释。
+                        如果测量范围仅覆盖中断响应的一部分，
+                        就不能将其直接等同于完整的中断处理时间。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>数据说明：</strong>
+                        Benchmark 数据必须附带测量条件和统计口径。
+                        不同测试程序、不同测量边界以及不同硬件平台的数据，
+                        不应直接进行无条件比较。
+                    </div>
+
+                    <h2 id="result-analysis">8. 测试结果分析</h2>
+
+                    <p>
+                        完成测试之后，需要从执行时间、运行稳定性和资源消耗等方面综合分析结果。
+                        单一指标无法完整描述一个实时操作系统的性能。
+                    </p>
+
+                    <h3>8.1 时间开销分析</h3>
+
+                    <p>
+                        对任务切换、中断响应和通信操作等项目，
+                        可以比较不同执行路径的时间开销。
+                    </p>
+
+                    <p>
+                        如果某项操作的时间明显高于其他操作，
+                        应进一步分析其调用路径、临界区、
+                        上下文保存恢复过程以及相关硬件访问开销。
+                    </p>
+
+                    <h3>8.2 运行稳定性分析</h3>
+
+                    <p>
+                        长时间运行测试可以观察系统是否出现任务异常、
+                        资源耗尽、调度失常或其他运行错误。
+                    </p>
+
+                    <p>
+                        稳定性测试应记录运行时间、测试轮次、
+                        任务数量、系统负载和异常统计结果。
+                    </p>
+
+                    <h3>8.3 资源占用分析</h3>
+
+                    <p>
+                        资源分析需要将内核占用和应用程序占用区分开来。
+                        还应考虑编译器生成代码、静态变量、
+                        堆栈以及外设驱动所产生的额外资源消耗。
+                    </p>
+
+                    <h3>8.4 不同配置对比</h3>
+
+                    <p>
+                        可以在保持硬件和编译环境一致的前提下，
+                        调整任务数量、优先级配置和通信对象数量，
+                        观察内核性能随配置变化的趋势。
+                    </p>
+
+                    <p>
+                        对比测试应尽量只改变一个主要变量，
+                        这样更容易识别性能变化的具体原因。
+                    </p>
+
+                    <h2 id="real-time-guarantee">9. Benchmark 与实时性保证</h2>
+
+                    <p>
+                        性能基准测试与实时性保证是两个相关但不同的概念。
+                        Benchmark 主要用于描述系统在指定测试条件下的实际性能，
+                        而实时性保证则需要分析系统在规定运行条件下能否满足任务截止时间要求。
+                    </p>
+
+                    <p>
+                        例如，某次测试中测得的最小任务切换时间，
+                        只能说明该测试过程中观察到的最快执行结果，
+                        不能代表系统在所有运行条件下的最坏执行时间。
+                    </p>
+
+                    <p>
+                        即使多次测试都获得相似结果，
+                        也不能仅凭有限次数的测量就证明系统具有确定的最坏响应时间。
+                    </p>
+
+                    <p>建立更完整的实时性分析通常还需要考虑：</p>
+
+                    <ul>
+                        <li>任务最坏执行时间（WCET）。</li>
+                        <li>任务周期与截止时间。</li>
+                        <li>任务优先级和抢占关系。</li>
+                        <li>中断负载及中断处理时间。</li>
+                        <li>临界区及不可抢占时间。</li>
+                        <li>共享资源竞争和阻塞时间。</li>
+                        <li>系统时基误差和调度开销。</li>
+                    </ul>
+
+                    <div class="callout callout-warning">
+                        <strong>重要区别：</strong>
+                        实测性能数据不等于形式化实时性证明。
+                        对 HRTOS 的实时能力进行评价时，
+                        应同时考虑实测数据、执行路径分析和具体应用的时间约束。
+                    </div>
+
+                    <h2 id="benchmark-principles">10. 基准测试设计原则</h2>
+
+                    <h3>10.1 测试条件一致</h3>
+
+                    <p>
+                        比较不同版本或不同配置时，
+                        应保持 MCU、系统频率、编译器和测试程序等条件尽可能一致。
+                        如果测试条件发生变化，应在报告中明确说明。
+                    </p>
+
+                    <h3>10.2 明确测量边界</h3>
+
+                    <p>
+                        每项测试都应明确起始位置和结束位置。
+                        例如，任务切换测试需要说明是否包含调度器执行时间、
+                        上下文保存时间和上下文恢复时间。
+                    </p>
+
+                    <h3>10.3 控制测量开销</h3>
+
+                    <p>
+                        测量代码自身也会消耗处理器时间。
+                        应尽可能减少不必要的函数调用和数据处理，
+                        并评估测量操作对最终结果的影响。
+                    </p>
+
+                    <h3>10.4 保存原始数据</h3>
+
+                    <p>
+                        除了平均值和最大值等统计结果，
+                        还应保留原始测量记录、测试程序和编译配置。
+                        这样才能在后续版本中重复测试并验证性能变化。
+                    </p>
+
+                    <h3>10.5 避免不公平比较</h3>
+
+                    <p>
+                        不同 RTOS 可能采用不同的任务模型、
+                        调度策略和上下文切换方式。
+                        在进行横向对比时，应保证测试功能和测量范围具有可比性。
+                    </p>
+
+                    <h2 id="benchmark-report">11. 性能测试报告</h2>
+
+                    <p>
+                        一个完整的性能测试报告不仅需要提供测试结果，
+                        还需要包含测试条件、测试方法和结果解释。
+                    </p>
+
+                    <p>建议包含以下内容：</p>
+
+                    <ul>
+                        <li>HRTOS 版本及内核配置。</li>
+                        <li>MCU 型号和系统运行频率。</li>
+                        <li>编译器版本和编译选项。</li>
+                        <li>测试程序及测试项目说明。</li>
+                        <li>测试次数和统计方法。</li>
+                        <li>各项性能指标及其测量单位。</li>
+                        <li>异常情况及测试限制。</li>
+                        <li>与历史版本的对比结果。</li>
+                    </ul>
+
+                    <figure>
+                        <pre class="code-block">HRTOS Performance Benchmark Report
+----------------------------------
+
+1. Software
+   HRTOS Version:
+   Compiler:
+   Build Configuration:
+
+2. Hardware
+   MCU:
+   Clock Frequency:
+   Clock Mode:
+
+3. Test Items
+   Context Switch:
+   Interrupt Response:
+   Task Scheduling:
+   IPC Operations:
+   Memory Usage:
+
+4. Measurement
+   Measurement Method:
+   Sample Count:
+   Min / Max / Average:
+
+5. Test Results
+   Raw Data:
+   Statistical Analysis:
+   Observations:
+
+6. Conclusion
+   Performance Characteristics:
+   Known Limitations:
+   Test Date:</pre>
+                        <figcaption>
+                            图 4：HRTOS 性能测试报告结构示例
+                        </figcaption>
+                    </figure>
+
+                    <h2 id="summary">12. 小结</h2>
+
+                    <p>
+                        性能基准测试是评估嵌入式实时操作系统的重要手段。
+                        通过对任务切换、中断响应、调度延迟、
+                        通信操作和系统资源占用等指标进行测量，
+                        可以更全面地了解 HRTOS 在 8051 平台上的运行特征。
+                    </p>
+
+                    <p>
+                        对于资源受限的 8051 微控制器，
+                        测试不仅要关注执行速度，
+                        还需要关注 RAM 占用、系统负载和长时间运行稳定性。
+                    </p>
+
+                    <p>
+                        可靠的 Benchmark 应当具有明确的测试边界、
+                        可重复的测试条件和完整的数据记录。
+                        同时，应将实际性能测量与最坏情况实时性分析区分开来。
+                    </p>
+
+                    <p>
+                        通过建立持续的性能测试体系，
+                        可以为 HRTOS 的内核优化、版本演进和工程应用提供客观依据。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">性能评估：HRTOS 性能测试专题</a></li>
+                        <li><a href="real-time-performance.html">实时性能：实时系统的性能指标</a></li>
+                        <li><a href="context-switch-measurement.html">上下文切换测量：任务切换开销分析</a></li>
+                        <li><a href="interrupt-response.html">中断响应：中断处理性能分析</a></li>
+                        <li><a href="stress-testing.html">压力测试：系统负载与稳定性验证</a></li>
+                        <li><a href="../scheduling/context-switch.html">上下文切换：任务执行环境转换</a></li>
+                        <li><a href="../interrupt/interrupt-latency.html">中断延迟：中断响应时间分析</a></li>
+                        <li><a href="../engineering/resource-planning.html">资源规划：嵌入式系统资源管理</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的性能评估知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回性能评估</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 性能基准测试概述</a>
+                        <a href="#test-objectives">2. 测试目标</a>
+                        <a href="#test-environment">3. 测试环境</a>
+                        <a href="#performance-metrics">4. 核心性能指标</a>
+                        <a href="#measurement-method">5. 性能测量方法</a>
+                        <a href="#benchmark-items">6. HRTOS 基准测试项目</a>
+                        <a href="#test-results">7. HRTOS 性能测试数据示例</a>
+                        <a href="#result-analysis">8. 测试结果分析</a>
+                        <a href="#real-time-guarantee">9. Benchmark 与实时性保证</a>
+                        <a href="#benchmark-principles">10. 基准测试设计原则</a>
+                        <a href="#benchmark-report">11. 性能测试报告</a>
+                        <a href="#summary">12. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="real-time-performance.html">实时性能</a></li>
+                        <li><a href="context-switch-measurement.html">上下文切换测量</a></li>
+                        <li><a href="interrupt-response.html">中断响应</a></li>
+                        <li><a href="stress-testing.html">压力测试</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">性能评估</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

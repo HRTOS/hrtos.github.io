@@ -1,0 +1,604 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>K 类术语 | HRTOS Encyclopedia</title>
+    <meta name="description" content="HRTOS Encyclopedia K 类嵌入式系统术语词典，介绍 Kernel、Kernel Architecture、Kernel Object、Keil C51、Kernel Stack 等与 8051 实时操作系统相关的专业概念。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, Glossary, Kernel, Kernel Architecture, Kernel Object, Keil C51, Kernel Stack, 嵌入式术语">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">术语词典</a>
+            <span>/</span>
+            <span>K 类术语</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">术语词典 · Glossary</div>
+
+                    <h1 class="article-title">K 类术语</h1>
+
+                    <p class="article-description">
+                        汇总以字母 K 开头的嵌入式系统与实时操作系统专业术语，
+                        涵盖内核架构、内核对象、内核堆栈、开发工具链及系统时间机制，
+                        帮助理解 HRTOS 的设计与工程实践。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Glossary</span>
+                        <span>·</span>
+                        <span>Letter K</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. K 类术语概述</h2>
+
+                    <p>
+                        在嵌入式实时操作系统领域，以 K 开头的专业术语主要涉及
+                        Kernel（内核）、Kernel Architecture（内核架构）、
+                        Kernel Object（内核对象）以及 Kernel Stack（内核堆栈）等概念。
+                    </p>
+
+                    <p>
+                        内核是 RTOS 的核心组成部分，负责任务管理、任务调度、
+                        时间管理、通信机制和系统资源管理。
+                        因此，理解与 Kernel 相关的术语，
+                        有助于认识实时操作系统的内部结构和运行机制。
+                    </p>
+
+                    <p>
+                        此外，Keil C51 是传统 8051 嵌入式开发中常见的工具链，
+                        与 HRTOS 的编译、链接和工程集成密切相关。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>阅读说明：</strong>
+                        本页面按照英文术语排列，
+                        每个词条包含英文名称、中文名称、基本定义及其在 8051 RTOS 中的应用说明。
+                    </div>
+
+                    <h2 id="terms">2. K 类专业术语</h2>
+
+                    <h3 id="keil-c51">2.1 Keil C51</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> Keil C51 编译器。
+                    </p>
+
+                    <p>
+                        Keil C51 是面向 Intel 8051 及其兼容微控制器的软件开发工具链，
+                        用于将 C 语言程序编译为 8051 处理器能够执行的目标代码。
+                    </p>
+
+                    <p>
+                        Keil C51 开发环境通常包括源代码编辑、编译、汇编、
+                        链接和调试等功能。
+                        开发者可以通过它建立 8051 工程，
+                        配置存储器模型、目标芯片和相关编译参数。
+                    </p>
+
+                    <p>
+                        在 HRTOS 工程中，Keil C51 是重要的开发工具。
+                        内核库、应用程序、设备驱动和相关组件需要在匹配的编译环境下
+                        完成编译和链接。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../hardware/keil-c51.html">Keil C51 开发环境</a>、
+                        <a href="../engineering/project-structure.html">项目结构</a>。
+                    </p>
+
+                    <h3 id="kernel">2.2 Kernel</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> 操作系统内核。
+                    </p>
+
+                    <p>
+                        Kernel 是操作系统最核心的软件部分，
+                        负责管理处理器执行权以及系统运行过程中所需的基本资源。
+                    </p>
+
+                    <p>
+                        在实时操作系统中，内核通常负责以下功能：
+                    </p>
+
+                    <ul>
+                        <li>任务创建、管理和状态维护。</li>
+                        <li>任务调度与上下文切换。</li>
+                        <li>系统时间维护和任务延时。</li>
+                        <li>事件通知与任务间通信。</li>
+                        <li>系统资源管理和同步控制。</li>
+                        <li>中断处理与任务运行之间的协调。</li>
+                    </ul>
+
+                    <p>
+                        HRTOS 是面向 8051 / MCS-51 微控制器设计的实时操作系统。
+                        其内核为应用程序提供多任务运行环境，
+                        使开发者能够将不同功能组织为独立任务，
+                        并通过内核接口完成任务之间的协作。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../kernel/index.html">内核机制</a>、
+                        <a href="../architecture/kernel-architecture.html">内核架构</a>。
+                    </p>
+
+                    <h3 id="kernel-architecture">2.3 Kernel Architecture</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> 内核架构。
+                    </p>
+
+                    <p>
+                        Kernel Architecture 指操作系统内核内部功能模块的组织结构，
+                        以及各个模块之间的职责划分和协作关系。
+                    </p>
+
+                    <p>
+                        一个 RTOS 内核通常包含任务管理、调度管理、时间管理、
+                        通信机制和资源管理等功能模块。
+                        这些模块共同构成操作系统的基本运行体系。
+                    </p>
+
+                    <p>
+                        对于 8051 平台，内核架构还需要充分考虑处理器寄存器、
+                        存储器空间、硬件堆栈和中断机制等硬件特点。
+                    </p>
+
+                    <p>
+                        HRTOS 的架构设计需要在功能完整性、执行效率、
+                        存储资源占用和实时响应能力之间取得平衡。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../architecture/kernel-architecture.html">内核架构</a>、
+                        <a href="../architecture/system-layers.html">系统分层</a>。
+                    </p>
+
+                    <h3 id="kernel-object">2.4 Kernel Object</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> 内核对象。
+                    </p>
+
+                    <p>
+                        Kernel Object 是操作系统内核管理的功能性数据对象，
+                        用于表示任务、同步机制、通信通道或其他内核管理实体。
+                    </p>
+
+                    <p>
+                        在 RTOS 中，常见的内核对象包括：
+                    </p>
+
+                    <ul>
+                        <li>任务控制信息。</li>
+                        <li>事件对象。</li>
+                        <li>信号量对象。</li>
+                        <li>消息队列对象。</li>
+                        <li>邮箱对象。</li>
+                        <li>互斥对象。</li>
+                    </ul>
+
+                    <p>
+                        内核对象通常包含维持其运行所需的状态信息和管理数据。
+                        具体数据结构及其内部组织方式取决于操作系统的实现。
+                    </p>
+
+                    <p>
+                        在资源受限的 8051 微控制器上，
+                        内核对象的数量和存储开销需要进行合理规划，
+                        避免内核管理数据占用过多 RAM。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../kernel/resource-management.html">资源管理</a>、
+                        <a href="../architecture/system-resources.html">系统资源</a>。
+                    </p>
+
+                    <h3 id="kernel-stack">2.5 Kernel Stack</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> 内核堆栈。
+                    </p>
+
+                    <p>
+                        Kernel Stack 是操作系统运行过程中用于保存执行状态、
+                        函数调用信息和临时数据的堆栈空间。
+                    </p>
+
+                    <p>
+                        在不同的 RTOS 实现中，内核堆栈的组织方式可能有所不同。
+                        某些系统采用独立的内核堆栈，
+                        某些系统则根据处理器架构和上下文切换机制
+                        使用其他堆栈管理方式。
+                    </p>
+
+                    <p>
+                        8051 具有独特的硬件堆栈机制，
+                        堆栈主要位于内部数据存储空间。
+                        在进行任务切换和中断处理时，
+                        必须充分考虑堆栈指针、返回地址和寄存器保存等问题。
+                    </p>
+
+                    <p>
+                        堆栈空间不足可能导致数据覆盖、程序执行异常
+                        或系统运行不稳定。
+                        因此，堆栈容量和使用边界需要结合实际调用路径进行评估。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../engineering/stack-design.html">堆栈设计</a>、
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>。
+                    </p>
+
+                    <h3 id="kernel-mode">2.6 Kernel Mode</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> 内核模式。
+                    </p>
+
+                    <p>
+                        Kernel Mode 通常用于描述处理器或操作系统中
+                        具有较高执行权限的运行状态。
+                        在支持特权级机制的处理器上，
+                        内核模式通常允许执行受限制的指令和访问受保护资源。
+                    </p>
+
+                    <p>
+                        传统 8051 微控制器通常不具备现代处理器所采用的
+                        完整用户态与内核态硬件隔离机制。
+                        因此，在 8051 RTOS 中，
+                        Kernel Mode 更多是用于理解内核代码与应用代码职责区别的概念，
+                        不应直接等同于具有硬件权限隔离的现代操作系统内核模式。
+                    </p>
+
+                    <h3 id="kernel-tick">2.7 Kernel Tick</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> 内核时钟节拍。
+                    </p>
+
+                    <p>
+                        Kernel Tick 是 RTOS 用于维护系统时间的基本时间单位。
+                        在典型的周期性时钟机制中，
+                        硬件定时器按照设定的时间间隔产生中断，
+                        内核利用这些中断更新系统时间。
+                    </p>
+
+                    <p>
+                        时钟节拍通常用于支持：
+                    </p>
+
+                    <ul>
+                        <li>任务延时。</li>
+                        <li>任务等待超时。</li>
+                        <li>周期性任务控制。</li>
+                        <li>定时事件管理。</li>
+                        <li>基于时间的任务状态更新。</li>
+                    </ul>
+
+                    <p>
+                        时钟节拍周期会影响系统的时间分辨率和定时器中断开销。
+                        较短的节拍周期可以提供更细的时间粒度，
+                        但也可能增加系统处理开销。
+                    </p>
+
+                    <p>
+                        在 HRTOS 中，时间基准与定时器配置、
+                        内核时间管理和任务调度行为密切相关。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/time-tick.html">系统时钟节拍</a>、
+                        <a href="../kernel/time-management.html">时间管理</a>。
+                    </p>
+
+                    <h3 id="kernel-service">2.8 Kernel Service</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> 内核服务。
+                    </p>
+
+                    <p>
+                        Kernel Service 是操作系统内核向应用程序提供的功能接口，
+                        用于完成任务管理、时间控制、通信和资源访问等操作。
+                    </p>
+
+                    <p>
+                        应用程序通常不需要直接操作内核内部的数据结构，
+                        而是通过公开的 API 请求内核执行相应操作。
+                    </p>
+
+                    <p>
+                        对于 HRTOS，内核 API 是应用程序与操作系统之间的重要接口。
+                        开发者应按照对应版本的 API 文档使用相关服务，
+                        并遵循接口规定的调用上下文和参数约束。
+                    </p>
+
+                    <h3 id="kernel-preemption">2.9 Kernel Preemption</h3>
+
+                    <p>
+                        <strong>中文名称：</strong> 内核抢占。
+                    </p>
+
+                    <p>
+                        Kernel Preemption 通常指内核在特定条件下允许
+                        更高优先级任务或其他执行对象获得处理器执行权的机制。
+                    </p>
+
+                    <p>
+                        在抢占式 RTOS 中，当更高优先级任务变为可运行状态时，
+                        内核可以根据调度规则决定是否切换当前任务。
+                    </p>
+
+                    <p>
+                        抢占机制有助于满足高优先级任务的响应要求，
+                        但其实现也需要考虑临界区、中断处理、
+                        共享资源访问和上下文切换开销。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>、
+                        <a href="../scheduling/priority-scheduling.html">优先级调度</a>。
+                    </p>
+
+                    <h2 id="term-relationships">3. K 类术语之间的关系</h2>
+
+                    <p>
+                        K 类术语中的多个概念存在直接联系。
+                        Kernel 是整个操作系统的核心，
+                        Kernel Architecture 描述内核内部的组织结构，
+                        Kernel Object 是内核管理的各种对象，
+                        Kernel Service 则是应用程序访问内核功能的接口。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">              Kernel
+                 │
+                 ▼
+        Kernel Architecture
+                 │
+       ┌─────────┼─────────┐
+       │         │         │
+       ▼         ▼         ▼
+   Kernel     Kernel    Kernel
+   Object     Service    Tick
+       │         │         │
+       ▼         ▼         ▼
+   内核数据    应用接口    系统时间
+   与状态      与操作      管理
+       │         │         │
+       └─────────┼─────────┘
+                 │
+                 ▼
+           RTOS 运行体系</pre>
+                        <figcaption>
+                            图 1：Kernel 相关术语之间的概念关系
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        Keil C51 则属于开发工具链，
+                        主要负责 HRTOS 应用程序和相关软件模块的编译与链接。
+                        它与内核运行机制属于不同的技术层次，
+                        但在实际工程开发中紧密相关。
+                    </p>
+
+                    <h2 id="application">4. K 类术语在 HRTOS 工程中的应用</h2>
+
+                    <p>
+                        在 HRTOS 工程中，K 类术语主要用于描述操作系统内部结构、
+                        内核功能和开发环境。
+                        理解这些概念有助于开发者从整体上认识系统的运行过程。
+                    </p>
+
+                    <ul>
+                        <li>
+                            <strong>Kernel：</strong>
+                            理解 HRTOS 的核心功能和职责边界。
+                        </li>
+                        <li>
+                            <strong>Kernel Architecture：</strong>
+                            理解内核各功能模块之间的组织关系。
+                        </li>
+                        <li>
+                            <strong>Kernel Object：</strong>
+                            理解内核对象的管理方式及其资源开销。
+                        </li>
+                        <li>
+                            <strong>Kernel Stack：</strong>
+                            理解处理器堆栈和执行环境的管理要求。
+                        </li>
+                        <li>
+                            <strong>Kernel Tick：</strong>
+                            理解系统时间基准及任务延时机制。
+                        </li>
+                        <li>
+                            <strong>Keil C51：</strong>
+                            掌握 HRTOS 工程的编译、链接和调试环境。
+                        </li>
+                    </ul>
+
+                    <p>
+                        这些概念共同构成了理解 HRTOS 技术体系的基础。
+                        在实际开发中，应当将内核原理与具体 API、
+                        硬件资源和工程配置结合起来理解。
+                    </p>
+
+                    <h2 id="summary">5. 小结</h2>
+
+                    <p>
+                        K 类术语主要围绕 RTOS 内核及其相关技术展开。
+                        Kernel、Kernel Architecture、Kernel Object、
+                        Kernel Stack 和 Kernel Tick 等概念，
+                        分别对应操作系统的核心结构、内部对象、
+                        执行环境和时间管理机制。
+                    </p>
+
+                    <p>
+                        Keil C51 则是 8051 嵌入式开发中的重要工具链，
+                        为 HRTOS 的工程构建和应用开发提供支持。
+                    </p>
+
+                    <p>
+                        掌握这些术语有助于理解 8051 实时操作系统的设计思想，
+                        并为进一步学习任务调度、内核机制和工程实践打下基础。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="../kernel/index.html">内核机制：RTOS 核心功能介绍</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构：内核模块组织方式</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型：任务状态与运行组织</a></li>
+                        <li><a href="../kernel/time-management.html">时间管理：系统时间与定时机制</a></li>
+                        <li><a href="../scheduling/time-tick.html">系统时钟节拍：Kernel Tick 机制</a></li>
+                        <li><a href="../engineering/stack-design.html">堆栈设计：8051 堆栈规划</a></li>
+                        <li><a href="../hardware/keil-c51.html">Keil C51：8051 开发工具链</a></li>
+                    </ul>
+
+                    <h2 id="alphabet">术语字母索引</h2>
+
+                    <p>
+                        HRTOS Encyclopedia 术语词典按照英文字母组织，
+                        可以通过以下索引浏览其他类别的专业术语。
+                    </p>
+
+                    <ul>
+                        <li><a href="a.html">A 类术语</a></li>
+                        <li><a href="c.html">C 类术语</a></li>
+                        <li><a href="i.html">I 类术语</a></li>
+                        <li><a href="k.html">K 类术语</a></li>
+                        <li><a href="m.html">M 类术语</a></li>
+                        <li><a href="p.html">P 类术语</a></li>
+                        <li><a href="r.html">R 类术语</a></li>
+                        <li><a href="s.html">S 类术语</a></li>
+                        <li><a href="t.html">T 类术语</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的术语词典知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回术语词典</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. K 类术语概述</a>
+                        <a href="#terms">2. K 类专业术语</a>
+                        <a href="#keil-c51">2.1 Keil C51</a>
+                        <a href="#kernel">2.2 Kernel</a>
+                        <a href="#kernel-architecture">2.3 Kernel Architecture</a>
+                        <a href="#kernel-object">2.4 Kernel Object</a>
+                        <a href="#kernel-stack">2.5 Kernel Stack</a>
+                        <a href="#kernel-mode">2.6 Kernel Mode</a>
+                        <a href="#kernel-tick">2.7 Kernel Tick</a>
+                        <a href="#kernel-service">2.8 Kernel Service</a>
+                        <a href="#kernel-preemption">2.9 Kernel Preemption</a>
+                        <a href="#term-relationships">3. 术语之间的关系</a>
+                        <a href="#application">4. HRTOS 工程中的应用</a>
+                        <a href="#summary">5. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                        <a href="#alphabet">术语字母索引</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../kernel/index.html">内核机制</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../hardware/keil-c51.html">Keil C51</a></li>
+                        <li><a href="../engineering/stack-design.html">堆栈设计</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">术语词典</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

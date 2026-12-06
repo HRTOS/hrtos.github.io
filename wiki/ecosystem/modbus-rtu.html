@@ -1,0 +1,801 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Modbus RTU | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 HRTOS Modbus RTU 通信组件，包括 RTU 帧结构、主从通信机制、常用功能码、数据组织以及 8051 嵌入式工程集成方法。">
+    <meta name="keywords" content="HRTOS, Modbus RTU, 8051, MCS-51, Modbus协议, RTU通信, CRC16, FC01, FC03, FC05, FC06, FC10">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">系统生态</a>
+            <span>/</span>
+            <span>Modbus RTU</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">系统生态 · Ecosystem</div>
+
+                    <h1 class="article-title">Modbus RTU</h1>
+
+                    <p class="article-description">
+                        面向 8051 嵌入式设备的工业串行通信协议组件，
+                        介绍 Modbus RTU 帧格式、功能码、数据交互机制以及与 HRTOS 应用系统的集成方式。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Ecosystem</span>
+                        <span>·</span>
+                        <span>Industrial Communication</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. Modbus RTU 概述</h2>
+
+                    <p>
+                        Modbus 是一种广泛应用于工业自动化领域的通信协议，
+                        常用于控制器、传感器、仪表和其他嵌入式设备之间的数据交换。
+                        Modbus RTU 是 Modbus 串行通信协议中常见的一种传输模式，
+                        通常运行在 UART 与 RS-485 等串行通信链路之上。
+                    </p>
+
+                    <p>
+                        Modbus RTU 采用主从式通信模型。
+                        主站发起请求，从站接收并处理请求，
+                        然后根据请求内容返回响应。
+                        通信双方通过设备地址、功能码、数据字段和 CRC 校验
+                        完成一次协议交互。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器而言，
+                        Modbus RTU 可以用于构建资源占用可控的设备通信接口。
+                        通过合理组织串口接收、协议解析和数据处理逻辑，
+                        可以将通信功能集成到基于 HRTOS 的多任务应用中。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>组件定位：</strong>
+                        Modbus RTU 属于通信协议功能，
+                        主要负责协议帧组织、请求解析、数据交互和校验处理。
+                        UART 或 RS-485 驱动负责底层数据收发，
+                        HRTOS 则提供应用运行所需的任务与系统资源管理能力。
+                    </div>
+
+                    <h2 id="communication-model">2. 通信模型</h2>
+
+                    <p>
+                        Modbus RTU 通常采用主站与从站的通信模型。
+                        在一个典型的串行网络中，主站负责发起请求，
+                        从站根据请求中的地址判断是否需要处理该请求。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────┐
+│       Modbus 主站     │
+│                      │
+│   请求发送 / 响应处理  │
+└──────────┬───────────┘
+           │
+           │  Modbus RTU
+           │  串行通信链路
+           │
+     ┌─────┴─────┐
+     │           │
+     ▼           ▼
+┌──────────┐ ┌──────────┐
+│ 从站设备  │ │ 从站设备  │
+│ Address 1│ │ Address 2│
+└──────────┘ └──────────┘</pre>
+                        <figcaption>
+                            图 1：Modbus RTU 主从通信模型示意图
+                        </figcaption>
+                    </figure>
+
+                    <h3>2.1 主站</h3>
+
+                    <p>
+                        主站负责组织通信请求，并根据目标设备地址、
+                        功能码和数据内容构建请求报文。
+                        请求发送后，主站需要等待从站响应，
+                        并对响应内容进行校验和处理。
+                    </p>
+
+                    <p>
+                        主站通常需要管理请求发送、响应等待、超时判断、
+                        异常响应处理以及通信状态更新等工作。
+                    </p>
+
+                    <h3>2.2 从站</h3>
+
+                    <p>
+                        从站负责接收总线上的请求报文，
+                        根据设备地址判断报文是否属于自身，
+                        然后解析功能码和数据字段。
+                    </p>
+
+                    <p>
+                        对于合法请求，从站执行对应的数据读取或写入操作，
+                        并按照协议要求组织响应报文。
+                        对于不支持或不合法的请求，
+                        可以根据协议规则返回异常响应。
+                    </p>
+
+                    <h3>2.3 串行通信链路</h3>
+
+                    <p>
+                        Modbus RTU 常见的物理通信方式包括 RS-485。
+                        RS-485 具有差分传输特性，
+                        适用于工业现场的多设备串行通信。
+                    </p>
+
+                    <p>
+                        需要注意，Modbus RTU 是通信协议，
+                        RS-485 是物理层接口技术。
+                        两者处于不同层次，不能将 Modbus RTU 与 RS-485 混为一谈。
+                    </p>
+
+                    <h2 id="frame-format">3. RTU 帧结构</h2>
+
+                    <p>
+                        Modbus RTU 报文由设备地址、功能码、数据字段和 CRC 校验字段组成。
+                        不同功能码对应不同的数据组织方式，
+                        因此数据字段的长度和具体含义会随请求类型变化。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────┬──────────┬────────────────┬────────────┐
+│ 设备地址  │  功能码   │    数据字段     │  CRC 校验  │
+├──────────┼──────────┼────────────────┼────────────┤
+│  1 Byte  │  1 Byte  │  N Bytes       │  2 Bytes   │
+└──────────┴──────────┴────────────────┴────────────┘</pre>
+                        <figcaption>
+                            图 2：Modbus RTU 通用报文结构
+                        </figcaption>
+                    </figure>
+
+                    <h3>3.1 设备地址</h3>
+
+                    <p>
+                        设备地址用于标识通信网络中的目标从站。
+                        主站发送请求时，通过地址字段指定目标设备。
+                        从站根据地址判断是否处理当前报文。
+                    </p>
+
+                    <p>
+                        在标准 Modbus 串行通信中，
+                        地址 0 通常用于广播请求。
+                        广播请求不要求从站返回响应。
+                    </p>
+
+                    <h3>3.2 功能码</h3>
+
+                    <p>
+                        功能码用于指定本次通信操作的类型，
+                        例如读取线圈、读取保持寄存器或写入寄存器。
+                        功能码决定数据字段的组织方式以及从站的处理逻辑。
+                    </p>
+
+                    <h3>3.3 数据字段</h3>
+
+                    <p>
+                        数据字段承载具体的操作参数和数据内容。
+                        根据功能码不同，数据字段可以包含起始地址、
+                        数据数量、写入数值或连续寄存器数据等信息。
+                    </p>
+
+                    <h3>3.4 CRC 校验</h3>
+
+                    <p>
+                        Modbus RTU 使用 CRC-16 校验机制检测报文传输错误。
+                        CRC 校验字段占用两个字节，
+                        用于验证接收报文在传输过程中是否发生数据错误。
+                    </p>
+
+                    <p>
+                        在 RTU 报文中，CRC 字段低字节先发送，
+                        高字节后发送。
+                        发送端和接收端需要使用一致的 CRC 计算规则。
+                    </p>
+
+                    <h3>3.5 帧间隔</h3>
+
+                    <p>
+                        Modbus RTU 通过串行线路上的静默时间区分报文边界。
+                        在标准协议中，帧间隔与当前串口字符传输时间有关。
+                        对于较高波特率，协议对帧间隔的处理也有相应规定。
+                    </p>
+
+                    <p>
+                        在实际实现中，需要结合波特率、
+                        串口接收方式和定时器资源设计报文接收与边界判断逻辑。
+                    </p>
+
+                    <h2 id="function-codes">4. 常用功能码</h2>
+
+                    <p>
+                        Modbus 功能码定义了主站请求从站执行的具体操作。
+                        HRTOS Modbus RTU 相关功能覆盖常见的数据读取和写入场景。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>功能码</th>
+                                <th>名称</th>
+                                <th>功能说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>FC01</td>
+                                <td>Read Coils</td>
+                                <td>读取线圈状态</td>
+                            </tr>
+                            <tr>
+                                <td>FC03</td>
+                                <td>Read Holding Registers</td>
+                                <td>读取保持寄存器</td>
+                            </tr>
+                            <tr>
+                                <td>FC05</td>
+                                <td>Write Single Coil</td>
+                                <td>写入单个线圈</td>
+                            </tr>
+                            <tr>
+                                <td>FC06</td>
+                                <td>Write Single Register</td>
+                                <td>写入单个保持寄存器</td>
+                            </tr>
+                            <tr>
+                                <td>FC10</td>
+                                <td>Write Multiple Registers</td>
+                                <td>写入多个保持寄存器</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>4.1 FC01：读取线圈</h3>
+
+                    <p>
+                        FC01 用于读取从站的线圈状态。
+                        线圈通常表示离散的布尔状态，
+                        例如开关量输入状态或设备控制状态。
+                    </p>
+
+                    <p>
+                        主站请求中包含起始线圈地址和读取数量，
+                        从站返回对应线圈的状态数据。
+                        多个线圈状态按照协议规定进行位打包。
+                    </p>
+
+                    <h3>4.2 FC03：读取保持寄存器</h3>
+
+                    <p>
+                        FC03 用于读取从站的保持寄存器。
+                        每个寄存器为 16 位数据，
+                        常用于保存设备参数、测量值和运行状态。
+                    </p>
+
+                    <p>
+                        主站请求指定起始寄存器地址和读取数量，
+                        从站返回相应寄存器的数据内容。
+                    </p>
+
+                    <h3>4.3 FC05：写入单个线圈</h3>
+
+                    <p>
+                        FC05 用于修改单个线圈的状态。
+                        主站指定线圈地址以及目标状态，
+                        从站完成相应的线圈写入操作后返回响应。
+                    </p>
+
+                    <h3>4.4 FC06：写入单个寄存器</h3>
+
+                    <p>
+                        FC06 用于向从站的单个保持寄存器写入数据。
+                        请求中包含寄存器地址和待写入的 16 位数值。
+                    </p>
+
+                    <h3>4.5 FC10：写入多个寄存器</h3>
+
+                    <p>
+                        FC10 用于连续写入多个保持寄存器。
+                        相比多次执行单寄存器写入，
+                        可以通过一次请求完成一组连续寄存器的数据更新。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>功能码说明：</strong>
+                        上述功能码属于 Modbus RTU 常用标准功能码。
+                        实际设备是否支持某个功能码，
+                        需要以设备协议实现和产品文档为准。
+                    </div>
+
+                    <h2 id="data-model">5. 数据模型与寄存器组织</h2>
+
+                    <p>
+                        Modbus 通信通常通过线圈和寄存器映射设备内部数据。
+                        主站并不需要了解从站内部具体的数据结构，
+                        而是通过协议规定的地址访问设备对外提供的数据区域。
+                    </p>
+
+                    <h3>5.1 线圈</h3>
+
+                    <p>
+                        线圈用于表示单个位的状态，
+                        通常适用于开关量控制和状态读取。
+                        一个线圈对应一个布尔状态。
+                    </p>
+
+                    <h3>5.2 离散输入</h3>
+
+                    <p>
+                        离散输入用于表示只读的数字量输入状态，
+                        例如外部开关或数字传感器的输入状态。
+                    </p>
+
+                    <h3>5.3 保持寄存器</h3>
+
+                    <p>
+                        保持寄存器通常用于保存可读取和可写入的 16 位数据。
+                        在嵌入式设备中，可以将其映射到设备参数、
+                        控制设定值和运行配置等数据。
+                    </p>
+
+                    <h3>5.4 输入寄存器</h3>
+
+                    <p>
+                        输入寄存器用于提供只读的 16 位数据，
+                        常用于传感器测量值和设备运行状态等信息。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────┐
+│         Modbus 数据区         │
+├──────────────────────────────┤
+│  Coils                       │
+│  线圈状态                     │
+├──────────────────────────────┤
+│  Discrete Inputs              │
+│  离散输入                     │
+├──────────────────────────────┤
+│  Input Registers              │
+│  输入寄存器                   │
+├──────────────────────────────┤
+│  Holding Registers            │
+│  保持寄存器                   │
+└──────────────────────────────┘</pre>
+                        <figcaption>
+                            图 3：Modbus 数据对象分类示意图
+                        </figcaption>
+                    </figure>
+
+                    <h3>5.5 地址映射设计</h3>
+
+                    <p>
+                        在嵌入式设备中，通常需要建立协议地址与应用变量之间的映射关系。
+                        例如，将温度测量值映射到某个保持寄存器，
+                        将设备运行状态映射到线圈或状态寄存器。
+                    </p>
+
+                    <p>
+                        地址规划应保持连续、明确和稳定，
+                        同时需要统一数据类型、读写权限和数据单位。
+                        对于多字节数据，还需要明确寄存器之间的排列顺序。
+                    </p>
+
+                    <h2 id="protocol-processing">6. 协议处理流程</h2>
+
+                    <p>
+                        Modbus RTU 的处理过程通常包括串口接收、
+                        报文边界识别、CRC 校验、地址判断、
+                        功能码解析、数据处理和响应发送等步骤。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">       UART 接收数据
+              │
+              ▼
+        接收缓冲区管理
+              │
+              ▼
+        RTU 帧边界判断
+              │
+              ▼
+          CRC 校验
+              │
+              ▼
+          设备地址判断
+              │
+              ▼
+          功能码解析
+              │
+              ▼
+          请求数据处理
+              │
+              ▼
+          组织响应报文
+              │
+              ▼
+          UART 发送响应</pre>
+                        <figcaption>
+                            图 4：Modbus RTU 从站报文处理流程示意图
+                        </figcaption>
+                    </figure>
+
+                    <h3>6.1 数据接收</h3>
+
+                    <p>
+                        串口接收模块负责获取通信链路上的数据，
+                        并将接收到的字节保存到缓冲区。
+                        接收过程中需要注意缓冲区容量、
+                        数据覆盖以及连续报文处理等问题。
+                    </p>
+
+                    <h3>6.2 帧边界识别</h3>
+
+                    <p>
+                        RTU 协议通过帧间静默时间判断报文结束。
+                        接收端需要结合串口波特率和时间测量机制，
+                        确定一帧数据是否已经接收完整。
+                    </p>
+
+                    <h3>6.3 CRC 校验</h3>
+
+                    <p>
+                        报文接收完成后，应当对报文内容执行 CRC 校验。
+                        如果校验结果不正确，
+                        则说明报文可能在传输过程中发生错误，
+                        不应继续按照正常请求处理。
+                    </p>
+
+                    <h3>6.4 请求解析</h3>
+
+                    <p>
+                        通过 CRC 校验后，
+                        接收端可以进一步判断设备地址和功能码，
+                        并根据具体功能码解析数据字段。
+                    </p>
+
+                    <h3>6.5 数据访问</h3>
+
+                    <p>
+                        请求解析完成后，
+                        协议处理模块根据请求类型访问对应的数据区域。
+                        读取操作获取寄存器或线圈状态，
+                        写入操作则更新允许修改的数据。
+                    </p>
+
+                    <h3>6.6 响应发送</h3>
+
+                    <p>
+                        从站完成请求处理后，
+                        按照对应功能码组织响应报文，
+                        计算 CRC 校验值并通过串口发送。
+                    </p>
+
+                    <h2 id="hrtos-integration">7. 与 HRTOS 集成</h2>
+
+                    <p>
+                        在基于 HRTOS 的 8051 应用中，
+                        Modbus RTU 可以作为独立通信功能集成到系统中。
+                        串口接收、协议处理和应用数据访问
+                        可以根据实际工程结构进行组织。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────────────┐
+│             应用功能层                │
+│                                      │
+│  传感器数据 / 设备参数 / 控制逻辑      │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│           Modbus RTU 协议层           │
+│                                      │
+│  帧解析 / 功能码处理 / CRC / 响应组织  │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│             UART 驱动层               │
+│                                      │
+│       数据接收 / 数据发送              │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│          RS-485 收发器（可选）         │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+              Modbus 总线</pre>
+                        <figcaption>
+                            图 5：Modbus RTU 在 HRTOS 应用中的分层关系
+                        </figcaption>
+                    </figure>
+
+                    <h3>7.1 串口驱动</h3>
+
+                    <p>
+                        UART 驱动负责底层数据收发，
+                        为协议层提供必要的串口通信能力。
+                        驱动设计应考虑接收缓冲区、
+                        中断处理和发送状态管理。
+                    </p>
+
+                    <h3>7.2 协议处理</h3>
+
+                    <p>
+                        Modbus RTU 协议模块负责报文识别、
+                        功能码处理和数据组织。
+                        将协议逻辑与底层串口驱动分离，
+                        有利于提高代码结构的可维护性。
+                    </p>
+
+                    <h3>7.3 应用数据映射</h3>
+
+                    <p>
+                        应用层负责提供设备实际数据。
+                        可以根据寄存器地址访问传感器测量值、
+                        设备参数和运行状态。
+                    </p>
+
+                    <h3>7.4 多任务设计</h3>
+
+                    <p>
+                        在多任务系统中，可以根据实际应用需求
+                        将通信处理与其他业务任务进行合理划分。
+                        需要避免在中断服务程序中执行复杂的协议解析，
+                        同时应保证共享数据访问的一致性。
+                    </p>
+
+                    <p>
+                        对于实时性要求较高的应用，
+                        还需要评估串口接收延迟、任务调度延迟、
+                        协议处理时间和总线响应时间之间的关系。
+                    </p>
+
+                    <h2 id="engineering">8. 工程设计注意事项</h2>
+
+                    <h3>8.1 串口参数配置</h3>
+
+                    <p>
+                        通信双方需要使用一致的波特率、
+                        数据位、校验位和停止位配置。
+                        参数不一致通常会导致数据接收错误或通信失败。
+                    </p>
+
+                    <h3>8.2 缓冲区规划</h3>
+
+                    <p>
+                        8051 平台的 RAM 资源有限，
+                        应根据实际支持的功能码和最大报文长度规划接收缓冲区、
+                        发送缓冲区以及协议处理所需的临时数据空间。
+                    </p>
+
+                    <h3>8.3 超时处理</h3>
+
+                    <p>
+                        主站请求发送后，需要设置合理的响应等待时间。
+                        如果在规定时间内没有收到有效响应，
+                        应根据应用需求执行超时处理和重试策略。
+                    </p>
+
+                    <h3>8.4 异常响应</h3>
+
+                    <p>
+                        对于不支持的功能码、非法数据地址、
+                        非法数据值等请求，应根据 Modbus 协议规则
+                        进行异常处理。
+                    </p>
+
+                    <h3>8.5 RS-485 方向控制</h3>
+
+                    <p>
+                        使用 RS-485 半双工通信时，
+                        通常需要控制收发器的发送使能和接收使能。
+                        发送完成后应及时切换到接收状态，
+                        避免影响后续响应接收。
+                    </p>
+
+                    <h3>8.6 多字节数据排列</h3>
+
+                    <p>
+                        Modbus 寄存器本身以 16 位数据为基本单位。
+                        当应用需要传输 32 位整数或浮点数时，
+                        需要明确多个寄存器之间的字节和字顺序，
+                        并保证主从双方使用一致的数据解释方式。
+                    </p>
+
+                    <h3>8.7 通信与实时任务协调</h3>
+
+                    <p>
+                        通信处理不应无条件占用大量 CPU 时间，
+                        也不应因为等待外部设备响应而阻塞关键实时任务。
+                        应结合任务优先级、超时机制和数据交互方式
+                        设计合理的通信处理流程。
+                    </p>
+
+                    <h2 id="testing">9. 通信测试与验证</h2>
+
+                    <p>
+                        Modbus RTU 集成完成后，
+                        应从协议正确性、通信可靠性和应用功能三个层面开展测试。
+                    </p>
+
+                    <ul>
+                        <li>验证串口参数与通信链路配置是否正确。</li>
+                        <li>验证设备地址和功能码处理是否符合预期。</li>
+                        <li>验证 CRC 校验和报文边界识别。</li>
+                        <li>验证线圈与寄存器的读写结果。</li>
+                        <li>验证非法地址和非法功能码的异常处理。</li>
+                        <li>验证超时、通信中断和异常数据情况下的系统行为。</li>
+                        <li>验证通信任务与其他实时任务并行运行时的稳定性。</li>
+                    </ul>
+
+                    <p>
+                        测试过程中可以使用 PC 端 Modbus 主站工具，
+                        对嵌入式设备发起请求，
+                        并结合串口调试工具观察原始报文和响应结果。
+                    </p>
+
+                    <h2 id="summary">10. 小结</h2>
+
+                    <p>
+                        Modbus RTU 是工业嵌入式设备中常见的串行通信协议，
+                        通过主从通信模型、标准功能码和 CRC 校验机制，
+                        为不同设备之间的数据交换提供统一的协议基础。
+                    </p>
+
+                    <p>
+                        在 HRTOS 生态中，
+                        Modbus RTU 可以与 UART 驱动、设备驱动和应用组件协同工作，
+                        将设备参数、测量数据和控制功能组织为标准化的通信接口。
+                    </p>
+
+                    <p>
+                        结合 HRTOS 的任务管理与资源管理能力，
+                        开发者可以在 8051 平台上构建具有通信能力的多任务嵌入式应用。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li>
+                            <a href="index.html">系统生态</a>
+                            —— 了解 HRTOS 配套组件与扩展资源。
+                        </li>
+                        <li>
+                            <a href="device-driver.html">设备驱动</a>
+                            —— 了解外设驱动与底层硬件接口。
+                        </li>
+                        <li>
+                            <a href="application-components.html">应用组件</a>
+                            —— 了解应用层功能组件。
+                        </li>
+                        <li>
+                            <a href="hrtos-shell.html">HRTOS Shell</a>
+                            —— 了解串口命令交互与系统调试。
+                        </li>
+                        <li>
+                            <a href="../kernel/index.html">内核机制</a>
+                            —— 了解 HRTOS 内核功能。
+                        </li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的系统生态知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回系统生态</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. Modbus RTU 概述</a>
+                        <a href="#communication-model">2. 通信模型</a>
+                        <a href="#frame-format">3. RTU 帧结构</a>
+                        <a href="#function-codes">4. 常用功能码</a>
+                        <a href="#data-model">5. 数据模型与寄存器组织</a>
+                        <a href="#protocol-processing">6. 协议处理流程</a>
+                        <a href="#hrtos-integration">7. 与 HRTOS 集成</a>
+                        <a href="#engineering">8. 工程设计注意事项</a>
+                        <a href="#testing">9. 通信测试与验证</a>
+                        <a href="#summary">10. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="index.html">系统生态</a></li>
+                        <li><a href="device-driver.html">设备驱动</a></li>
+                        <li><a href="application-components.html">应用组件</a></li>
+                        <li><a href="hrtos-shell.html">HRTOS Shell</a></li>
+                        <li><a href="../kernel/index.html">内核机制</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">系统生态</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

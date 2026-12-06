@@ -1,0 +1,858 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>中断优先级 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 8051 微控制器的中断优先级机制，包括传统两级优先级、扩展优先级、中断嵌套以及 HRTOS 中断优先级与任务调度之间的关系。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 中断优先级, Interrupt Priority, 中断嵌套, IP寄存器, IPH寄存器, 实时操作系统">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">中断机制</a>
+            <span>/</span>
+            <span>中断优先级</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">中断机制 · Interrupt</div>
+
+                    <h1 class="article-title">中断优先级</h1>
+
+                    <p class="article-description">
+                        理解 8051 微控制器的中断优先级控制机制，
+                        掌握中断请求的优先级判定、中断嵌套规则，
+                        以及中断优先级与 HRTOS 任务优先级之间的区别。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Interrupt</span>
+                        <span>·</span>
+                        <span>Interrupt Priority</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 中断优先级概述</h2>
+
+                    <p>
+                        中断优先级（Interrupt Priority）是微控制器中断控制系统的重要组成部分，
+                        用于确定多个中断请求同时存在时，处理器应该优先响应哪个中断。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，不同外部事件具有不同的实时性要求。
+                        例如，紧急外部信号可能需要立即处理，
+                        而普通定时事件或低优先级通信事件则可以适当延后。
+                    </p>
+
+                    <p>
+                        中断优先级机制允许开发者根据应用需求安排中断响应顺序，
+                        并在支持中断嵌套的处理器上控制不同中断服务程序之间的执行关系。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        中断优先级决定中断请求之间的响应关系。
+                        它属于处理器硬件中断控制机制，与 RTOS 内核中的任务优先级不是同一个概念。
+                    </div>
+
+                    <h2 id="priority-purpose">2. 为什么需要中断优先级</h2>
+
+                    <p>
+                        在只有一个中断源的简单系统中，中断处理顺序通常比较容易确定。
+                        但在实际 8051 应用中，多个外设可能同时产生中断请求。
+                    </p>
+
+                    <p>
+                        如果所有中断都按照相同的优先级处理，
+                        系统就难以根据不同事件的重要程度安排响应顺序。
+                    </p>
+
+                    <p>中断优先级主要用于解决以下问题：</p>
+
+                    <ul>
+                        <li>
+                            <strong>多个中断请求竞争：</strong>
+                            当多个中断请求同时出现时，确定优先响应对象。
+                        </li>
+                        <li>
+                            <strong>关键事件及时处理：</strong>
+                            使重要中断能够优先于普通中断获得处理机会。
+                        </li>
+                        <li>
+                            <strong>中断嵌套控制：</strong>
+                            在硬件支持的条件下，允许高优先级中断打断低优先级中断。
+                        </li>
+                        <li>
+                            <strong>实时响应设计：</strong>
+                            根据应用的响应时间要求规划中断服务程序。
+                        </li>
+                        <li>
+                            <strong>系统执行关系管理：</strong>
+                            明确不同中断服务程序之间的执行顺序。
+                        </li>
+                    </ul>
+
+                    <h2 id="classic-8051">3. 传统 8051 的中断优先级机制</h2>
+
+                    <p>
+                        经典 MCS-51 架构采用两级中断优先级机制，
+                        分别为高优先级和低优先级。
+                    </p>
+
+                    <p>
+                        传统 8051 通过中断优先级寄存器 IP 配置各中断源的优先级。
+                        IP 寄存器中的对应位用于指定中断源属于高优先级还是低优先级。
+                    </p>
+
+                    <h3>3.1 IP 寄存器</h3>
+
+                    <p>
+                        在经典 8051 中，IP 寄存器（Interrupt Priority Register）
+                        用于设置中断源的优先级。
+                        其典型位定义如下：
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">IP 寄存器（经典 8051）
+
+┌────┬────┬────┬────┬────┬────┬────┬────┐
+│  7 │  6 │  5 │  4 │  3 │  2 │  1 │  0 │
+├────┼────┼────┼────┼────┼────┼────┼────┤
+│  - │  - │  - │  PS│ PT1│ PX1│ PT0│ PX0│
+└────┴────┴────┴────┴────┴────┴────┴────┘
+
+位值：
+0 = 低优先级
+1 = 高优先级</pre>
+                        <figcaption>
+                            图 1：经典 8051 IP 中断优先级寄存器结构示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        其中各位通常具有以下含义：
+                    </p>
+
+                    <ul>
+                        <li><strong>PX0：</strong>外部中断 0 优先级控制位。</li>
+                        <li><strong>PT0：</strong>定时器 0 中断优先级控制位。</li>
+                        <li><strong>PX1：</strong>外部中断 1 优先级控制位。</li>
+                        <li><strong>PT1：</strong>定时器 1 中断优先级控制位。</li>
+                        <li><strong>PS：</strong>串口中断优先级控制位。</li>
+                    </ul>
+
+                    <p>
+                        IP 寄存器中未定义或保留的位应按照具体芯片数据手册处理。
+                        不同 8051 兼容芯片可能扩展更多中断源和优先级控制位。
+                    </p>
+
+                    <h3>3.2 高优先级与低优先级</h3>
+
+                    <p>
+                        经典 8051 将中断划分为高优先级和低优先级两个等级。
+                        高优先级中断具有更高的硬件响应权限。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>中断优先级</th>
+                                <th>IP 对应位</th>
+                                <th>响应关系</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>低优先级</td>
+                                <td>0</td>
+                                <td>可以被高优先级中断打断</td>
+                            </tr>
+                            <tr>
+                                <td>高优先级</td>
+                                <td>1</td>
+                                <td>不能被低优先级中断打断</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        当低优先级中断正在执行时，如果出现允许响应的高优先级中断请求，
+                        处理器可以暂停当前低优先级中断服务程序，
+                        转而执行高优先级中断服务程序。
+                    </p>
+
+                    <p>
+                        反过来，低优先级中断不能打断正在执行的高优先级中断服务程序。
+                    </p>
+
+                    <h2 id="priority-arbitration">4. 中断优先级判定规则</h2>
+
+                    <p>
+                        传统 8051 的中断响应不仅取决于优先级，
+                        还受到全局中断允许位、各中断源允许位以及当前处理器中断状态的影响。
+                    </p>
+
+                    <p>
+                        在多个中断请求同时存在时，处理器根据中断优先级和内部仲裁规则确定响应对象。
+                    </p>
+
+                    <h3>4.1 不同优先级的请求</h3>
+
+                    <p>
+                        当高优先级和低优先级中断请求同时满足响应条件时，
+                        高优先级中断具有优先响应权。
+                    </p>
+
+                    <p>
+                        如果低优先级中断已经开始执行，
+                        随后出现高优先级中断请求，
+                        在满足中断响应条件的情况下，高优先级中断可以打断低优先级中断。
+                    </p>
+
+                    <h3>4.2 相同优先级的请求</h3>
+
+                    <p>
+                        当多个同级中断请求同时存在时，
+                        经典 8051 使用固定的硬件查询顺序进行仲裁。
+                    </p>
+
+                    <p>
+                        需要注意的是，同级中断之间通常不能通过中断嵌套相互打断。
+                        固定查询顺序用于决定尚未开始执行的同级中断请求的响应先后，
+                        并不意味着后到的同级请求能够抢占当前中断服务程序。
+                    </p>
+
+                    <p>
+                        经典 8051 的典型中断查询顺序如下：
+                    </p>
+
+                    <ol>
+                        <li>外部中断 0（INT0）。</li>
+                        <li>定时器 0（Timer 0）。</li>
+                        <li>外部中断 1（INT1）。</li>
+                        <li>定时器 1（Timer 1）。</li>
+                        <li>串口中断（Serial）。</li>
+                    </ol>
+
+                    <p>
+                        该顺序适用于经典 8051 的典型中断结构。
+                        对于具有额外中断源的增强型芯片，
+                        应以芯片手册中的中断向量和优先级仲裁规则为准。
+                    </p>
+
+                    <h3>4.3 中断响应条件</h3>
+
+                    <p>
+                        中断优先级高并不代表中断一定能够立即执行。
+                        一个中断请求通常还需要满足以下条件：
+                    </p>
+
+                    <ul>
+                        <li>全局中断允许状态允许响应中断。</li>
+                        <li>对应中断源的允许位已经开启。</li>
+                        <li>中断请求标志处于有效状态。</li>
+                        <li>当前处理器中断状态允许该优先级进入。</li>
+                        <li>处理器不存在阻止中断响应的硬件执行条件。</li>
+                    </ul>
+
+                    <p>
+                        因此，分析中断响应时间时，
+                        不能仅根据 IP 寄存器中的优先级配置进行判断。
+                    </p>
+
+                    <h2 id="interrupt-nesting">5. 中断优先级与中断嵌套</h2>
+
+                    <p>
+                        中断嵌套（Interrupt Nesting）是指在一个中断服务程序执行期间，
+                        处理器再次响应其他具有更高优先级的中断请求。
+                    </p>
+
+                    <p>
+                        在经典 8051 的两级优先级机制下，
+                        典型的嵌套关系是高优先级中断打断低优先级中断。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">时间向下
+
+主程序运行
+    │
+    ▼
+低优先级中断发生
+    │
+    ▼
+进入低优先级 ISR
+    │
+    ├── 执行低优先级中断处理
+    │
+    ▼
+高优先级中断发生
+    │
+    ▼
+暂停低优先级 ISR
+    │
+    ▼
+进入高优先级 ISR
+    │
+    ├── 执行高优先级中断处理
+    │
+    ▼
+高优先级 ISR 返回
+    │
+    ▼
+恢复低优先级 ISR
+    │
+    ▼
+低优先级 ISR 返回
+    │
+    ▼
+恢复主程序</pre>
+                        <figcaption>
+                            图 2：高优先级中断嵌套低优先级中断的执行过程
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        中断嵌套可以提高关键事件的响应能力，
+                        但也会增加系统执行流程的复杂程度。
+                    </p>
+
+                    <p>
+                        开发者需要特别关注寄存器保护、堆栈容量、
+                        共享变量访问和中断服务程序的执行时间。
+                    </p>
+
+                    <p>
+                        详细内容可参阅
+                        <a href="nested-interrupt.html">中断嵌套</a>。
+                    </p>
+
+                    <h2 id="enhanced-8051">6. 增强型 8051 的扩展优先级</h2>
+
+                    <p>
+                        经典 8051 采用两级中断优先级，
+                        但现代增强型 8051 兼容芯片通常提供了更加丰富的中断控制能力。
+                    </p>
+
+                    <p>
+                        部分芯片在传统 IP 寄存器的基础上增加 IPH 等扩展优先级寄存器，
+                        通过组合不同控制位实现多个中断优先级等级。
+                    </p>
+
+                    <h3>6.1 扩展优先级寄存器</h3>
+
+                    <p>
+                        在部分 STC 8051 兼容芯片中，
+                        可以通过 IP 与 IPH 等寄存器共同配置中断优先级。
+                    </p>
+
+                    <p>
+                        这种设计能够提供多于经典 8051 两级优先级的中断等级，
+                        使开发者能够更加细致地安排中断响应关系。
+                    </p>
+
+                    <p>
+                        需要注意，IP、IPH 的具体位定义和组合方式
+                        可能随芯片型号及系列不同而变化。
+                        不能将某一型号的寄存器定义直接套用到所有 STC 芯片。
+                    </p>
+
+                    <h3>6.2 扩展优先级的应用场景</h3>
+
+                    <p>
+                        多级中断优先级适用于存在多个不同实时性要求的中断源的系统。
+                    </p>
+
+                    <ul>
+                        <li>高实时性外部事件需要优先处理。</li>
+                        <li>关键定时事件需要优先于普通通信事件。</li>
+                        <li>多个外设中断需要划分不同响应等级。</li>
+                        <li>复杂应用需要更加精细的中断嵌套控制。</li>
+                    </ul>
+
+                    <h3>6.3 芯片差异与移植注意事项</h3>
+
+                    <p>
+                        不同 8051 兼容芯片虽然具有相似的指令集和基本中断模型，
+                        但中断源数量、优先级等级、寄存器地址和中断控制规则
+                        可能存在差异。
+                    </p>
+
+                    <p>
+                        因此，编写中断配置代码时，应首先确认目标芯片的型号，
+                        并查阅对应的数据手册。
+                    </p>
+
+                    <p>
+                        关于 8051 兼容芯片的硬件特点，可参阅
+                        <a href="../hardware/stc-mcu.html">STC 微控制器</a>。
+                    </p>
+
+                    <h2 id="priority-vs-task">7. 中断优先级与任务优先级的区别</h2>
+
+                    <p>
+                        在 RTOS 中，中断优先级和任务优先级都是重要的执行优先级概念，
+                        但两者作用于不同的执行层次。
+                    </p>
+
+                    <p>
+                        中断优先级由处理器硬件中断控制机制决定，
+                        任务优先级则由操作系统调度机制管理。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>比较项目</th>
+                                <th>中断优先级</th>
+                                <th>任务优先级</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>管理主体</td>
+                                <td>处理器硬件</td>
+                                <td>RTOS 内核</td>
+                            </tr>
+                            <tr>
+                                <td>作用对象</td>
+                                <td>中断请求</td>
+                                <td>系统任务</td>
+                            </tr>
+                            <tr>
+                                <td>主要目的</td>
+                                <td>确定中断响应顺序</td>
+                                <td>确定任务运行顺序</td>
+                            </tr>
+                            <tr>
+                                <td>配置方式</td>
+                                <td>中断控制寄存器</td>
+                                <td>内核任务配置或 API</td>
+                            </tr>
+                            <tr>
+                                <td>执行环境</td>
+                                <td>中断服务程序</td>
+                                <td>任务执行上下文</td>
+                            </tr>
+                            <tr>
+                                <td>主要控制机制</td>
+                                <td>中断允许与优先级仲裁</td>
+                                <td>任务状态与调度策略</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        对于 HRTOS，需要分别理解硬件中断优先级和内核任务优先级。
+                        不能简单地认为中断优先级数值较高，
+                        就与某个任务优先级形成直接对应关系。
+                    </p>
+
+                    <h3>7.1 HRTOS 的任务优先级体系</h3>
+
+                    <p>
+                        HRTOS 使用内核自身的任务优先级体系管理任务执行。
+                        根据 HRTOS 的优先级设计，系统包含普通任务、
+                        快速任务以及中断相关的内部优先级层次。
+                    </p>
+
+                    <p>其优先级划分如下：</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>优先级范围</th>
+                                <th>类型</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>0</td>
+                                <td>IDLE</td>
+                                <td>空闲任务优先级</td>
+                            </tr>
+                            <tr>
+                                <td>1～7</td>
+                                <td>普通任务</td>
+                                <td>普通应用任务优先级</td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td>快速任务</td>
+                                <td>快速任务优先级层次</td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td>ISR</td>
+                                <td>中断相关内部优先级</td>
+                            </tr>
+                            <tr>
+                                <td>10</td>
+                                <td>嵌套 ISR</td>
+                                <td>嵌套中断相关内部优先级</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        上述数值描述的是 HRTOS 内核内部的优先级划分，
+                        不等同于传统 8051 IP 寄存器中的优先级位值，
+                        也不能直接作为芯片中断控制寄存器的配置值。
+                    </p>
+
+                    <h3>7.2 中断与任务调度的协作</h3>
+
+                    <p>
+                        在典型的 RTOS 工作流程中，
+                        中断服务程序负责处理硬件事件或完成必要的数据采集，
+                        随后可以通过内核提供的机制通知任务继续执行。
+                    </p>
+
+                    <p>
+                        当中断事件使某个等待任务满足运行条件时，
+                        内核可以根据调度规则安排后续任务执行。
+                    </p>
+
+                    <p>
+                        因此，中断优先级决定硬件中断的响应关系，
+                        任务优先级决定任务之间的调度关系。
+                        两者共同影响系统的整体实时行为。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="../scheduling/task-priority.html">任务优先级</a>
+                        和
+                        <a href="interrupt-scheduling.html">中断与任务调度</a>。
+                    </p>
+
+                    <h2 id="hrtOS-design">8. HRTOS 中断优先级设计注意事项</h2>
+
+                    <p>
+                        在 HRTOS 系统中使用中断优先级时，
+                        需要同时考虑处理器硬件规则和操作系统内核的运行约束。
+                    </p>
+
+                    <h3>8.1 合理分配硬件中断优先级</h3>
+
+                    <p>
+                        对于不同中断源，应根据实际响应时间要求安排优先级。
+                        关键外部事件可以使用较高优先级，
+                        普通周期性处理和非关键通信事件则可以使用较低优先级。
+                    </p>
+
+                    <p>
+                        不建议将所有中断都设置为最高优先级。
+                        过多的高优先级中断会增加低优先级中断的等待时间，
+                        也可能增加系统执行过程中的复杂性。
+                    </p>
+
+                    <h3>8.2 控制中断服务程序长度</h3>
+
+                    <p>
+                        中断服务程序应尽量保持简洁。
+                        对于耗时较长的数据处理、协议解析和复杂业务逻辑，
+                        通常更适合交给任务上下文执行。
+                    </p>
+
+                    <p>
+                        通过缩短中断服务程序的执行时间，
+                        可以降低其他中断的响应延迟。
+                    </p>
+
+                    <h3>8.3 注意中断嵌套深度</h3>
+
+                    <p>
+                        如果目标芯片允许多个优先级层次的中断嵌套，
+                        应评估可能出现的最大嵌套深度。
+                    </p>
+
+                    <p>
+                        每增加一层嵌套，都可能增加寄存器保存和硬件堆栈使用量。
+                        对于 RAM 资源有限的 8051 系统，
+                        必须特别注意堆栈空间规划。
+                    </p>
+
+                    <h3>8.4 避免不符合内核约束的操作</h3>
+
+                    <p>
+                        中断服务程序与普通任务运行在不同的执行环境中。
+                        并不是所有任务级内核 API 都适合在中断上下文中调用。
+                    </p>
+
+                    <p>
+                        在 HRTOS 项目中，应按照对应版本的 API 文档，
+                        确认中断上下文允许使用的接口及其调用条件。
+                    </p>
+
+                    <p>
+                        特别需要遵循内核对中断嵌套和任务调度的约束。
+                        不应在不允许调度的嵌套中断上下文中执行任务切换、
+                        唤醒任务等不符合内核设计要求的操作。
+                    </p>
+
+                    <h3>8.5 共享数据保护</h3>
+
+                    <p>
+                        当中断服务程序与任务共同访问同一变量或数据结构时，
+                        需要考虑访问过程是否可能被中断打断。
+                    </p>
+
+                    <p>
+                        对于多字节数据、复杂结构体和共享缓冲区，
+                        应根据处理器指令执行特性设计必要的保护措施。
+                    </p>
+
+                    <h2 id="configuration-example">9. 经典 8051 中断优先级配置示例</h2>
+
+                    <p>
+                        下面以经典 8051 为例，
+                        展示通过 IP 寄存器设置外部中断 0 为高优先级、
+                        定时器 0 为低优先级的基本配置方式。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">#include <REG52.H>
+
+/* Configure interrupt priority */
+/* 配置中断优先级 */
+
+void InterruptPriority_Init(void)
+{
+    /* INT0: High priority */
+    /* 外部中断 0：高优先级 */
+    PX0 = 1;
+
+    /* Timer0: Low priority */
+    /* 定时器 0：低优先级 */
+    PT0 = 0;
+
+    /* Enable INT0 */
+    /* 允许外部中断 0 */
+    EX0 = 1;
+
+    /* Enable Timer0 interrupt */
+    /* 允许定时器 0 中断 */
+    ET0 = 1;
+
+    /* Enable global interrupts */
+    /* 开启总中断 */
+    EA = 1;
+}</pre>
+                        <figcaption>
+                            图 3：经典 8051 中断优先级配置示例
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        示例使用传统 8051 的寄存器位名称，
+                        具体定义取决于所使用的头文件和目标芯片。
+                    </p>
+
+                    <p>
+                        该示例仅用于说明中断优先级的配置方法，
+                        并未包含完整的定时器初始化、外部中断触发方式配置
+                        或具体中断服务程序。
+                    </p>
+
+                    <p>
+                        对于 STC 增强型芯片，应根据实际型号确认寄存器定义，
+                        不应直接假设所有型号都使用完全相同的中断控制方式。
+                    </p>
+
+                    <h2 id="design-principles">10. 中断优先级规划原则</h2>
+
+                    <p>
+                        合理的中断优先级规划能够提高系统实时性，
+                        但优先级配置必须建立在对应用需求和硬件特性的充分分析之上。
+                    </p>
+
+                    <p>实际工程中可以参考以下原则：</p>
+
+                    <ol>
+                        <li>
+                            根据事件的最大允许响应时间确定中断优先级。
+                        </li>
+                        <li>
+                            将对响应时间要求严格的事件安排在较高优先级。
+                        </li>
+                        <li>
+                            避免在高优先级中断中执行过多复杂操作。
+                        </li>
+                        <li>
+                            尽可能减少中断嵌套层数。
+                        </li>
+                        <li>
+                            评估中断服务程序对硬件堆栈和共享资源的影响。
+                        </li>
+                        <li>
+                            明确中断服务程序与任务之间的数据交换方式。
+                        </li>
+                        <li>
+                            根据目标芯片的数据手册验证中断配置。
+                        </li>
+                        <li>
+                            通过实际测量验证关键中断的响应时间。
+                        </li>
+                    </ol>
+
+                    <div class="callout callout-info">
+                        <strong>工程建议：</strong>
+                        中断优先级不是越高越好。
+                        真正合理的配置应当让关键事件获得足够快的响应，
+                        同时避免低优先级中断长期得不到执行机会。
+                    </div>
+
+                    <h2 id="summary">11. 小结</h2>
+
+                    <p>
+                        中断优先级是 8051 微控制器实时中断处理机制的重要组成部分。
+                        经典 MCS-51 采用高、低两级中断优先级，
+                        通过 IP 寄存器配置不同中断源的优先级。
+                    </p>
+
+                    <p>
+                        当多个中断请求同时出现时，
+                        处理器根据优先级和硬件仲裁规则决定响应顺序。
+                        在允许的条件下，高优先级中断可以打断低优先级中断，
+                        从而实现中断嵌套。
+                    </p>
+
+                    <p>
+                        对于增强型 8051，部分芯片还提供了扩展优先级寄存器，
+                        可以实现更加丰富的中断优先级控制。
+                    </p>
+
+                    <p>
+                        在 HRTOS 系统中，需要明确区分硬件中断优先级与内核任务优先级，
+                        并结合中断服务程序、任务调度、堆栈资源和实时响应要求进行整体设计。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">中断机制：8051 中断系统概述</a></li>
+                        <li><a href="interrupt-basics.html">中断基础：中断请求与响应过程</a></li>
+                        <li><a href="interrupt-latency.html">中断延迟：中断响应时间分析</a></li>
+                        <li><a href="nested-interrupt.html">中断嵌套：多级中断执行关系</a></li>
+                        <li><a href="interrupt-scheduling.html">中断与任务调度：硬件事件与内核协作</a></li>
+                        <li><a href="isr-and-task.html">ISR 与任务：中断上下文和任务上下文</a></li>
+                        <li><a href="../scheduling/task-priority.html">任务优先级：HRTOS 任务优先级体系</a></li>
+                        <li><a href="../hardware/mcs51-architecture.html">MCS-51 架构：8051 处理器基础</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的中断机制知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回中断机制</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 中断优先级概述</a>
+                        <a href="#priority-purpose">2. 为什么需要中断优先级</a>
+                        <a href="#classic-8051">3. 传统 8051 的中断优先级机制</a>
+                        <a href="#priority-arbitration">4. 中断优先级判定规则</a>
+                        <a href="#interrupt-nesting">5. 中断优先级与中断嵌套</a>
+                        <a href="#enhanced-8051">6. 增强型 8051 的扩展优先级</a>
+                        <a href="#priority-vs-task">7. 中断优先级与任务优先级的区别</a>
+                        <a href="#hrtOS-design">8. HRTOS 中断优先级设计注意事项</a>
+                        <a href="#configuration-example">9. 经典 8051 配置示例</a>
+                        <a href="#design-principles">10. 中断优先级规划原则</a>
+                        <a href="#summary">11. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="interrupt-basics.html">中断基础</a></li>
+                        <li><a href="interrupt-latency.html">中断延迟</a></li>
+                        <li><a href="nested-interrupt.html">中断嵌套</a></li>
+                        <li><a href="interrupt-scheduling.html">中断与任务调度</a></li>
+                        <li><a href="isr-and-task.html">ISR 与任务</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">中断机制</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

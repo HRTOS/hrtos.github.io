@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>A 类术语 | HRTOS Encyclopedia</title>
+    <meta name="description" content="HRTOS Encyclopedia A 类术语表，介绍 8051、MCS-51、嵌入式实时操作系统及 HRTOS 中以字母 A 开头的专业术语。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, Glossary, A, API, Architecture, Application, Assembler, Address, ASCII">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">术语表</a>
+            <span>/</span>
+            <span>A 类术语</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">术语表 · Glossary</div>
+
+                    <h1 class="article-title">A 类术语</h1>
+
+                    <p class="article-description">
+                        收录以字母 A 开头的嵌入式系统、8051 微控制器、
+                        实时操作系统及 HRTOS 相关专业术语，
+                        帮助开发者建立统一的技术概念与知识体系。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Glossary</span>
+                        <span>·</span>
+                        <span>Letter A</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 术语分类说明</h2>
+
+                    <p>
+                        本页面是 HRTOS Encyclopedia 术语表的一部分，
+                        主要用于解释嵌入式开发、实时操作系统、处理器架构、
+                        软件工程及 HRTOS 系统设计中常见的英文技术术语。
+                    </p>
+
+                    <p>
+                        术语按照英文名称的首字母进行分类，
+                        每个条目包含英文名称、中文名称和技术解释。
+                        对于与 HRTOS 设计和使用直接相关的概念，
+                        还会结合 8051 / MCS-51 平台进行说明。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>阅读说明：</strong>
+                        本术语表用于辅助理解技术文档和 API 文档。
+                        术语解释侧重通用技术含义，具体到 HRTOS 的实现行为，
+                        应以对应版本的系统文档和实际接口定义为准。
+                    </div>
+
+                    <h2 id="terms">2. A 类术语列表</h2>
+
+                    <h3 id="address">Address（地址）</h3>
+
+                    <p>
+                        地址是用于标识存储空间中某个位置的数值。
+                        处理器通过地址访问程序存储器、内部数据存储器、
+                        外部数据存储器以及外设映射空间。
+                    </p>
+
+                    <p>
+                        在 8051 架构中，不同类型的存储空间具有不同的寻址方式，
+                        包括 CODE、DATA、IDATA、XDATA 和 SFR 等。
+                        不同存储空间的地址不能简单地视为同一个地址体系。
+                    </p>
+
+                    <p>
+                        在嵌入式软件开发中，地址还涉及变量存储位置、
+                        指针访问、寄存器映射和存储器布局等问题。
+                    </p>
+
+                    <ul>
+                        <li><strong>Code Address：</strong>程序代码地址。</li>
+                        <li><strong>Data Address：</strong>数据存储地址。</li>
+                        <li><strong>Register Address：</strong>寄存器地址。</li>
+                        <li><strong>Memory Mapping：</strong>存储器映射。</li>
+                    </ul>
+
+                    <p>
+                        相关内容：
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>、
+                        <a href="../hardware/code-memory.html">代码存储器</a>。
+                    </p>
+
+                    <h3 id="application">Application（应用程序）</h3>
+
+                    <p>
+                        应用程序是运行在操作系统或硬件平台之上的软件，
+                        用于实现具体的设备功能和业务逻辑。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，应用程序通常包括设备控制、
+                        数据采集、通信协议处理、人机交互和状态管理等功能。
+                    </p>
+
+                    <p>
+                        在使用 RTOS 的系统中，应用程序可以按照功能划分为多个任务，
+                        通过任务调度和内核通信机制协调执行。
+                    </p>
+
+                    <p>
+                        例如，一个基于 HRTOS 的设备应用可以包含：
+                    </p>
+
+                    <ul>
+                        <li>传感器数据采集任务。</li>
+                        <li>串口通信任务。</li>
+                        <li>显示与按键处理任务。</li>
+                        <li>设备状态管理任务。</li>
+                        <li>周期性控制任务。</li>
+                    </ul>
+
+                    <p>
+                        相关内容：
+                        <a href="../engineering/task-design.html">任务设计</a>、
+                        <a href="../ecosystem/application-components.html">应用组件</a>。
+                    </p>
+
+                    <h3 id="architecture">Architecture（体系结构）</h3>
+
+                    <p>
+                        Architecture 是指计算机系统或软件系统的整体组织结构，
+                        描述系统的组成部分、功能职责以及各部分之间的关系。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，体系结构可以涉及处理器架构、
+                        存储器组织、外设结构以及软件系统分层。
+                    </p>
+
+                    <p>
+                        对于 RTOS，软件体系结构通常需要考虑：
+                    </p>
+
+                    <ul>
+                        <li>应用程序与操作系统之间的关系。</li>
+                        <li>任务管理与调度机制。</li>
+                        <li>内核服务及通信机制。</li>
+                        <li>硬件抽象与底层驱动。</li>
+                        <li>系统资源的组织和管理。</li>
+                    </ul>
+
+                    <p>
+                        HRTOS 面向 8051 / MCS-51 微控制器，
+                        其体系结构需要结合 8051 的处理器特性、
+                        存储器模型和中断机制进行设计。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../architecture/index.html">系统架构</a>、
+                        <a href="../architecture/kernel-architecture.html">内核架构</a>。
+                    </p>
+
+                    <h3 id="api">API（Application Programming Interface，应用程序编程接口）</h3>
+
+                    <p>
+                        API 是软件系统向外部程序提供的接口集合，
+                        用于规定应用程序如何调用系统功能。
+                    </p>
+
+                    <p>
+                        RTOS API 通常包括任务创建、任务延时、事件等待、
+                        消息传递、资源管理和系统时间等接口。
+                    </p>
+
+                    <p>
+                        应用程序通过 API 使用内核服务，
+                        而不需要直接了解内核内部的数据结构和具体实现细节。
+                    </p>
+
+                    <p>
+                        在 HRTOS 开发中，API 是应用程序与操作系统内核之间的重要接口。
+                        开发者应根据对应版本的 API 参考文档使用接口，
+                        并注意参数类型、返回值、调用上下文及资源限制。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>开发提示：</strong>
+                        头文件主要提供接口声明和配置参考，
+                        API 的具体功能、参数说明、调用限制及返回值，
+                        应以对应版本的 HRTOS API 文档为准。
+                    </div>
+
+                    <p>
+                        相关内容：
+                        <a href="../kernel/index.html">内核机制</a>、
+                        <a href="../history/version-history.html">版本历史</a>。
+                    </p>
+
+                    <h3 id="assembler">Assembler（汇编器）</h3>
+
+                    <p>
+                        汇编器是一种将汇编语言源代码转换为机器代码或目标文件的软件工具。
+                        汇编语言通过助记符和操作数描述处理器指令，
+                        通常能够较直接地反映处理器的底层执行行为。
+                    </p>
+
+                    <p>
+                        在 8051 开发中，汇编语言常用于处理中断入口、
+                        特殊寄存器操作、关键时序控制以及与 C 语言之间的底层协作。
+                    </p>
+
+                    <p>
+                        对于实时操作系统，部分与任务上下文保存、
+                        恢复以及处理器状态管理相关的代码，
+                        可能需要结合处理器指令集进行专门设计。
+                    </p>
+
+                    <p>
+                        汇编代码的正确性不仅影响功能，
+                        也可能影响中断响应时间、任务切换开销和堆栈使用。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../hardware/mcs51-architecture.html">MCS-51 架构</a>、
+                        <a href="../performance/context-switch-measurement.html">上下文切换测量</a>。
+                    </p>
+
+                    <h3 id="ascii">ASCII（美国信息交换标准代码）</h3>
+
+                    <p>
+                        ASCII 是一种字符编码标准，
+                        用于表示英文字母、数字、标点符号以及部分控制字符。
+                        标准 ASCII 使用 7 位编码，定义了 128 个字符。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，ASCII 常用于串口通信、
+                        调试信息输出、命令行交互和简单文本协议。
+                    </p>
+
+                    <p>
+                        例如，数字字符 '0' 的 ASCII 编码为 0x30，
+                        字符 'A' 的 ASCII 编码为 0x41。
+                    </p>
+
+                    <p>
+                        在串口调试工具中，数据通常可以使用 ASCII、
+                        HEX 等不同显示方式进行观察。
+                        需要注意，字符编码与实际传输的数据字节之间存在区别。
+                    </p>
+
+                    <h3 id="atomic-operation">Atomic Operation（原子操作）</h3>
+
+                    <p>
+                        原子操作是指在规定的执行环境下，
+                        一个操作从整体上表现为不可分割的操作单元。
+                        其他执行主体不会观察到该操作处于未完成的中间状态。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，原子性通常与中断并发、
+                        任务调度以及共享数据访问有关。
+                    </p>
+
+                    <p>
+                        例如，当一个变量同时被中断服务程序和任务访问时，
+                        如果读写过程可能被打断，就需要分析访问是否具备原子性。
+                    </p>
+
+                    <p>
+                        需要注意，C 语言中的单条语句不一定对应单条机器指令。
+                        某些变量读写可能被编译成多条指令，
+                        因此不能仅凭源代码形式判断其原子性。
+                    </p>
+
+                    <p>
+                        常见的保护方式包括合理使用临界区、
+                        中断屏蔽和平台提供的同步机制。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../interrupt/interrupt-basics.html">中断基础</a>、
+                        <a href="../kernel/mutex.html">互斥机制</a>。
+                    </p>
+
+                    <h3 id="architecture-design">Architecture Design（体系结构设计）</h3>
+
+                    <p>
+                        体系结构设计是根据系统需求，
+                        确定软件模块划分、模块职责、接口关系和运行组织方式的过程。
+                    </p>
+
+                    <p>
+                        对于资源受限的 8051 系统，
+                        体系结构设计需要同时考虑功能需求和硬件资源边界。
+                        例如，任务数量、堆栈空间、通信对象和中断使用方式，
+                        都会影响系统整体结构。
+                    </p>
+
+                    <p>
+                        在 RTOS 项目中，良好的体系结构有助于明确应用层、
+                        内核层和硬件驱动层之间的职责边界，
+                        降低模块之间的耦合程度。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../engineering/project-structure.html">项目结构</a>、
+                        <a href="../architecture/system-layers.html">系统分层</a>。
+                    </p>
+
+                    <h2 id="rtos-context">3. A 类术语在 RTOS 开发中的联系</h2>
+
+                    <p>
+                        上述术语虽然分属不同技术领域，
+                        但在一个完整的嵌入式实时操作系统项目中存在密切联系。
+                    </p>
+
+                    <p>
+                        Application 表示应用程序层，
+                        Architecture 描述整个软件系统的组织方式，
+                        API 提供应用程序访问内核服务的接口，
+                        Assembler 则可能参与底层处理器相关功能的实现。
+                    </p>
+
+                    <p>
+                        Address 和 Atomic Operation 分别涉及存储器访问与并发访问安全，
+                        ASCII 则常见于通信和调试场景。
+                    </p>
+
+                    <p>
+                        这些基础概念共同构成理解 8051 RTOS 工程开发的技术基础。
+                    </p>
+
+                    <h2 id="summary">4. 小结</h2>
+
+                    <p>
+                        A 类术语涵盖了嵌入式系统开发中的多个重要概念，
+                        包括地址、应用程序、体系结构、API、汇编器、
+                        ASCII 和原子操作等。
+                    </p>
+
+                    <p>
+                        理解这些术语有助于阅读 HRTOS 系统文档、
+                        API 参考资料、底层驱动代码和工程设计说明。
+                    </p>
+
+                    <p>
+                        术语表将按照英文字母顺序组织，
+                        逐步建立覆盖 8051 硬件、RTOS 内核、
+                        实时调度和工程实践的专业知识索引。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">术语表：全部专业术语</a></li>
+                        <li><a href="c.html">C 类术语：编译器、上下文及临界区等</a></li>
+                        <li><a href="i.html">I 类术语：中断与接口相关术语</a></li>
+                        <li><a href="k.html">K 类术语：内核相关术语</a></li>
+                        <li><a href="r.html">R 类术语：实时系统与 RTOS 相关术语</a></li>
+                        <li><a href="../introduction/index.html">基础概念</a></li>
+                        <li><a href="../architecture/index.html">系统架构</a></li>
+                        <li><a href="../kernel/index.html">内核机制</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的专业术语分类，
+                        收录以字母 A 开头的技术术语。
+                    </p>
+                    <p>
+                        <a href="index.html">返回术语表</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 术语分类说明</a>
+                        <a href="#terms">2. A 类术语列表</a>
+                        <a href="#address">Address</a>
+                        <a href="#application">Application</a>
+                        <a href="#architecture">Architecture</a>
+                        <a href="#api">API</a>
+                        <a href="#assembler">Assembler</a>
+                        <a href="#ascii">ASCII</a>
+                        <a href="#atomic-operation">Atomic Operation</a>
+                        <a href="#architecture-design">Architecture Design</a>
+                        <a href="#rtos-context">3. 术语之间的联系</a>
+                        <a href="#summary">4. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../architecture/index.html">系统架构</a></li>
+                        <li><a href="../hardware/index.html">硬件基础</a></li>
+                        <li><a href="../kernel/index.html">内核机制</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                        <li><a href="../engineering/index.html">工程实践</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">术语表</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

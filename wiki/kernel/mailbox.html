@@ -1,0 +1,764 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邮箱机制（Mailbox） | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍嵌入式实时操作系统 HRTOS 的邮箱机制，包括消息传递模型、发送与接收、任务同步、阻塞等待以及邮箱和消息队列的区别。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, Mailbox, 邮箱机制, 任务通信, IPC, 消息传递, 嵌入式操作系统">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="index.html" class="active">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">内核机制</a>
+            <span>/</span>
+            <span>邮箱机制</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">内核机制 · Kernel</div>
+                    <h1 class="article-title">邮箱机制（Mailbox）</h1>
+                    <p class="article-description">
+                        理解实时操作系统中的邮箱通信机制，掌握任务之间的消息发送、
+                        接收和同步过程，以及邮箱在嵌入式多任务系统中的应用方式。
+                    </p>
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Kernel</span>
+                        <span>·</span>
+                        <span>Mailbox</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 邮箱机制概述</h2>
+
+                    <p>
+                        邮箱（Mailbox）是实时操作系统中常见的进程间通信机制
+                        （Inter-Process Communication，IPC），用于在不同任务之间传递消息。
+                    </p>
+
+                    <p>
+                        在多任务系统中，不同任务通常负责不同的功能。
+                        例如，一个任务负责采集传感器数据，另一个任务负责数据处理，
+                        还有一个任务负责串口输出。
+                        这些任务需要通过一定的通信方式交换数据。
+                    </p>
+
+                    <p>
+                        邮箱为任务之间提供了一个消息传递通道。
+                        发送任务将消息提交到邮箱，接收任务从邮箱获取消息，
+                        从而实现任务之间的松耦合协作。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        邮箱是一种面向消息传递的任务通信机制。
+                        它将消息的发送方和接收方分离，使任务不必直接调用对方的内部函数即可交换信息。
+                    </div>
+
+                    <h2 id="basic-model">2. 邮箱的基本工作模型</h2>
+
+                    <p>
+                        邮箱可以理解为一个由内核管理的通信对象。
+                        任务通过邮箱接口发送或接收消息，而邮箱内部负责维护消息状态及相关管理信息。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────┐
+│          发送任务 A           │
+│                              │
+│      生成需要传递的消息        │
+└──────────────┬───────────────┘
+               │
+               │ 发送消息
+               ▼
+┌──────────────────────────────┐
+│                              │
+│          Mailbox             │
+│                              │
+│       消息存储与管理           │
+│                              │
+└──────────────┬───────────────┘
+               │
+               │ 接收消息
+               ▼
+┌──────────────────────────────┐
+│          接收任务 B           │
+│                              │
+│       获取并处理消息           │
+└──────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：邮箱基本消息传递模型
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图展示的是邮箱通信的逻辑关系。
+                        不同 RTOS 对邮箱内部存储结构、消息容量、消息覆盖策略和等待行为的实现可能不同。
+                        具体行为需要以对应操作系统的实现和 API 文档为准。
+                    </p>
+
+                    <h2 id="message-transfer">3. 消息传递过程</h2>
+
+                    <p>
+                        邮箱通信通常包含发送消息和接收消息两个基本操作。
+                        两个操作由不同任务分别执行，通过邮箱对象建立联系。
+                    </p>
+
+                    <h3>3.1 发送消息</h3>
+
+                    <p>
+                        发送任务产生需要传递的数据后，通过邮箱发送操作提交消息。
+                        内核根据邮箱的实现方式保存消息或消息引用，并更新邮箱的相关状态。
+                    </p>
+
+                    <p>发送过程通常包括：</p>
+
+                    <ul>
+                        <li>发送任务准备消息内容。</li>
+                        <li>确定目标邮箱。</li>
+                        <li>调用邮箱发送接口。</li>
+                        <li>内核检查邮箱状态和发送条件。</li>
+                        <li>消息被保存或传递给等待接收的任务。</li>
+                        <li>根据系统调度规则决定后续执行行为。</li>
+                    </ul>
+
+                    <h3>3.2 接收消息</h3>
+
+                    <p>
+                        接收任务通过邮箱接收操作获取消息。
+                        如果邮箱中存在可接收的消息，内核按照对应机制将消息交给接收任务。
+                    </p>
+
+                    <p>接收过程通常包括：</p>
+
+                    <ul>
+                        <li>接收任务指定目标邮箱。</li>
+                        <li>调用邮箱接收接口。</li>
+                        <li>内核检查邮箱中是否存在消息。</li>
+                        <li>有消息时，接收任务获取消息内容。</li>
+                        <li>根据具体实现更新邮箱状态。</li>
+                        <li>接收任务继续处理消息。</li>
+                    </ul>
+
+                    <h3>3.3 消息传递示意</h3>
+
+                    <figure>
+                        <pre class="code-block">发送任务 A                 邮箱                 接收任务 B
+    │                       │                       │
+    │                       │                       │
+    │  生成消息              │                       │
+    │                       │                       │
+    │──── 发送消息 ─────────>│                       │
+    │                       │                       │
+    │                       │   保存消息或引用       │
+    │                       │                       │
+    │                       │<──── 接收请求 ────────│
+    │                       │                       │
+    │                       │──── 返回消息 ────────>│
+    │                       │                       │
+    │                       │                 处理消息
+    │                       │                       │</pre>
+                        <figcaption>
+                            图 2：发送任务与接收任务之间的通信过程
+                        </figcaption>
+                    </figure>
+
+                    <h2 id="blocking">4. 邮箱与任务等待</h2>
+
+                    <p>
+                        当接收任务请求获取邮箱消息时，邮箱中可能暂时没有可用消息。
+                        对于支持阻塞等待的 RTOS，接收任务可以进入等待状态，
+                        而不是持续检查邮箱状态。
+                    </p>
+
+                    <p>
+                        当有新消息到达时，内核根据邮箱的等待机制更新相关任务状态，
+                        使等待任务具备重新运行的条件。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">          接收任务运行
+                │
+                ▼
+          请求接收消息
+                │
+                ▼
+          邮箱是否有消息？
+                │
+          ┌─────┴─────┐
+          │           │
+         有消息       无消息
+          │           │
+          ▼           ▼
+       获取消息    进入等待状态
+          │           │
+          │           │
+          │       发送任务提交消息
+          │           │
+          │           ▼
+          │       邮箱状态更新
+          │           │
+          │           ▼
+          │       唤醒等待任务
+          │           │
+          └─────┬─────┘
+                │
+                ▼
+          继续处理消息</pre>
+                        <figcaption>
+                            图 3：邮箱接收与任务等待、唤醒关系
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        阻塞等待能够避免任务在没有消息时反复轮询，
+                        降低无效 CPU 占用，并将处理器执行时间交给其他可运行任务。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>注意：</strong>
+                        邮箱是否支持阻塞发送、阻塞接收、超时等待以及等待队列，
+                        取决于具体 RTOS 的实现。不能仅根据 Mailbox 这一名称推断所有行为。
+                    </div>
+
+                    <h2 id="message-content">5. 邮箱中的消息内容</h2>
+
+                    <p>
+                        邮箱传递的消息可以包含简单数值、状态信息、数据结构，
+                        也可以通过指针或其他引用方式关联一段实际数据。
+                        消息的组织形式取决于操作系统的接口设计。
+                    </p>
+
+                    <h3>5.1 简单数据消息</h3>
+
+                    <p>
+                        对于较小的数据，可以将数值或状态编码为消息内容。
+                        例如，传递传感器状态、按键事件编号或控制命令。
+                    </p>
+
+                    <pre class="code-block">/* 示例：定义消息类型 */
+
+#define MSG_SENSOR_READY    1
+#define MSG_SENSOR_ERROR    2
+#define MSG_CONTROL_START   3
+#define MSG_CONTROL_STOP    4</pre>
+
+                    <p>
+                        发送任务根据当前事件选择消息类型，
+                        接收任务根据消息类型执行相应处理。
+                    </p>
+
+                    <h3>5.2 结构化消息</h3>
+
+                    <p>
+                        当消息需要携带多个字段时，可以使用结构体组织数据。
+                    </p>
+
+                    <pre class="code-block">typedef struct
+{
+    unsigned char type;
+    unsigned int value;
+    unsigned char status;
+} AppMessage;</pre>
+
+                    <p>
+                        这种方式可以使消息字段具有明确的含义，
+                        便于多个任务按照统一的数据格式进行通信。
+                    </p>
+
+                    <h3>5.3 指针与数据引用</h3>
+
+                    <p>
+                        对于较大的数据块，直接复制全部数据可能带来额外的处理开销。
+                        一些邮箱实现允许通过指针或引用传递数据地址。
+                    </p>
+
+                    <p>
+                        这种方式需要特别注意数据的生命周期和所有权。
+                        发送任务不能在接收任务使用数据之前释放或覆盖相关存储空间，
+                        否则可能出现数据损坏或访问无效内存的问题。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>工程注意：</strong>
+                        使用指针传递消息时，必须明确数据由哪个任务创建、
+                        哪个任务负责释放，以及消息传递完成后何时允许重新使用缓冲区。
+                    </div>
+
+                    <h2 id="mailbox-vs-queue">6. 邮箱与消息队列的区别</h2>
+
+                    <p>
+                        邮箱（Mailbox）和消息队列（Message Queue）都可以用于任务之间的消息通信，
+                        但两者在不同 RTOS 中的具体语义可能存在差异。
+                    </p>
+
+                    <p>
+                        一般而言，邮箱更强调通过一个通信对象传递消息，
+                        而消息队列通常强调按照一定顺序保存多个待处理消息。
+                        不过，部分系统中的邮箱本身也可能具有队列属性，
+                        因此不能仅凭名称判断其内部实现。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>比较项目</th>
+                                <th>邮箱 Mailbox</th>
+                                <th>消息队列 Message Queue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>基本用途</td>
+                                <td>任务间消息传递</td>
+                                <td>任务间消息传递</td>
+                            </tr>
+                            <tr>
+                                <td>消息组织</td>
+                                <td>取决于具体实现</td>
+                                <td>通常按队列组织</td>
+                            </tr>
+                            <tr>
+                                <td>消息容量</td>
+                                <td>由内核设计决定</td>
+                                <td>通常具有配置容量</td>
+                            </tr>
+                            <tr>
+                                <td>消息顺序</td>
+                                <td>取决于实现策略</td>
+                                <td>通常按照队列规则处理</td>
+                            </tr>
+                            <tr>
+                                <td>典型场景</td>
+                                <td>任务通知与消息交换</td>
+                                <td>连续事件与数据缓冲</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        例如，某个任务只需要向另一个任务传递控制命令，
+                        可以考虑使用邮箱机制；
+                        如果生产任务持续产生数据，而消费任务需要按照顺序逐条处理，
+                        则消息队列通常更适合这种需求。
+                    </p>
+
+                    <p>
+                        关于消息队列的工作原理，可以进一步阅读
+                        <a href="message-queue.html">消息队列机制</a>。
+                    </p>
+
+                    <h2 id="mailbox-vs-event">7. 邮箱与事件机制的区别</h2>
+
+                    <p>
+                        邮箱和事件都可以用于协调多个任务，
+                        但它们所解决的问题并不完全相同。
+                    </p>
+
+                    <ul>
+                        <li>
+                            <strong>邮箱：</strong>
+                            重点在于传递消息内容，使接收任务能够获得发送任务提供的信息。
+                        </li>
+                        <li>
+                            <strong>事件：</strong>
+                            重点在于通知某种条件或状态已经发生，使等待任务能够继续执行。
+                        </li>
+                    </ul>
+
+                    <p>
+                        例如，传感器任务需要将采样结果交给数据处理任务，
+                        可以使用消息传递机制；
+                        如果任务只需要知道采样操作已经完成，
+                        则可以通过事件通知实现同步。
+                    </p>
+
+                    <p>
+                        两种机制也可以结合使用：
+                        事件负责通知数据已经准备完成，
+                        邮箱负责传递具体数据或数据引用。
+                    </p>
+
+                    <h2 id="application">8. 邮箱的典型应用场景</h2>
+
+                    <p>
+                        邮箱适用于任务之间存在明确消息交换关系的应用。
+                        在嵌入式系统中，常见应用包括以下几类。
+                    </p>
+
+                    <h3>8.1 传感器数据传递</h3>
+
+                    <p>
+                        传感器采集任务负责读取外部传感器数据，
+                        并通过邮箱将采样结果发送给数据处理任务。
+                        数据处理任务不需要了解传感器的底层读取过程，
+                        只需要接收并处理消息即可。
+                    </p>
+
+                    <h3>8.2 串口通信与命令处理</h3>
+
+                    <p>
+                        串口接收任务负责接收外部数据，
+                        将识别后的命令或数据提交给命令处理任务。
+                        命令处理任务根据消息内容执行对应操作。
+                    </p>
+
+                    <h3>8.3 设备控制</h3>
+
+                    <p>
+                        应用任务可以向设备控制任务发送控制消息，
+                        由设备控制任务统一执行电机、继电器或其他外设的控制操作。
+                    </p>
+
+                    <h3>8.4 状态管理</h3>
+
+                    <p>
+                        系统中的不同任务可以向状态管理任务发送状态变化消息，
+                        由状态管理任务集中维护设备运行状态。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌───────────────┐
+│  传感器采集任务 │
+└───────┬───────┘
+        │
+        │ 采样数据
+        ▼
+┌───────────────┐
+│               │
+│    Mailbox    │
+│               │
+└───────┬───────┘
+        │
+        │ 数据消息
+        ▼
+┌───────────────┐
+│  数据处理任务  │
+└───────┬───────┘
+        │
+        │ 处理结果
+        ▼
+┌───────────────┐
+│  设备控制任务  │
+└───────────────┘</pre>
+                        <figcaption>
+                            图 4：基于邮箱的嵌入式任务协作示意图
+                        </figcaption>
+                    </figure>
+
+                    <h2 id="implementation">9. 邮箱机制的实现考虑</h2>
+
+                    <p>
+                        邮箱是内核通信对象，其实现需要考虑消息存储方式、
+                        任务等待关系和消息传递过程中的并发访问问题。
+                    </p>
+
+                    <h3>9.1 消息存储方式</h3>
+
+                    <p>
+                        内核可以根据设计采用固定长度数据存储、指针引用、
+                        消息槽位或其他方式组织消息。
+                        不同方案会影响 RAM 使用量、数据复制开销和消息容量。
+                    </p>
+
+                    <h3>9.2 消息覆盖策略</h3>
+
+                    <p>
+                        当邮箱中已经存在消息时，新消息到达可能面临容量限制。
+                        系统需要明确规定后续消息的处理方式，
+                        例如拒绝新消息、覆盖旧消息、等待空间释放或返回错误状态。
+                    </p>
+
+                    <p>
+                        不同策略适用于不同场景。
+                        对于最新状态更新，覆盖旧数据可能具有一定合理性；
+                        对于必须逐条处理的控制命令，则需要避免消息被意外丢弃。
+                    </p>
+
+                    <h3>9.3 并发访问</h3>
+
+                    <p>
+                        多个任务可能同时访问同一个邮箱。
+                        内核需要保证消息状态更新过程的一致性，
+                        避免出现消息重复读取、状态损坏或数据竞争等问题。
+                    </p>
+
+                    <p>
+                        在支持中断发送或中断通知的系统中，
+                        还需要明确中断上下文允许使用的接口及其限制。
+                    </p>
+
+                    <h3>9.4 错误处理</h3>
+
+                    <p>工程应用需要考虑以下异常情况：</p>
+
+                    <ul>
+                        <li>目标邮箱不存在或尚未初始化。</li>
+                        <li>邮箱已满，无法继续提交消息。</li>
+                        <li>邮箱中没有可接收的消息。</li>
+                        <li>接收任务等待超时。</li>
+                        <li>消息指针无效或数据生命周期已经结束。</li>
+                        <li>通信双方对消息格式的理解不一致。</li>
+                    </ul>
+
+                    <h2 id="8051-considerations">10. 8051 平台上的邮箱设计</h2>
+
+                    <p>
+                        8051 微控制器具有 RAM 容量有限、存储空间分区明显等特点。
+                        邮箱机制的设计需要结合芯片实际资源进行规划。
+                    </p>
+
+                    <h3>10.1 控制消息存储开销</h3>
+
+                    <p>
+                        邮箱中的消息数据、管理结构和相关缓冲区都会占用 RAM。
+                        在资源有限的 8051 系统中，应避免为不必要的通信对象分配过多空间。
+                    </p>
+
+                    <h3>10.2 合理设计消息长度</h3>
+
+                    <p>
+                        消息结构应尽可能清晰、紧凑。
+                        对于大型数据，可以考虑传递数据引用，
+                        但必须同时设计可靠的数据所有权管理机制。
+                    </p>
+
+                    <h3>10.3 明确任务优先级</h3>
+
+                    <p>
+                        发送任务与接收任务的优先级关系会影响消息处理延迟。
+                        如果接收任务负责关键控制操作，
+                        应结合系统调度策略分析消息到达后的实际处理时间。
+                    </p>
+
+                    <h3>10.4 避免不必要的轮询</h3>
+
+                    <p>
+                        对于需要等待消息的任务，应优先考虑操作系统提供的等待机制，
+                        避免通过持续轮询占用处理器执行时间。
+                    </p>
+
+                    <h3>10.5 明确中断与任务的职责</h3>
+
+                    <p>
+                        对于串口接收等实时性要求较高的场景，
+                        中断服务程序可以负责快速完成必要的数据接收，
+                        然后通过系统支持的安全机制通知任务处理后续工作。
+                    </p>
+
+                    <p>
+                        中断服务程序不应随意调用只能在任务上下文中使用的阻塞接口。
+                        具体允许使用的邮箱操作必须以对应内核 API 说明为准。
+                    </p>
+
+                    <h2 id="hrtos-application">11. 邮箱与 HRTOS 应用开发</h2>
+
+                    <p>
+                        在 HRTOS 应用开发中，任务通信机制应根据实际业务需求进行选择。
+                        不同通信对象承担不同职责，不能简单地将所有任务间交互都设计为邮箱通信。
+                    </p>
+
+                    <p>进行通信设计时，可以按照以下思路分析：</p>
+
+                    <ol>
+                        <li>确定发送任务和接收任务之间的数据关系。</li>
+                        <li>判断需要传递的是数据内容还是事件通知。</li>
+                        <li>明确消息是否需要按顺序逐条处理。</li>
+                        <li>确定消息长度、容量和数据存储方式。</li>
+                        <li>分析消息发送失败及接收超时的处理方式。</li>
+                        <li>检查通信接口在任务上下文和中断上下文中的使用限制。</li>
+                        <li>结合 HRTOS 对应版本的 API 文档完成实际编码。</li>
+                    </ol>
+
+                    <div class="callout callout-info">
+                        <strong>HRTOS 开发提示：</strong>
+                        HRTOS 的具体通信接口、参数定义和资源限制应以对应版本的 API 参考文档为准。
+                        本页面介绍的是邮箱机制的通用原理，不将通用 RTOS 行为直接视为 HRTOS 的具体实现承诺。
+                    </div>
+
+                    <h2 id="design-principles">12. 邮箱使用设计原则</h2>
+
+                    <p>
+                        为了使任务通信过程更加可靠，工程设计中可以遵循以下原则：
+                    </p>
+
+                    <ul>
+                        <li>
+                            <strong>职责明确：</strong>
+                            明确每个任务负责产生消息还是消费消息。
+                        </li>
+                        <li>
+                            <strong>格式统一：</strong>
+                            发送方和接收方使用一致的消息结构定义。
+                        </li>
+                        <li>
+                            <strong>容量合理：</strong>
+                            根据消息产生速率和消费速率规划邮箱容量。
+                        </li>
+                        <li>
+                            <strong>错误可处理：</strong>
+                            对发送失败、消息丢失和接收超时设计明确的处理策略。
+                        </li>
+                        <li>
+                            <strong>资源可控：</strong>
+                            避免消息对象和缓冲区占用过多有限 RAM。
+                        </li>
+                        <li>
+                            <strong>上下文安全：</strong>
+                            区分任务上下文与中断上下文的接口使用限制。
+                        </li>
+                        <li>
+                            <strong>实时性可分析：</strong>
+                            结合任务优先级、调度延迟和消息处理时间评估响应能力。
+                        </li>
+                    </ul>
+
+                    <h2 id="summary">13. 小结</h2>
+
+                    <p>
+                        邮箱（Mailbox）是实时操作系统中的一种消息通信机制，
+                        用于在不同任务之间传递信息。
+                        它能够降低任务之间的直接依赖，使系统功能更容易拆分和组织。
+                    </p>
+
+                    <p>
+                        邮箱通信通常涉及消息发送、消息接收、消息存储和任务等待等过程。
+                        对于支持阻塞等待的系统，接收任务可以在没有消息时进入等待状态，
+                        并在消息到达后重新获得运行机会。
+                    </p>
+
+                    <p>
+                        在 8051 嵌入式系统中，邮箱设计还需要考虑 RAM 容量、
+                        消息长度、数据生命周期、并发访问以及任务优先级等因素。
+                    </p>
+
+                    <p>
+                        理解邮箱机制之后，可以进一步学习消息队列、事件、
+                        信号量和互斥机制，从而建立完整的任务通信与同步知识体系。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">内核机制：RTOS 内核服务与基础机制</a></li>
+                        <li><a href="message-queue.html">消息队列：任务间有序消息传递</a></li>
+                        <li><a href="event.html">事件机制：任务事件通知与同步</a></li>
+                        <li><a href="semaphore.html">信号量：任务同步与资源计数</a></li>
+                        <li><a href="mutex.html">互斥机制：共享资源访问保护</a></li>
+                        <li><a href="resource-management.html">资源管理：内核资源的组织与管理</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型：任务状态与运行关系</a></li>
+                        <li><a href="../scheduling/priority-scheduling.html">优先级调度：任务执行顺序管理</a></li>
+                        <li><a href="../interrupt/isr-and-task.html">中断与任务：中断处理和任务协作</a></li>
+                        <li><a href="../engineering/system-integration.html">系统集成：多任务应用组织</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的内核机制知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回内核机制</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 邮箱机制概述</a>
+                        <a href="#basic-model">2. 邮箱的基本工作模型</a>
+                        <a href="#message-transfer">3. 消息传递过程</a>
+                        <a href="#blocking">4. 邮箱与任务等待</a>
+                        <a href="#message-content">5. 邮箱中的消息内容</a>
+                        <a href="#mailbox-vs-queue">6. 邮箱与消息队列的区别</a>
+                        <a href="#mailbox-vs-event">7. 邮箱与事件机制的区别</a>
+                        <a href="#application">8. 邮箱的典型应用场景</a>
+                        <a href="#implementation">9. 邮箱机制的实现考虑</a>
+                        <a href="#8051-considerations">10. 8051 平台上的邮箱设计</a>
+                        <a href="#hrtos-application">11. 邮箱与 HRTOS 应用开发</a>
+                        <a href="#design-principles">12. 邮箱使用设计原则</a>
+                        <a href="#summary">13. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="index.html">内核机制</a></li>
+                        <li><a href="message-queue.html">消息队列</a></li>
+                        <li><a href="event.html">事件机制</a></li>
+                        <li><a href="semaphore.html">信号量</a></li>
+                        <li><a href="mutex.html">互斥机制</a></li>
+                        <li><a href="resource-management.html">资源管理</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">内核机制</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

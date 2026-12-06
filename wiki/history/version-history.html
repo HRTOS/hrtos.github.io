@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HRTOS 版本历史 | HRTOS Encyclopedia</title>
+    <meta name="description" content="记录 HRTOS 8051 实时操作系统的版本发展历程、主要版本节点、功能演进、HRTOS V3、V4.0 和 COOP 分支的版本定位。">
+    <meta name="keywords" content="HRTOS, HRTOS版本历史, HRTOS V3, HRTOS V4.0, HRTOS COOP, 8051 RTOS, 版本管理, 软件版本演进">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">发展历程</a>
+            <span>/</span>
+            <span>版本历史</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">发展历程 · History</div>
+
+                    <h1 class="article-title">HRTOS 版本历史</h1>
+
+                    <p class="article-description">
+                        记录 HRTOS 从早期版本到持续维护阶段的版本演进，
+                        了解内核功能、系统架构、工程支持和产品形态的变化，
+                        认识一个面向 8051 微控制器的实时操作系统如何逐步发展。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>History</span>
+                        <span>·</span>
+                        <span>Version History</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 版本历史概述</h2>
+
+                    <p>
+                        HRTOS 是一个面向 8051 / MCS-51 微控制器的实时操作系统项目。
+                        自项目启动以来，系统经历了内核开发、功能完善、
+                        工程验证、文档建设和产品化整理等多个阶段。
+                    </p>
+
+                    <p>
+                        版本历史不仅记录软件版本号的变化，
+                        也反映系统设计目标、内核能力和工程体系的逐步完善。
+                        对于嵌入式操作系统而言，版本演进通常涉及调度机制、
+                        任务管理、系统时间、通信接口和硬件适配等多个方面。
+                    </p>
+
+                    <p>
+                        HRTOS 的发展方向始终围绕 8051 平台展开，
+                        重点是为这一经典微控制器架构提供完整的多任务操作系统能力，
+                        并通过持续维护和工程资料建设提高项目的可用性与可理解性。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>版本记录说明：</strong>
+                        本页面重点介绍已经明确的项目发展节点和版本定位。
+                        未经正式版本记录确认的具体发布日期、补丁编号和功能变更，
+                        不作为正式版本事实列出。
+                    </div>
+
+                    <h2 id="version-principles">2. HRTOS 版本管理原则</h2>
+
+                    <p>
+                        软件版本管理用于标识产品状态和维护阶段，
+                        帮助开发者区分不同版本之间的功能、接口和兼容性变化。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 这类嵌入式内核，
+                        版本管理尤其需要关注内核接口稳定性、
+                        编译环境兼容性和目标硬件适配情况。
+                    </p>
+
+                    <p>版本管理主要涉及以下方面：</p>
+
+                    <ul>
+                        <li><strong>功能演进：</strong>记录内核功能和系统能力的变化。</li>
+                        <li><strong>接口管理：</strong>维护 API 定义及其使用方式。</li>
+                        <li><strong>兼容性：</strong>关注不同版本之间的配置和接口差异。</li>
+                        <li><strong>缺陷修复：</strong>记录已发现问题及相应修正。</li>
+                        <li><strong>工程维护：</strong>维护示例工程、驱动和开发文档。</li>
+                        <li><strong>发布管理：</strong>通过明确的版本标识区分正式发布内容。</li>
+                    </ul>
+
+                    <p>
+                        在嵌入式项目中，版本号不仅用于识别软件包，
+                        还应与对应的头文件、库文件、配置说明和 API 文档保持一致。
+                    </p>
+
+                    <h2 id="development-timeline">3. HRTOS 版本发展阶段</h2>
+
+                    <p>
+                        HRTOS 的发展可以从项目启动、内核功能完善、
+                        工程验证和产品体系建设等角度进行理解。
+                        不同阶段的重点有所不同，但都围绕 8051 平台的实际应用需求展开。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">2017
+  │
+  ▼
+项目启动
+  │
+  │  早期内核设计与功能开发
+  ▼
+V3.x 发展阶段
+  │
+  │  内核能力完善与工程验证
+  ▼
+持续维护与系统整理
+  │
+  │  文档、API、示例和组件建设
+  ▼
+HRTOS V4.0
+  │
+  │  版本稳定与产品化整理
+  ▼
+持续维护阶段
+  │
+  ├── HRTOS 完整版本
+  │
+  └── HRTOS COOP 分支</pre>
+                        <figcaption>
+                            图 1：HRTOS 项目版本发展阶段示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图用于概括项目发展方向，
+                        并不表示每个阶段都对应独立的正式发行版本。
+                        具体版本节点应以正式发布记录为准。
+                    </p>
+
+                    <h2 id="early-development">4. 早期开发阶段</h2>
+
+                    <p>
+                        HRTOS 项目始于 2017 年。
+                        早期工作的重点是围绕 8051 微控制器探索多任务操作系统的实现，
+                        建立任务执行、调度和系统管理的基本框架。
+                    </p>
+
+                    <p>
+                        在资源有限的 8 位微控制器上实现 RTOS，
+                        需要充分考虑处理器架构、存储器容量、
+                        堆栈组织和中断处理等硬件条件。
+                    </p>
+
+                    <p>早期开发阶段的主要技术方向包括：</p>
+
+                    <ul>
+                        <li>建立 8051 平台上的任务执行模型。</li>
+                        <li>设计任务管理和调度机制。</li>
+                        <li>研究任务上下文保存与恢复。</li>
+                        <li>建立系统时间管理基础。</li>
+                        <li>探索适合资源受限平台的内核组织方式。</li>
+                    </ul>
+
+                    <p>
+                        这一阶段奠定了 HRTOS 面向 8051 平台发展的技术基础，
+                        也确定了项目后续持续完善的主要方向。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="project-origin.html">项目起源</a>、
+                        <a href="development-history.html">发展历程</a>。
+                    </p>
+
+                    <h2 id="v3">5. HRTOS V3.x</h2>
+
+                    <p>
+                        HRTOS V3.x 是项目发展过程中的重要版本阶段。
+                        这一阶段的工作重点是完善多任务内核能力，
+                        并逐步形成相对完整的系统功能体系。
+                    </p>
+
+                    <p>
+                        在 V3.x 阶段，HRTOS 的设计重点围绕任务管理、
+                        优先级调度、系统时间、中断处理和任务通信等方面展开。
+                        这些机制共同构成操作系统的基本运行能力。
+                    </p>
+
+                    <p>这一阶段涉及的主要内核方向包括：</p>
+
+                    <ul>
+                        <li>多任务管理和任务状态控制。</li>
+                        <li>基于优先级的任务调度。</li>
+                        <li>快速任务相关机制。</li>
+                        <li>任务延时和时间管理。</li>
+                        <li>事件与消息通信机制。</li>
+                        <li>系统资源管理。</li>
+                        <li>中断处理与任务执行之间的协作。</li>
+                    </ul>
+
+                    <p>
+                        V3.x 阶段的意义不仅在于增加内核功能，
+                        还在于逐步明确 HRTOS 作为 8051 实时操作系统的整体定位。
+                    </p>
+
+                    <h3>5.1 V3.20 版本记录</h3>
+
+                    <p>
+                        已有的 HRTOS V3.20 版本资料中记录了
+                        2019 年 1 月 14 日这一版本日期。
+                        该记录是项目早期版本历史中的一个明确时间节点。
+                    </p>
+
+                    <p>
+                        版本标识可以用于追踪当时的软件状态，
+                        但不能仅根据版本号推断所有内部功能的增加顺序。
+                        具体功能差异应结合相应版本的发布说明和 API 文档进行确认。
+                    </p>
+
+                    <h2 id="mature-development">6. 内核完善与工程验证阶段</h2>
+
+                    <p>
+                        随着内核功能逐步完善，
+                        项目开发重点开始从单纯的功能实现扩展到系统工程验证。
+                    </p>
+
+                    <p>
+                        对于实时操作系统，功能能够正常运行只是基础要求。
+                        还需要关注调度行为是否符合预期、
+                        中断响应是否满足应用要求、
+                        资源使用是否处于可控范围，以及长时间运行是否稳定。
+                    </p>
+
+                    <p>这一阶段的工程工作主要包括：</p>
+
+                    <ul>
+                        <li>在不同 STC 8051 芯片上进行运行验证。</li>
+                        <li>测试普通任务和快速任务的切换行为。</li>
+                        <li>测量中断响应和上下文切换时间。</li>
+                        <li>检查任务堆栈和内核资源使用情况。</li>
+                        <li>验证事件、消息队列等通信机制。</li>
+                        <li>开展持续运行和压力测试。</li>
+                    </ul>
+
+                    <p>
+                        通过实际硬件测试，可以将内核设计目标与真实处理器运行表现联系起来，
+                        为后续版本维护和性能分析提供依据。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../performance/index.html">性能分析</a>、
+                        <a href="../performance/benchmark.html">性能基准测试</a>、
+                        <a href="../performance/stress-testing.html">压力测试</a>。
+                    </p>
+
+                    <h2 id="v4">7. HRTOS V4.0</h2>
+
+                    <p>
+                        HRTOS V4.0 是项目发展过程中的重要版本节点。
+                        这一阶段不仅关注内核本身，
+                        也更加重视正式软件包、接口文档和工程使用体验。
+                    </p>
+
+                    <p>
+                        对于嵌入式操作系统，
+                        一个完整的交付内容不应只有内核程序，
+                        还需要提供相应的头文件、库文件、示例工程、
+                        配置说明和 API 参考资料。
+                    </p>
+
+                    <p>
+                        HRTOS V4.0 的产品形态围绕完整的 8051 操作系统使用流程组织，
+                        使开发者能够从下载软件包开始，
+                        逐步完成工程配置、任务开发和系统集成。
+                    </p>
+
+                    <h3>7.1 内核与接口体系</h3>
+
+                    <p>
+                        内核提供任务运行和系统管理能力，
+                        API 则为应用程序访问内核服务提供统一接口。
+                        通过接口文档，可以明确函数用途、
+                        参数含义、返回结果和调用约束。
+                    </p>
+
+                    <h3>7.2 标准软件包</h3>
+
+                    <p>
+                        标准软件包强调开发所需文件的完整性，
+                        通过库文件、头文件和示例工程降低集成难度。
+                        内核实现与应用接口资料可以分别管理，
+                        便于维护和版本控制。
+                    </p>
+
+                    <h3>7.3 工程文档</h3>
+
+                    <p>
+                        V4.0 阶段的文档体系进一步围绕系统手册、
+                        API 参考、快速入门、常见问题和工程示例进行组织。
+                        这使得 HRTOS 不再仅仅依赖源代码和头文件进行理解。
+                    </p>
+
+                    <h3>7.4 持续维护定位</h3>
+
+                    <p>
+                        HRTOS V4.0 采用 LTS 版本标识，
+                        强调稳定使用和持续维护的产品定位。
+                        后续维护重点可以围绕缺陷修复、
+                        文档完善和必要的兼容性调整展开。
+                    </p>
+
+                    <p>
+                        关于 V4.0 的具体产品定位和技术内容，
+                        可以进一步阅读
+                        <a href="hrtos-4.html">HRTOS 4.0</a>。
+                    </p>
+
+                    <h2 id="coop">8. HRTOS COOP 分支</h2>
+
+                    <p>
+                        HRTOS COOP 是面向资源受限 8051 平台的协作式运行分支。
+                        它与完整 HRTOS 在系统运行方式和资源需求方面具有不同定位。
+                    </p>
+
+                    <p>
+                        完整 HRTOS 面向具有相应数据存储资源的 8051 系统，
+                        提供更完整的多任务操作系统能力。
+                        COOP 则针对资源条件有限的目标平台，
+                        提供更适合协作式执行方式的系统方案。
+                    </p>
+
+                    <p>COOP 分支的主要特点包括：</p>
+
+                    <ul>
+                        <li>面向资源受限的 8051 应用环境。</li>
+                        <li>采用协作式任务执行思路。</li>
+                        <li>强调任务主动让出执行权。</li>
+                        <li>降低部分系统机制带来的资源需求。</li>
+                        <li>适用于能够明确安排任务执行流程的应用。</li>
+                    </ul>
+
+                    <p>
+                        协作式调度要求任务在适当位置主动让出处理器。
+                        如果某个任务长时间不让出执行权，
+                        其他任务的运行就可能受到影响。
+                    </p>
+
+                    <p>
+                        因此，COOP 并不是完整 HRTOS 的简单缩小版本，
+                        而是针对不同硬件资源条件和任务执行需求形成的独立运行方案。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../ecosystem/hrtos-coop.html">HRTOS COOP</a>。
+                    </p>
+
+                    <h2 id="documentation">9. 文档与生态体系建设</h2>
+
+                    <p>
+                        随着操作系统内核逐步成熟，
+                        文档和工程资源成为项目持续发展的重要组成部分。
+                        完整的文档体系能够帮助开发者理解内核原理、
+                        掌握 API 使用方法并减少工程集成过程中的不确定性。
+                    </p>
+
+                    <p>HRTOS 的文档和生态建设主要包括：</p>
+
+                    <ul>
+                        <li><strong>系统手册：</strong>介绍系统架构、功能和使用方法。</li>
+                        <li><strong>API 参考：</strong>提供内核接口的详细说明。</li>
+                        <li><strong>快速入门：</strong>帮助开发者建立第一个 HRTOS 工程。</li>
+                        <li><strong>FAQ：</strong>整理常见问题及解决思路。</li>
+                        <li><strong>驱动示例：</strong>展示外设驱动与任务系统的结合方式。</li>
+                        <li><strong>组件资源：</strong>提供可复用的软件功能模块。</li>
+                        <li><strong>百科知识库：</strong>系统整理 8051、RTOS 和工程开发知识。</li>
+                    </ul>
+
+                    <p>
+                        文档建设使 HRTOS 的知识体系逐渐从内核实现扩展到硬件、
+                        调度、实时性能和嵌入式工程实践等领域。
+                    </p>
+
+                    <h2 id="productization">10. 产品化与软件包演进</h2>
+
+                    <p>
+                        软件产品化关注的不只是代码功能，
+                        还包括软件包组织、开发者体验、文档可读性和维护方式。
+                    </p>
+
+                    <p>
+                        在 HRTOS 的产品化过程中，
+                        一个重要方向是降低用户获取和使用系统时的理解成本，
+                        将常用开发资源按照清晰的结构组织。
+                    </p>
+
+                    <p>产品化整理涉及以下方面：</p>
+
+                    <ul>
+                        <li>统一标准软件包的目录结构。</li>
+                        <li>整理内核库文件和对应头文件。</li>
+                        <li>提供可以直接参考的示例工程。</li>
+                        <li>将完整 API 说明与头文件区分管理。</li>
+                        <li>将驱动和组件作为可选扩展资源。</li>
+                        <li>完善中英文文档和官方网站内容。</li>
+                        <li>建立统一的下载入口和版本标识。</li>
+                    </ul>
+
+                    <p>
+                        这种组织方式可以减少开发者在多个目录和文件之间寻找资料的时间，
+                        让软件包更适合实际工程使用。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../ecosystem/index.html">HRTOS 生态体系</a>、
+                        <a href="../ecosystem/application-components.html">应用组件</a>。
+                    </p>
+
+                    <h2 id="maintenance">11. 持续维护与版本稳定性</h2>
+
+                    <p>
+                        对于嵌入式操作系统，
+                        版本稳定性与内核功能同样重要。
+                        一旦操作系统被集成到实际产品中，
+                        频繁改变接口和底层运行机制可能增加维护成本。
+                    </p>
+
+                    <p>
+                        因此，进入相对成熟阶段后，
+                        可以将版本维护重点转向缺陷修复、
+                        文档完善、兼容性验证和必要的工程优化。
+                    </p>
+
+                    <p>持续维护通常需要关注：</p>
+
+                    <ul>
+                        <li>已知问题的修复和验证。</li>
+                        <li>关键 API 的稳定性。</li>
+                        <li>软件库与头文件的一致性。</li>
+                        <li>不同目标芯片的兼容性。</li>
+                        <li>工程示例的可编译性。</li>
+                        <li>正式版本资料的长期保存。</li>
+                    </ul>
+
+                    <p>
+                        对于 HRTOS，
+                        持续维护的意义在于保持 8051 操作系统技术成果的可用性，
+                        让已有工程和后续开发能够建立在相对稳定的基础之上。
+                    </p>
+
+                    <h2 id="version-comparison">12. 主要版本与分支定位</h2>
+
+                    <p>
+                        从项目整体发展角度看，
+                        HRTOS 的不同阶段和分支分别承担着不同的技术与产品角色。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">                  HRTOS 项目
+                      │
+          ┌───────────┴───────────┐
+          │                       │
+     完整 HRTOS               HRTOS COOP
+          │                       │
+     多任务内核体系           协作式运行方案
+          │                       │
+     完整功能与资源管理       面向资源受限平台
+          │                       │
+     V3.x → V4.0              独立版本维护
+          │
+     持续维护与工程完善</pre>
+                        <figcaption>
+                            图 2：HRTOS 完整版本与 COOP 分支定位示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        下表概括项目主要版本阶段和分支定位。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>版本或阶段</th>
+                                <th>主要定位</th>
+                                <th>发展重点</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>早期阶段</td>
+                                <td>项目基础建设</td>
+                                <td>8051 内核设计与功能开发</td>
+                            </tr>
+                            <tr>
+                                <td>V3.x</td>
+                                <td>内核功能完善</td>
+                                <td>任务管理、调度及系统机制</td>
+                            </tr>
+                            <tr>
+                                <td>V3.20</td>
+                                <td>历史版本节点</td>
+                                <td>已有版本记录日期为 2019-01-14</td>
+                            </tr>
+                            <tr>
+                                <td>V4.0 LTS</td>
+                                <td>稳定版本与产品化</td>
+                                <td>内核维护、文档和工程资源</td>
+                            </tr>
+                            <tr>
+                                <td>COOP</td>
+                                <td>协作式运行分支</td>
+                                <td>适配资源受限的 8051 平台</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        表中内容用于说明项目阶段和产品定位，
+                        不代表不同版本之间完整的 API 兼容性结论。
+                        实际升级时应以正式发布说明和对应版本文档为准。
+                    </p>
+
+                    <h2 id="upgrade">13. 版本升级与兼容性</h2>
+
+                    <p>
+                        嵌入式 RTOS 的版本升级需要考虑内核库、
+                        头文件、应用代码和硬件配置之间的关系。
+                        不同版本的软件资源不应随意混合使用。
+                    </p>
+
+                    <p>进行版本升级时，建议检查以下内容：</p>
+
+                    <ol>
+                        <li>确认当前使用的 HRTOS 版本。</li>
+                        <li>确认目标版本的正式发布资料。</li>
+                        <li>检查头文件与内核库是否对应。</li>
+                        <li>检查任务配置和系统资源参数。</li>
+                        <li>检查定时器与中断相关配置。</li>
+                        <li>重新编译全部应用程序和驱动模块。</li>
+                        <li>在目标硬件上验证调度、通信和时间管理功能。</li>
+                        <li>开展必要的压力测试和长时间运行测试。</li>
+                    </ol>
+
+                    <p>
+                        如果应用涉及堆栈配置、存储器布局或底层内核参数，
+                        还应特别关注版本之间的实现差异，
+                        避免未经验证地迁移相关配置。
+                    </p>
+
+                    <h2 id="future">14. 后续发展方向</h2>
+
+                    <p>
+                        对于面向特定处理器架构的嵌入式操作系统，
+                        长期价值不仅体现在内核功能数量上，
+                        也体现在技术资料的完整性、工程案例的积累和维护的连续性上。
+                    </p>
+
+                    <p>
+                        HRTOS 后续发展可以围绕 8051 平台继续完善，
+                        重点关注以下方向：
+                    </p>
+
+                    <ul>
+                        <li>持续维护内核稳定性。</li>
+                        <li>完善 API 文档与系统使用手册。</li>
+                        <li>扩充传感器和外设驱动库。</li>
+                        <li>建设更多具有实际参考价值的应用组件。</li>
+                        <li>完善性能测量和压力测试资料。</li>
+                        <li>持续整理 8051 与实时操作系统知识体系。</li>
+                        <li>提升软件包和工程示例的可用性。</li>
+                    </ul>
+
+                    <p>
+                        通过持续积累，HRTOS 可以逐步形成一个包含内核、
+                        文档、驱动、组件和工程实践资料的完整 8051 软件生态。
+                    </p>
+
+                    <h2 id="summary">15. 小结</h2>
+
+                    <p>
+                        HRTOS 的版本历史反映了一个面向 8051 微控制器的
+                        实时操作系统从早期内核开发到功能完善、
+                        工程验证和产品化整理的过程。
+                    </p>
+
+                    <p>
+                        V3.x 阶段侧重内核能力的完善，
+                        V4.0 进一步强调稳定版本和完整工程体系，
+                        COOP 则针对资源受限的应用环境提供协作式运行方案。
+                    </p>
+
+                    <p>
+                        版本演进的核心价值在于持续积累技术成果，
+                        保持内核、接口、文档和工程资源之间的一致性，
+                        使 HRTOS 能够在 8051 嵌入式开发领域持续发挥作用。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">发展历程：HRTOS 项目历史索引</a></li>
+                        <li><a href="project-origin.html">项目起源：HRTOS 的创建背景</a></li>
+                        <li><a href="development-history.html">发展历程：项目发展阶段</a></li>
+                        <li><a href="hrtos-4.html">HRTOS 4.0：稳定版本与产品定位</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构：系统内部功能组织</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型：任务组织与状态管理</a></li>
+                        <li><a href="../scheduling/index.html">任务调度：调度机制与执行管理</a></li>
+                        <li><a href="../ecosystem/hrtos-coop.html">HRTOS COOP：协作式运行分支</a></li>
+                        <li><a href="../ecosystem/application-components.html">应用组件：可复用的软件资源</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的发展历程知识分类，
+                        用于记录 HRTOS 项目的版本演进与产品发展。
+                    </p>
+                    <p>
+                        <a href="index.html">返回发展历程</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 版本历史概述</a>
+                        <a href="#version-principles">2. 版本管理原则</a>
+                        <a href="#development-timeline">3. 发展阶段</a>
+                        <a href="#early-development">4. 早期开发阶段</a>
+                        <a href="#v3">5. HRTOS V3.x</a>
+                        <a href="#mature-development">6. 内核完善与工程验证</a>
+                        <a href="#v4">7. HRTOS V4.0</a>
+                        <a href="#coop">8. HRTOS COOP</a>
+                        <a href="#documentation">9. 文档与生态建设</a>
+                        <a href="#productization">10. 产品化与软件包演进</a>
+                        <a href="#maintenance">11. 持续维护</a>
+                        <a href="#version-comparison">12. 版本与分支定位</a>
+                        <a href="#upgrade">13. 版本升级</a>
+                        <a href="#future">14. 后续发展方向</a>
+                        <a href="#summary">15. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="project-origin.html">项目起源</a></li>
+                        <li><a href="development-history.html">发展历程</a></li>
+                        <li><a href="hrtos-4.html">HRTOS 4.0</a></li>
+                        <li><a href="../ecosystem/hrtos-coop.html">HRTOS COOP</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">发展历程</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

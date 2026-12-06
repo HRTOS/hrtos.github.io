@@ -1,0 +1,892 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="介绍8051嵌入式实时操作系统中的系统资源，包括任务、内存、时间、通信和同步资源，以及HRTOS的资源配置与规划方法。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 系统资源, RTOS, 任务资源, 内存管理, 消息队列, 实时操作系统">
+    <title>系统资源模型 | HRTOS Encyclopedia</title>
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+<header class="header">
+    <div class="container header-inner">
+        <a class="brand" href="../index.html">
+            <span class="brand-mark">H</span>
+            <span>HRTOS Encyclopedia</span>
+        </a>
+
+        <nav class="nav">
+            <a href="../index.html">首页</a>
+            <a href="../introduction/index.html">基础概念</a>
+            <a href="index.html">系统架构</a>
+            <a href="../kernel/index.html">内核机制</a>
+            <a href="../engineering/index.html">工程实践</a>
+            <a href="https://hrtos.com/download/index.html">下载中心</a>
+        </nav>
+    </div>
+</header>
+
+<main class="article-container">
+
+    <div class="article-layout">
+
+        <article class="article-main">
+
+            <div class="article-breadcrumb">
+                <a href="../index.html">首页</a>
+                <span>/</span>
+                <a href="index.html">系统架构</a>
+                <span>/</span>
+                <span>系统资源模型</span>
+            </div>
+
+            <header class="article-header">
+                <div class="article-category">ARCHITECTURE / SYSTEM RESOURCES</div>
+
+                <h1 class="article-title">系统资源模型</h1>
+
+                <p class="article-description">
+                    理解嵌入式实时操作系统中的任务、内存、时间、通信与同步资源，
+                    掌握有限硬件条件下的资源配置、容量规划和运行约束。
+                </p>
+
+                <div class="article-meta">
+                    <span>HRTOS Encyclopedia</span>
+                    <span>系统架构</span>
+                    <span>8051 / MCS-51</span>
+                </div>
+            </header>
+
+            <div class="article-content">
+
+                <h2 id="overview">一、系统资源概述</h2>
+
+                <p>
+                    嵌入式实时操作系统运行在有限的硬件环境中。
+                    与通用计算机系统不同，单片机通常具有较小的 RAM、
+                    有限的程序存储空间、有限的硬件定时器和中断资源。
+                    操作系统必须在这些约束下组织任务、分配内存并管理系统运行。
+                </p>
+
+                <p>
+                    系统资源是指操作系统及应用程序在运行过程中需要使用、
+                    管理或协调的各种软硬件资源。
+                    资源不仅包括 RAM、ROM 和 CPU 时间，也包括任务控制块、
+                    消息队列、同步对象、定时器以及外设接口等。
+                </p>
+
+                <p>
+                    对实时系统而言，资源管理不仅关系到系统能否正常运行，
+                    还会影响任务响应时间、调度确定性和系统稳定性。
+                </p>
+
+                <div class="article-callout">
+                    <strong>核心原则：</strong>
+                    实时系统的资源设计不能只关注资源是否足够，
+                    还需要考虑资源的使用边界、竞争关系、容量上限和运行时延。
+                </div>
+
+                <h2 id="classification">二、系统资源分类</h2>
+
+                <p>
+                    从资源管理角度，可以将嵌入式实时操作系统中的资源划分为以下几类。
+                </p>
+
+                <h3 id="hardware-resources">2.1 硬件资源</h3>
+
+                <p>
+                    硬件资源是操作系统运行的基础，主要由微控制器本身提供。
+                </p>
+
+                <ul>
+                    <li><strong>CPU：</strong>执行任务代码、中断服务程序和内核调度逻辑。</li>
+                    <li><strong>RAM：</strong>保存变量、任务运行状态、栈和动态数据。</li>
+                    <li><strong>程序存储器：</strong>保存程序代码、常量和只读数据。</li>
+                    <li><strong>定时器：</strong>提供系统时基、计时和周期性触发能力。</li>
+                    <li><strong>中断控制器：</strong>响应外部事件和片上外设请求。</li>
+                    <li><strong>外设接口：</strong>包括 UART、SPI、I²C、GPIO、ADC 等硬件模块。</li>
+                </ul>
+
+                <h3 id="kernel-resources">2.2 内核资源</h3>
+
+                <p>
+                    内核资源由操作系统内部维护，用于组织任务和实现内核服务。
+                </p>
+
+                <ul>
+                    <li>任务控制信息与任务运行状态。</li>
+                    <li>任务栈及上下文保存空间。</li>
+                    <li>调度管理数据结构。</li>
+                    <li>系统时钟和时间管理数据。</li>
+                    <li>事件、信号量、互斥锁等同步对象。</li>
+                    <li>消息队列、邮箱等任务通信对象。</li>
+                    <li>内存池及其他内核管理结构。</li>
+                </ul>
+
+                <h3 id="application-resources">2.3 应用资源</h3>
+
+                <p>
+                    应用资源由具体产品和业务逻辑决定。
+                    它们通常建立在硬件资源和内核服务之上。
+                </p>
+
+                <ul>
+                    <li>传感器数据缓冲区。</li>
+                    <li>通信协议收发缓冲区。</li>
+                    <li>设备驱动状态和设备配置。</li>
+                    <li>业务任务及其私有数据。</li>
+                    <li>应用层状态机和控制对象。</li>
+                    <li>日志、调试和诊断数据。</li>
+                </ul>
+
+                <h2 id="resource-structure">三、系统资源组织结构</h2>
+
+                <p>
+                    一个典型的嵌入式 RTOS 项目中，硬件、内核和应用程序
+                    会共同使用有限的系统资源。它们之间存在明确的依赖关系。
+                </p>
+
+                <div class="article-diagram">
+                    <div class="diagram-title">系统资源组织示意图</div>
+
+                    <div class="diagram-layer">
+                        <strong>应用层资源</strong>
+                        <span>业务数据 · 传感器缓冲区 · 通信缓冲区</span>
+                    </div>
+
+                    <div class="diagram-arrow">↓</div>
+
+                    <div class="diagram-layer">
+                        <strong>系统服务资源</strong>
+                        <span>设备驱动 · 协议组件 · 应用组件</span>
+                    </div>
+
+                    <div class="diagram-arrow">↓</div>
+
+                    <div class="diagram-layer">
+                        <strong>RTOS 内核资源</strong>
+                        <span>任务 · 栈 · 调度 · 时间 · 同步 · 消息队列</span>
+                    </div>
+
+                    <div class="diagram-arrow">↓</div>
+
+                    <div class="diagram-layer">
+                        <strong>硬件资源</strong>
+                        <span>CPU · RAM · CODE · 定时器 · 中断 · 外设</span>
+                    </div>
+                </div>
+
+                <p>
+                    上图描述的是资源之间的逻辑关系，并不意味着所有应用资源
+                    都必须经过内核管理。具体的资源访问方式取决于系统架构、
+                    HAL 设计和应用程序实现。
+                </p>
+
+                <h2 id="task-resources">四、任务资源</h2>
+
+                <p>
+                    任务是 RTOS 中组织应用执行逻辑的基本单位。
+                    每个任务都需要占用一定的系统资源，典型资源包括任务控制信息、
+                    任务栈、优先级以及调度管理所需的数据。
+                </p>
+
+                <h3>4.1 任务数量</h3>
+
+                <p>
+                    任务数量决定系统能够同时组织和管理多少个独立执行单元。
+                    在资源有限的 8051 平台上，任务数量通常需要根据应用复杂度、
+                    内存容量和调度开销综合确定。
+                </p>
+
+                <p>
+                    增加任务数量并不一定能够提升系统性能。
+                    如果任务划分过细，可能增加任务控制信息、栈空间和调度管理开销。
+                    如果任务划分过粗，则可能导致执行逻辑复杂、响应延迟增加。
+                </p>
+
+                <h3>4.2 任务栈</h3>
+
+                <p>
+                    任务栈用于保存任务运行过程中需要保留的上下文信息，
+                    包括函数调用现场、局部变量以及可能需要保存的寄存器状态。
+                </p>
+
+                <p>
+                    栈空间不足可能导致数据破坏、程序异常或不可预测的运行结果。
+                    因此，任务栈容量应结合调用深度、局部变量、中断嵌套情况
+                    和编译器生成代码进行评估。
+                </p>
+
+                <h3>4.3 任务优先级</h3>
+
+                <p>
+                    优先级用于表达任务执行的相对紧迫程度。
+                    在优先级调度系统中，优先级配置会影响任务获得 CPU 的顺序，
+                    因而也是实时资源规划的一部分。
+                </p>
+
+                <p>
+                    任务优先级不应简单按照功能重要程度分配，
+                    还需要考虑截止时间、执行时间、阻塞关系和任务间依赖。
+                </p>
+
+                <p>
+                    更多内容请参阅：
+                    <a href="task-model.html">任务模型</a>、
+                    <a href="../scheduling/task-priority.html">任务优先级</a>。
+                </p>
+
+                <h2 id="memory-resources">五、内存资源</h2>
+
+                <p>
+                    内存是 8051 系统中最重要的资源约束之一。
+                    不同型号的 8051 MCU 在片内 RAM、扩展 RAM 和程序存储空间方面
+                    存在明显差异，因此内存规划必须以具体芯片和工程配置为依据。
+                </p>
+
+                <h3>5.1 内存资源组成</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>内存类型</th>
+                            <th>主要用途</th>
+                            <th>资源特点</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DATA</td>
+                            <td>内部直接寻址 RAM</td>
+                            <td>访问效率高，容量有限</td>
+                        </tr>
+                        <tr>
+                            <td>IDATA</td>
+                            <td>内部间接寻址 RAM</td>
+                            <td>用于访问内部 RAM 区域</td>
+                        </tr>
+                        <tr>
+                            <td>XDATA</td>
+                            <td>外部数据存储空间</td>
+                            <td>适合较大容量的数据存储</td>
+                        </tr>
+                        <tr>
+                            <td>CODE</td>
+                            <td>程序代码和只读数据</td>
+                            <td>用于存放程序及常量</td>
+                        </tr>
+                        <tr>
+                            <td>BIT</td>
+                            <td>位寻址数据</td>
+                            <td>适合状态标志和布尔变量</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    以上是 C51 开发中常见的存储空间分类。
+                    具体可用容量和寻址能力由芯片型号、存储器映射和编译器配置决定。
+                </p>
+
+                <h3>5.2 内存规划原则</h3>
+
+                <ul>
+                    <li>优先明确芯片实际拥有的内部 RAM 和扩展 RAM 容量。</li>
+                    <li>区分内核数据、任务栈和应用缓冲区的空间需求。</li>
+                    <li>避免多个模块重复占用同一段内存。</li>
+                    <li>对固定内存池明确起始地址、容量和使用边界。</li>
+                    <li>为栈空间和运行时数据预留合理余量。</li>
+                    <li>结合链接映射文件检查实际内存占用。</li>
+                </ul>
+
+                <p>
+                    更多内容请参阅：
+                    <a href="memory-model.html">内存模型</a>、
+                    <a href="../hardware/8051-memory-space.html">8051 存储空间</a>。
+                </p>
+
+                <h2 id="time-resources">六、时间资源</h2>
+
+                <p>
+                    实时系统不仅管理空间资源，也管理时间资源。
+                    CPU 执行时间、系统时钟、中断响应时间和任务等待时间，
+                    都会影响系统的实时行为。
+                </p>
+
+                <h3>6.1 系统时基</h3>
+
+                <p>
+                    RTOS 通常使用硬件定时器产生周期性时基，
+                    用于维护系统时间、处理延时请求和管理超时事件。
+                </p>
+
+                <p>
+                    系统时基周期会影响时间分辨率以及部分时间管理操作的精度。
+                    时基设置过短可能增加中断和调度管理开销；
+                    设置过长则可能降低时间控制的分辨率。
+                </p>
+
+                <h3>6.2 CPU 时间</h3>
+
+                <p>
+                    CPU 时间是所有任务和中断服务程序共享的执行资源。
+                    任务运行时间、中断处理时间以及内核调度开销，
+                    都会占用处理器的执行能力。
+                </p>
+
+                <p>
+                    对实时系统而言，不能只考虑平均 CPU 使用率，
+                    还需要关注最坏情况下的执行时间、任务阻塞时间和响应时间。
+                </p>
+
+                <h3>6.3 时间资源规划</h3>
+
+                <ul>
+                    <li>明确周期任务的执行周期和截止时间。</li>
+                    <li>评估任务最坏执行时间。</li>
+                    <li>控制中断服务程序的执行长度。</li>
+                    <li>避免在高优先级执行路径中进行不必要的阻塞操作。</li>
+                    <li>合理设置系统时基和软件定时参数。</li>
+                </ul>
+
+                <p>
+                    更多内容请参阅：
+                    <a href="../scheduling/time-tick.html">系统时钟节拍</a>、
+                    <a href="../performance/real-time-performance.html">实时性能</a>。
+                </p>
+
+                <h2 id="communication-resources">七、通信与同步资源</h2>
+
+                <p>
+                    多任务系统中的任务通常需要交换数据或协调执行。
+                    为此，RTOS 会提供消息传递和同步机制。
+                    这些机制本身也需要占用内存和内核管理资源。
+                </p>
+
+                <h3>7.1 消息队列</h3>
+
+                <p>
+                    消息队列用于在任务之间传递数据或事件信息。
+                    队列容量决定了系统能够暂存的消息数量。
+                    当队列达到容量上限后，新的消息可能无法继续写入，
+                    具体行为取决于内核接口的设计。
+                </p>
+
+                <h3>7.2 信号量与事件</h3>
+
+                <p>
+                    信号量和事件通常用于任务同步、状态通知以及资源可用性通知。
+                    它们能够减少任务之间的主动轮询，但仍需要考虑对象数量、
+                    等待关系和唤醒时机。
+                </p>
+
+                <h3>7.3 互斥资源</h3>
+
+                <p>
+                    当多个任务访问共享数据或外设时，需要根据系统设计选择合适的
+                    互斥和保护方式。共享资源保护不当可能产生数据竞争、
+                    状态不一致或优先级反转等问题。
+                </p>
+
+                <h3>7.4 资源容量限制</h3>
+
+                <p>
+                    在单片机 RTOS 中，同步对象和通信对象通常具有明确的数量上限。
+                    规划时应统计应用程序需要创建的对象数量，
+                    并检查是否超过当前内核配置允许的范围。
+                </p>
+
+                <p>
+                    相关机制请参阅：
+                    <a href="../kernel/event.html">事件</a>、
+                    <a href="../kernel/semaphore.html">信号量</a>、
+                    <a href="../kernel/mutex.html">互斥锁</a>、
+                    <a href="../kernel/message-queue.html">消息队列</a>。
+                </p>
+
+                <h2 id="hrtos-resources">八、HRTOS 资源配置示例</h2>
+
+                <p>
+                    HRTOS 面向 8051 / MCS-51 单片机平台。
+                    在这类资源受限的处理器上，内核需要对任务数量、
+                    调度层级、通信对象和内存空间进行明确规划。
+                </p>
+
+                <p>
+                    以下参数根据当前 HRTOS 配置资料整理，
+                    用于说明系统资源的组织方式。
+                    它们属于具体配置示例，不应视为所有 HRTOS 版本、
+                    所有芯片或所有工程都不可改变的固定参数。
+                </p>
+
+                <h3>8.1 任务资源配置</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>配置项</th>
+                            <th>示例值</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>OS_PROCESS_MAX</code></td>
+                            <td>16</td>
+                            <td>普通任务数量配置上限</td>
+                        </tr>
+                        <tr>
+                            <td><code>OS_FAST_TASK_MAX</code></td>
+                            <td>2</td>
+                            <td>快速任务数量配置上限</td>
+                        </tr>
+                        <tr>
+                            <td>普通任务 ID</td>
+                            <td>0–15</td>
+                            <td>普通任务标识范围</td>
+                        </tr>
+                        <tr>
+                            <td>快速任务 ID</td>
+                            <td>16–17</td>
+                            <td>快速任务标识范围</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    普通任务和快速任务采用不同的任务标识范围。
+                    任务数量配置应结合具体应用的执行逻辑和内存预算确定。
+                </p>
+
+                <h3>8.2 调度优先级资源</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>优先级</th>
+                            <th>类别</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>0</td>
+                            <td>IDLE</td>
+                            <td>空闲级别</td>
+                        </tr>
+                        <tr>
+                            <td>1–7</td>
+                            <td>Normal Task</td>
+                            <td>普通任务优先级范围</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>Fast Task</td>
+                            <td>快速任务级别</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td>ISR</td>
+                            <td>中断相关调度级别</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>Nested ISR</td>
+                            <td>嵌套中断相关级别</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    示例配置中的 <code>OS_SCHED_LEVEL_MAX</code> 为 10。
+                    调度级别是 HRTOS 内部的资源组织参数，
+                    不能简单等同于普通任务的优先级数量。
+                </p>
+
+                <h3>8.3 时间资源配置</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>配置项</th>
+                            <th>示例值</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>OS_TIME_ONCE_DEFAULT</code></td>
+                            <td>5</td>
+                            <td>默认时间参数</td>
+                        </tr>
+                        <tr>
+                            <td><code>OS_TIME_T0</code></td>
+                            <td>10000</td>
+                            <td>Timer0 相关配置参数</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    时间参数的实际单位、计数含义和定时器装载关系，
+                    应以对应版本的配置头文件及 API 文档为准。
+                    不应仅根据参数名称推断具体时间单位。
+                </p>
+
+                <h3>8.4 内核对象资源</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>资源类型</th>
+                            <th>示例上限</th>
+                            <th>资源用途</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>资源对象</td>
+                            <td>6</td>
+                            <td>内核资源管理</td>
+                        </tr>
+                        <tr>
+                            <td>消息队列</td>
+                            <td>3</td>
+                            <td>任务间消息传递</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    对象数量上限意味着应用程序需要提前规划资源使用情况。
+                    如果应用需要更多对象，应先确认内核配置和内存布局是否允许调整，
+                    再进行相应的工程适配。
+                </p>
+
+                <h3>8.5 XDATA 内存池示例</h3>
+
+                <p>
+                    当前配置资料中，HRTOS 使用过以下 XDATA 内存池区域作为示例：
+                </p>
+
+                <pre><code>XDATA Pool:
+0x0200 - 0x03FF</code></pre>
+
+                <p>
+                    该区域对应 512 字节的地址空间。
+                    它仅代表特定工程配置中的内存池示例，
+                    不能直接推广为所有 HRTOS 工程的固定地址或固定容量。
+                    实际使用前必须检查芯片的 XDATA 映射、链接配置、
+                    其他模块占用情况以及内存池实现要求。
+                </p>
+
+                <h3>8.6 HRTOS 配置汇总</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>资源类别</th>
+                            <th>配置项或范围</th>
+                            <th>示例值</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>普通任务</td>
+                            <td><code>OS_PROCESS_MAX</code></td>
+                            <td>16</td>
+                        </tr>
+                        <tr>
+                            <td>快速任务</td>
+                            <td><code>OS_FAST_TASK_MAX</code></td>
+                            <td>2</td>
+                        </tr>
+                        <tr>
+                            <td>调度级别</td>
+                            <td><code>OS_SCHED_LEVEL_MAX</code></td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td>默认时间参数</td>
+                            <td><code>OS_TIME_ONCE_DEFAULT</code></td>
+                            <td>5</td>
+                        </tr>
+                        <tr>
+                            <td>Timer0 参数</td>
+                            <td><code>OS_TIME_T0</code></td>
+                            <td>10000</td>
+                        </tr>
+                        <tr>
+                            <td>资源对象</td>
+                            <td>数量上限</td>
+                            <td>6</td>
+                        </tr>
+                        <tr>
+                            <td>消息队列</td>
+                            <td>数量上限</td>
+                            <td>3</td>
+                        </tr>
+                        <tr>
+                            <td>XDATA 内存池</td>
+                            <td>地址示例</td>
+                            <td>0x0200–0x03FF</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="article-callout">
+                    <strong>配置说明：</strong>
+                    上述数据用于描述一组 HRTOS 配置实例。
+                    实际工程应以当前发布版本的配置文件、API 文档、
+                    芯片规格书和链接映射结果为准。
+                </div>
+
+                <h2 id="resource-planning">九、系统资源规划</h2>
+
+                <p>
+                    资源规划是嵌入式 RTOS 工程设计的重要环节。
+                    在编码之前，开发者应当对系统需要使用的资源进行统计，
+                    并确认资源上限是否能够满足应用需求。
+                </p>
+
+                <h3>9.1 建立资源清单</h3>
+
+                <p>
+                    可以从以下维度建立项目资源清单：
+                </p>
+
+                <ul>
+                    <li>需要创建多少个普通任务和快速任务。</li>
+                    <li>每个任务需要多少栈空间。</li>
+                    <li>系统需要多少个事件、信号量和互斥对象。</li>
+                    <li>需要创建多少个消息队列及其容量。</li>
+                    <li>通信和传感器模块需要多少缓冲区。</li>
+                    <li>系统时基和定时器资源如何分配。</li>
+                    <li>内核和应用程序分别占用多少 RAM 与 CODE。</li>
+                </ul>
+
+                <h3>9.2 建立内存预算</h3>
+
+                <p>
+                    内存预算应当覆盖内核、任务和应用程序的主要开销。
+                    可以采用以下方式进行初步估算：
+                </p>
+
+                <pre><code>总 RAM 预算
+    ├── 内核管理数据
+    ├── 任务栈空间
+    ├── 内核对象空间
+    ├── 消息与通信缓冲区
+    ├── 应用程序变量
+    └── 预留空间</code></pre>
+
+                <p>
+                    该结构是内存预算的分类方法，并非所有系统都使用独立的物理内存区域。
+                    实际分配方式取决于编译器存储模型和内核实现。
+                </p>
+
+                <h3>9.3 评估资源峰值</h3>
+
+                <p>
+                    资源规划不能只考虑正常运行时的平均占用。
+                    还应分析通信突发、多个事件同时发生、
+                    多任务集中唤醒以及中断密集等场景。
+                </p>
+
+                <p>
+                    例如，通信数据在短时间内大量到达时，
+                    消息队列和接收缓冲区可能迅速达到容量上限。
+                    如果没有合理的容量规划和异常处理策略，
+                    就可能出现消息丢失或业务处理延迟。
+                </p>
+
+                <h2 id="resource-limits">十、资源限制与实时性</h2>
+
+                <p>
+                    系统资源上限不仅是工程配置问题，也会直接影响实时系统的行为。
+                    当任务数量、内存容量、通信对象或 CPU 时间达到限制时，
+                    系统可能无法继续按照预期方式执行。
+                </p>
+
+                <h3>10.1 任务数量限制</h3>
+
+                <p>
+                    任务数量增加会带来更多任务管理数据、栈空间和调度管理开销。
+                    因此，任务数量应当根据实际业务需求确定，
+                    而不是无限增加。
+                </p>
+
+                <h3>10.2 内存不足</h3>
+
+                <p>
+                    内存不足可能导致任务栈溢出、缓冲区容量不足、
+                    数据覆盖或内核对象创建失败。
+                    对固定资源的系统而言，提前进行内存预算通常比运行时临时分配
+                    更容易控制资源边界。
+                </p>
+
+                <h3>10.3 CPU 时间竞争</h3>
+
+                <p>
+                    多个任务和中断共享 CPU。
+                    如果高优先级任务执行时间过长，
+                    低优先级任务可能长时间得不到执行机会。
+                    如果中断处理过于复杂，也会增加任务响应延迟。
+                </p>
+
+                <h3>10.4 资源竞争与阻塞</h3>
+
+                <p>
+                    多任务共享资源时，可能出现任务等待、资源占用和优先级反转。
+                    因此，资源保护机制需要与任务优先级和实时约束共同设计。
+                </p>
+
+                <h3>10.5 中断资源约束</h3>
+
+                <p>
+                    中断服务程序处于特殊的执行上下文中。
+                    在 HRTOS 的嵌套中断约束下，嵌套 ISR 不应执行调度或唤醒操作。
+                    具体允许的内核操作应遵循对应版本的接口约定。
+                </p>
+
+                <p>
+                    相关内容请参阅：
+                    <a href="../interrupt/isr-and-task.html">中断与任务</a>、
+                    <a href="../interrupt/nested-interrupt.html">嵌套中断</a>、
+                    <a href="../scheduling/scheduling-determinism.html">调度确定性</a>。
+                </p>
+
+                <h2 id="design-principles">十一、资源设计原则</h2>
+
+                <h3>11.1 资源边界明确</h3>
+
+                <p>
+                    每类资源都应具有明确的容量、使用范围和管理方式。
+                    对固定资源的系统尤其如此，不能依赖未经验证的动态增长。
+                </p>
+
+                <h3>11.2 资源分配与应用需求匹配</h3>
+
+                <p>
+                    资源配置应当来自实际应用需求。
+                    过度配置会浪费有限的 RAM 和程序空间，
+                    配置不足则会限制功能扩展或导致运行异常。
+                </p>
+
+                <h3>11.3 关键路径保持可预测</h3>
+
+                <p>
+                    对实时性要求较高的执行路径，
+                    应减少不必要的资源竞争、复杂内存操作和不可控等待。
+                    对关键任务还应评估最坏执行时间和响应时间。
+                </p>
+
+                <h3>11.4 资源使用情况可验证</h3>
+
+                <p>
+                    应通过编译报告、链接映射、栈使用分析、压力测试和运行日志，
+                    验证资源规划是否合理。
+                    资源设计不能仅依靠理论估算，还需要结合实际工程进行测试。
+                </p>
+
+                <h3>11.5 保留必要的扩展余量</h3>
+
+                <p>
+                    项目开发过程中可能增加新的驱动、通信协议和业务功能。
+                    因此，在资源允许的情况下，应为后续功能预留适当空间，
+                    避免系统在初期就达到所有资源上限。
+                </p>
+
+                <h2 id="summary">十二、总结</h2>
+
+                <p>
+                    系统资源是嵌入式实时操作系统运行的基础。
+                    对 8051 平台而言，RAM、CODE、任务数量、栈空间、
+                    时间资源和内核对象数量都可能成为系统设计的约束条件。
+                </p>
+
+                <p>
+                    HRTOS 通过明确的任务配置、调度级别和内核对象资源管理，
+                    为 8051 应用提供了结构化的实时系统运行环境。
+                    在实际工程中，应结合芯片能力、内核配置和应用需求，
+                    完成资源统计、容量预算和运行验证。
+                </p>
+
+                <p>
+                    资源规划的最终目标不是简单地追求更大的资源数量，
+                    而是在有限的硬件条件下，让系统功能、资源占用和实时性能
+                    保持合理平衡。
+                </p>
+
+                <div class="article-footer">
+                    <div class="article-related">
+                        <h3>延伸阅读</h3>
+                        <ul>
+                            <li><a href="memory-model.html">内存模型</a></li>
+                            <li><a href="task-model.html">任务模型</a></li>
+                            <li><a href="execution-model.html">系统执行模型</a></li>
+                            <li><a href="../kernel/resource-management.html">资源管理</a></li>
+                            <li><a href="../engineering/resource-planning.html">资源规划</a></li>
+                            <li><a href="../performance/real-time-performance.html">实时性能</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="article-navigation">
+                        <a href="memory-model.html">上一篇：内存模型</a>
+                        <a href="task-model.html">下一篇：任务模型</a>
+                    </div>
+                </div>
+
+            </div>
+        </article>
+
+        <aside class="article-sidebar">
+            <div class="article-toc">
+                <h3>目录</h3>
+                <nav>
+                    <a href="#overview">一、系统资源概述</a>
+                    <a href="#classification">二、系统资源分类</a>
+                    <a href="#resource-structure">三、资源组织结构</a>
+                    <a href="#task-resources">四、任务资源</a>
+                    <a href="#memory-resources">五、内存资源</a>
+                    <a href="#time-resources">六、时间资源</a>
+                    <a href="#communication-resources">七、通信与同步资源</a>
+                    <a href="#hrtos-resources">八、HRTOS 资源配置</a>
+                    <a href="#resource-planning">九、系统资源规划</a>
+                    <a href="#resource-limits">十、资源限制与实时性</a>
+                    <a href="#design-principles">十一、资源设计原则</a>
+                    <a href="#summary">十二、总结</a>
+                </nav>
+            </div>
+        </aside>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>HRTOS Encyclopedia</strong>
+            <p>面向 8051 / MCS-51 嵌入式实时系统的专业知识库。</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="../index.html">百科首页</a>
+            <a href="https://hrtos.com/">HRTOS 官网</a>
+            <a href="https://hrtos.com/download/index.html">下载中心</a>
+            <a href="https://en.hrtos.com/">English</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../assets/js/navigation.js"></script>
+
+</body>
+</html>

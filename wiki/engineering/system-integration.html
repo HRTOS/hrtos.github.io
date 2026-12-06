@@ -1,0 +1,873 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>系统集成 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍如何将 HRTOS 集成到 8051 嵌入式项目中，包括内核接入、硬件适配、设备驱动、任务组织、通信机制、资源规划、调试验证和工程部署。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 系统集成, RTOS Integration, 嵌入式开发, Keil C51, 设备驱动, 任务管理">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="index.html" class="active">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">工程实践</a>
+            <span>/</span>
+            <span>系统集成</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">工程实践 · Engineering</div>
+
+                    <h1 class="article-title">系统集成</h1>
+
+                    <p class="article-description">
+                        从实际嵌入式项目出发，了解如何将 HRTOS 内核、
+                        硬件平台、设备驱动和应用程序组织为一个完整的 8051 多任务系统，
+                        建立从内核接入到系统验证的工程集成流程。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Engineering</span>
+                        <span>·</span>
+                        <span>System Integration</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 系统集成概述</h2>
+
+                    <p>
+                        嵌入式系统集成（System Integration）是指将操作系统内核、
+                        处理器硬件、外设驱动、应用任务以及各种软件组件组合起来，
+                        使它们能够在目标硬件平台上协同运行。
+                    </p>
+
+                    <p>
+                        对于采用 8051 / MCS-51 微控制器的嵌入式项目，
+                        系统集成不仅涉及代码组织和模块调用，
+                        还需要处理存储器空间、硬件中断、定时器资源、
+                        编译器配置以及任务运行环境等问题。
+                    </p>
+
+                    <p>
+                        HRTOS 为 8051 应用提供多任务运行环境。
+                        在实际工程中，开发者需要将原有的裸机程序逐步调整为
+                        由多个任务协作完成的系统结构，
+                        并根据目标芯片的硬件条件完成内核和应用层的适配。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        系统集成并不是简单地将一个 LIB 文件加入工程，
+                        而是建立内核、硬件、驱动和应用程序之间完整且明确的协作关系。
+                    </div>
+
+                    <h2 id="integration-architecture">2. 系统集成总体结构</h2>
+
+                    <p>
+                        一个采用 HRTOS 的典型 8051 应用工程，
+                        可以按照功能职责划分为硬件平台层、内核运行层、
+                        驱动与组件层以及应用程序层。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────────────┐
+│              应用程序层               │
+│                                      │
+│   Task A      Task B      Task C     │
+│                                      │
+│   业务逻辑    数据处理    状态控制     │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│             驱动与组件层              │
+│                                      │
+│   UART       Sensor      Display     │
+│   Modbus     IR Remote   Application │
+│                                      │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│              HRTOS 内核               │
+│                                      │
+│   Task       Scheduler    Time       │
+│   Event      Message      Resource   │
+│   Interrupt  Synchronize  Management │
+│                                      │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│              硬件平台层               │
+│                                      │
+│   8051 CPU    RAM       CODE         │
+│   Timer       UART      GPIO         │
+│   Interrupt   External Peripherals  │
+└──────────────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：HRTOS 嵌入式系统集成结构示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图是用于说明工程职责的逻辑结构，
+                        并不表示所有驱动和组件都必须采用相同的调用层次。
+                        实际工程可以根据项目规模、硬件结构和功能需求进行调整。
+                    </p>
+
+                    <h2 id="hardware-platform">3. 硬件平台准备</h2>
+
+                    <p>
+                        在集成 HRTOS 之前，需要明确目标微控制器的硬件资源，
+                        确认其是否满足内核运行和应用程序执行的基本要求。
+                    </p>
+
+                    <p>硬件平台准备主要包括以下内容：</p>
+
+                    <ul>
+                        <li>确认目标芯片的 8051 / MCS-51 指令集兼容性。</li>
+                        <li>确认 CPU 时钟频率及指令执行特性。</li>
+                        <li>检查内部 RAM 和外部数据存储器容量。</li>
+                        <li>确认程序存储器 CODE 空间是否充足。</li>
+                        <li>检查定时器、串口和外部中断等硬件资源。</li>
+                        <li>确定系统堆栈和相关存储区域的使用方式。</li>
+                    </ul>
+
+                    <p>
+                        HRTOS 完整版本对目标平台具有一定的存储资源要求。
+                        实际集成时，应根据所使用的版本和配置，
+                        检查 XDATA、CODE 等存储空间是否满足要求。
+                    </p>
+
+                    <p>
+                        不同厂商的 8051 兼容芯片可能具有不同的扩展资源和外设配置。
+                        因此，不能仅凭芯片名称或指令集兼容性判断系统是否能够直接运行。
+                    </p>
+
+                    <p>
+                        相关硬件知识可参阅
+                        <a href="../hardware/index.html">硬件基础</a>、
+                        <a href="../hardware/mcs51-architecture.html">MCS-51 架构</a>
+                        和
+                        <a href="../hardware/stc-mcu.html">STC 单片机</a>。
+                    </p>
+
+                    <h2 id="kernel-integration">4. HRTOS 内核接入</h2>
+
+                    <p>
+                        内核接入是系统集成的基础步骤。
+                        开发者需要将 HRTOS 提供的内核库、头文件和相关工程配置
+                        加入目标 Keil C51 项目，使应用程序能够调用操作系统接口。
+                    </p>
+
+                    <h3>4.1 添加内核文件</h3>
+
+                    <p>
+                        根据所使用的 HRTOS 发布包，
+                        将内核 LIB 文件和对应头文件加入工程。
+                        同时检查文件路径、库文件版本和编译器设置，
+                        避免不同版本的头文件与内核库混用。
+                    </p>
+
+                    <p>通常需要检查以下内容：</p>
+
+                    <ul>
+                        <li>内核 LIB 文件是否正确加入链接过程。</li>
+                        <li>头文件搜索路径是否正确。</li>
+                        <li>应用程序是否包含必要的内核接口声明。</li>
+                        <li>编译器和目标芯片设置是否匹配。</li>
+                        <li>链接过程中是否存在重复定义或未解析符号。</li>
+                    </ul>
+
+                    <h3>4.2 初始化系统</h3>
+
+                    <p>
+                        在应用程序中，需要按照对应版本的 API 文档完成内核初始化，
+                        配置系统所需的任务、时间基准和其他运行参数。
+                    </p>
+
+                    <p>
+                        内核初始化应当在任务正式运行之前完成。
+                        如果系统依赖定时器中断建立时间基准，
+                        还需要确保相关硬件配置与内核时间管理机制保持一致。
+                    </p>
+
+                    <h3>4.3 建立任务入口</h3>
+
+                    <p>
+                        内核接入完成后，需要将应用功能组织为任务，
+                        并按照接口要求注册任务入口、任务属性和相关运行参数。
+                    </p>
+
+                    <p>
+                        不同 HRTOS 版本的初始化接口和任务创建接口可能存在差异，
+                        具体函数名称、参数和调用顺序应以对应版本的 API Reference 为准。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>工程注意：</strong>
+                        不应仅根据头文件中的函数声明推断完整接口行为。
+                        对于采用预编译 LIB 发布的内核，应结合正式 API 文档和配套示例工程进行开发。
+                    </div>
+
+                    <h2 id="hardware-adaptation">5. 硬件资源适配</h2>
+
+                    <p>
+                        操作系统需要依赖目标芯片的硬件资源完成任务调度、
+                        时间维护和中断处理。
+                        因此，硬件资源适配是系统集成中不可忽略的环节。
+                    </p>
+
+                    <h3>5.1 定时器适配</h3>
+
+                    <p>
+                        定时器通常用于建立操作系统的系统时基。
+                        开发者需要根据 CPU 时钟频率、定时器工作模式和计数周期，
+                        计算相应的定时器初值。
+                    </p>
+
+                    <p>定时器配置需要考虑：</p>
+
+                    <ul>
+                        <li>目标芯片的定时器工作模式。</li>
+                        <li>定时器输入时钟和分频关系。</li>
+                        <li>定时器重装载值。</li>
+                        <li>中断触发周期及其稳定性。</li>
+                        <li>定时器是否被其他应用模块占用。</li>
+                    </ul>
+
+                    <h3>5.2 中断资源适配</h3>
+
+                    <p>
+                        8051 外设通常通过中断通知 CPU 发生了外部事件。
+                        在集成 RTOS 时，需要明确各个中断源的使用关系，
+                        避免应用程序与内核对同一硬件资源产生冲突。
+                    </p>
+
+                    <p>
+                        中断服务程序应尽量保持简洁，
+                        将适合延后处理的工作交给任务完成。
+                        同时，需要按照 HRTOS 的中断使用规则处理任务唤醒、
+                        调度请求和中断嵌套等行为。
+                    </p>
+
+                    <p>
+                        详细内容可参阅
+                        <a href="../interrupt/index.html">中断机制</a>。
+                    </p>
+
+                    <h3>5.3 串口与 GPIO 等外设</h3>
+
+                    <p>
+                        UART、GPIO、SPI 模拟接口以及其他外设，
+                        通常由底层驱动负责具体的硬件操作。
+                        集成过程中需要检查外设初始化顺序、
+                        中断配置和任务访问关系。
+                    </p>
+
+                    <h2 id="driver-integration">6. 设备驱动集成</h2>
+
+                    <p>
+                        设备驱动负责将具体硬件操作封装为可供上层程序调用的软件接口。
+                        在 HRTOS 工程中，驱动通常位于内核与应用程序之间，
+                        为应用任务提供统一的设备访问方式。
+                    </p>
+
+                    <p>常见的驱动类型包括：</p>
+
+                    <ul>
+                        <li>UART 串口通信驱动。</li>
+                        <li>GPIO 输入输出驱动。</li>
+                        <li>定时器及计数器驱动。</li>
+                        <li>红外遥控接收驱动。</li>
+                        <li>温度、湿度和光照传感器驱动。</li>
+                        <li>显示设备和人机交互驱动。</li>
+                        <li>外部存储器及其他扩展设备驱动。</li>
+                    </ul>
+
+                    <p>
+                        驱动设计应尽量将硬件细节与业务逻辑分离。
+                        例如，传感器驱动负责采集原始数据，
+                        而数据转换、阈值判断和业务决策可以由上层任务完成。
+                    </p>
+
+                    <p>
+                        对于需要较长处理时间的设备操作，
+                        可以采用中断通知与任务处理相结合的方式，
+                        避免在中断服务程序中执行大量业务代码。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="../ecosystem/device-driver.html">设备驱动</a>、
+                        <a href="../ecosystem/sensor-driver.html">传感器驱动</a>
+                        和
+                        <a href="../ecosystem/application-components.html">应用组件</a>。
+                    </p>
+
+                    <h2 id="application-organization">7. 应用程序组织</h2>
+
+                    <p>
+                        完成内核和硬件驱动接入后，
+                        需要根据系统功能将应用程序组织为合理的任务结构。
+                        任务划分应当围绕实际业务功能和实时性要求进行，
+                        而不是简单地将每个函数都设计成独立任务。
+                    </p>
+
+                    <p>例如，一个简单的设备控制系统可以包含：</p>
+
+                    <ul>
+                        <li><strong>数据采集任务：</strong>负责传感器数据读取和初步处理。</li>
+                        <li><strong>通信任务：</strong>负责串口数据接收、协议解析和数据发送。</li>
+                        <li><strong>控制任务：</strong>负责根据采集结果执行控制逻辑。</li>
+                        <li><strong>状态监控任务：</strong>负责系统状态检查和异常处理。</li>
+                        <li><strong>显示任务：</strong>负责显示数据更新和界面管理。</li>
+                    </ul>
+
+                    <p>
+                        各任务之间可以通过事件、消息队列、邮箱或其他内核通信机制
+                        传递数据和协调执行。
+                        任务划分时应尽量减少不必要的共享状态，
+                        降低模块之间的耦合程度。
+                    </p>
+
+                    <p>
+                        关于任务划分和任务入口设计，
+                        可参阅
+                        <a href="task-design.html">任务设计</a>
+                        和
+                        <a href="../architecture/task-model.html">任务模型</a>。
+                    </p>
+
+                    <h2 id="communication-integration">8. 任务通信与协作</h2>
+
+                    <p>
+                        当应用程序被划分为多个任务后，
+                        任务之间的数据交换和执行同步就成为系统集成的重要问题。
+                    </p>
+
+                    <p>
+                        HRTOS 提供的内核通信机制可以用于建立任务之间的协作关系。
+                        开发者应根据实际数据流和同步需求选择适合的机制。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>通信机制</th>
+                                <th>主要用途</th>
+                                <th>典型应用</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>事件</td>
+                                <td>事件通知与任务唤醒</td>
+                                <td>外设操作完成通知</td>
+                            </tr>
+                            <tr>
+                                <td>信号量</td>
+                                <td>同步与资源访问协调</td>
+                                <td>任务执行顺序控制</td>
+                            </tr>
+                            <tr>
+                                <td>消息队列</td>
+                                <td>有序消息传递</td>
+                                <td>采集数据与控制任务通信</td>
+                            </tr>
+                            <tr>
+                                <td>邮箱</td>
+                                <td>消息传递</td>
+                                <td>任务之间传递数据对象</td>
+                            </tr>
+                            <tr>
+                                <td>互斥机制</td>
+                                <td>共享资源访问保护</td>
+                                <td>共享设备或数据访问</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        在资源有限的 8051 平台上，
+                        通信对象数量和缓冲区容量通常需要预先规划。
+                        不合理地增加通信对象可能导致 RAM 占用上升，
+                        因此应当根据实际业务规模进行设计。
+                    </p>
+
+                    <h2 id="resource-integration">9. 系统资源规划</h2>
+
+                    <p>
+                        系统集成不仅需要确保功能能够正常运行，
+                        还需要保证所有软件模块在目标芯片的资源边界内工作。
+                    </p>
+
+                    <p>主要资源包括：</p>
+
+                    <ul>
+                        <li>内部 RAM 和外部数据存储器。</li>
+                        <li>程序存储空间 CODE。</li>
+                        <li>任务运行所需的堆栈空间。</li>
+                        <li>内核控制结构及管理对象。</li>
+                        <li>消息队列和通信缓冲区。</li>
+                        <li>定时器、串口和外部中断资源。</li>
+                    </ul>
+
+                    <p>
+                        资源规划应当覆盖内核自身开销和应用程序开销，
+                        不能只计算任务数据而忽略中断堆栈、
+                        临时变量以及其他运行时数据。
+                    </p>
+
+                    <p>
+                        对于使用外部 XDATA 的系统，
+                        还需要确认编译器存储器模型、
+                        变量定位和实际硬件存储空间之间保持一致。
+                    </p>
+
+                    <p>
+                        建议在工程初期建立资源清单，
+                        对各模块的存储需求、对象数量和硬件资源占用进行记录，
+                        并在后续功能增加时持续更新。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="resource-planning.html">资源规划</a>、
+                        <a href="stack-design.html">堆栈设计</a>
+                        和
+                        <a href="../architecture/memory-model.html">内存模型</a>。
+                    </p>
+
+                    <h2 id="interrupt-integration">10. 中断与任务协作</h2>
+
+                    <p>
+                        在嵌入式系统中，中断通常负责及时响应硬件事件，
+                        而任务负责执行相对复杂的业务处理。
+                        两者之间需要建立清晰的职责边界。
+                    </p>
+
+                    <p>
+                        一种常见的集成方式是：
+                        中断服务程序完成必要的硬件状态读取和数据保存，
+                        随后通过适当的内核机制通知相关任务，
+                        由任务继续完成后续处理。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">       外部硬件事件
+              │
+              ▼
+       ┌──────────────┐
+       │ 中断服务程序  │
+       │     ISR      │
+       └──────┬───────┘
+              │
+              ▼
+       保存必要数据
+              │
+              ▼
+       发送事件 / 通知
+              │
+              ▼
+       ┌──────────────┐
+       │  内核调度管理 │
+       └──────┬───────┘
+              │
+              ▼
+       ┌──────────────┐
+       │   应用任务    │
+       │  Task Process│
+       └──────┬───────┘
+              │
+              ▼
+       完成业务处理</pre>
+                        <figcaption>
+                            图 2：中断与任务协作流程示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        这种方式可以减少中断服务程序的执行负担，
+                        使较复杂的协议解析、数据计算和业务处理在任务上下文中完成。
+                    </p>
+
+                    <p>
+                        需要特别注意，具体中断服务程序是否允许调用内核接口、
+                        是否允许触发调度以及是否支持嵌套中断，
+                        必须遵循 HRTOS 对应版本的中断使用约束。
+                    </p>
+
+                    <h2 id="communication-protocol">11. 外部通信协议集成</h2>
+
+                    <p>
+                        许多 8051 嵌入式产品需要通过串口或其他通信接口
+                        与上位机、传感器、控制器和其他设备交换数据。
+                        在多任务系统中，通信协议通常可以作为独立的软件模块集成。
+                    </p>
+
+                    <p>
+                        以 Modbus RTU 为例，
+                        系统可以由串口驱动负责底层数据收发，
+                        通信任务负责协议帧解析和处理，
+                        应用任务则负责寄存器数据更新和业务逻辑。
+                    </p>
+
+                    <p>通信模块集成时需要关注：</p>
+
+                    <ul>
+                        <li>串口初始化及波特率配置。</li>
+                        <li>数据接收缓冲区的容量。</li>
+                        <li>协议帧边界识别。</li>
+                        <li>CRC 校验和异常帧处理。</li>
+                        <li>通信超时和响应时间。</li>
+                        <li>多个任务访问通信接口时的协调方式。</li>
+                    </ul>
+
+                    <p>
+                        相关专题可参阅
+                        <a href="../ecosystem/modbus-rtu.html">Modbus RTU</a>
+                        和
+                        <a href="../ecosystem/htos-shell.html">HRTOS Shell</a>。
+                    </p>
+
+                    <h2 id="debugging">12. 系统调试与验证</h2>
+
+                    <p>
+                        系统集成完成后，需要通过分阶段调试确认各个模块能够正常工作，
+                        并验证任务调度、通信、中断和资源管理等功能是否符合预期。
+                    </p>
+
+                    <p>建议按照以下顺序开展验证：</p>
+
+                    <ol>
+                        <li>确认工程能够正常编译和链接。</li>
+                        <li>确认内核初始化流程正常完成。</li>
+                        <li>确认基础任务能够正常运行。</li>
+                        <li>验证任务延时和任务切换行为。</li>
+                        <li>验证事件通知和任务间通信。</li>
+                        <li>检查外设驱动及中断响应。</li>
+                        <li>检查堆栈使用和存储空间占用。</li>
+                        <li>开展长时间运行及压力测试。</li>
+                    </ol>
+
+                    <p>
+                        调试过程中，应当区分编译期错误、初始化错误、
+                        运行时逻辑错误和硬件适配问题。
+                        通过逐层验证，可以缩小故障范围，
+                        避免多个模块同时出现问题时难以定位原因。
+                    </p>
+
+                    <p>
+                        对于需要持续运行的嵌入式设备，
+                        还应当关注长时间运行后的任务状态、
+                        通信缓冲区、资源使用情况和异常恢复能力。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="debugging.html">嵌入式系统调试</a>
+                        和
+                        <a href="../performance/stress-testing.html">压力测试</a>。
+                    </p>
+
+                    <h2 id="engineering-process">13. 推荐的工程集成流程</h2>
+
+                    <p>
+                        为了降低系统集成过程中的复杂度，
+                        可以将整个过程划分为若干相对独立的阶段，
+                        每个阶段完成后进行相应验证，再进入下一阶段。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────┐
+│  1. 确认硬件平台与资源 │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  2. 建立 Keil 工程     │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  3. 集成 HRTOS 内核    │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  4. 完成硬件资源适配   │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  5. 集成设备驱动       │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  6. 组织应用任务       │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  7. 配置通信与同步机制 │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  8. 系统调试与验证     │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  9. 工程整理与发布     │
+└──────────────────────┘</pre>
+                        <figcaption>
+                            图 3：HRTOS 项目系统集成建议流程
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        这种分阶段方式能够将复杂的集成工作拆分为可验证的工程任务。
+                        对于已有裸机项目，也可以优先保留成熟的底层驱动，
+                        再逐步将业务逻辑迁移到 HRTOS 任务中。
+                    </p>
+
+                    <h2 id="bare-metal-migration">14. 从裸机项目迁移到 HRTOS</h2>
+
+                    <p>
+                        对于已经运行的 8051 裸机项目，
+                        引入 RTOS 并不意味着必须完全重写原有代码。
+                        可以根据程序结构和功能边界逐步进行改造。
+                    </p>
+
+                    <p>一种较为稳妥的迁移思路包括：</p>
+
+                    <ul>
+                        <li>保留经过验证的底层硬件驱动。</li>
+                        <li>梳理原有主循环中的业务功能。</li>
+                        <li>将相对独立的功能拆分为任务。</li>
+                        <li>将原有延时逻辑调整为适合的任务时间控制方式。</li>
+                        <li>使用内核通信机制替代部分轮询式状态交互。</li>
+                        <li>重新检查中断与共享变量的访问关系。</li>
+                        <li>评估引入内核后的 RAM 和 CODE 开销。</li>
+                    </ul>
+
+                    <p>
+                        迁移过程中，不应机械地将主循环中的每一个函数都变成任务。
+                        需要根据实时性要求、执行周期、阻塞行为和任务之间的依赖关系，
+                        重新组织应用程序结构。
+                    </p>
+
+                    <p>
+                        裸机程序与 RTOS 程序的结构差异，
+                        可参阅
+                        <a href="../comparison/bare-metal-vs-rtos.html">裸机程序与 RTOS 对比</a>。
+                    </p>
+
+                    <h2 id="common-problems">15. 常见集成问题</h2>
+
+                    <h3>15.1 编译成功但运行异常</h3>
+
+                    <p>
+                        编译和链接成功并不意味着系统已经正确运行。
+                        还需要检查初始化顺序、硬件时钟、定时器配置、
+                        存储器设置和任务入口等内容。
+                    </p>
+
+                    <h3>15.2 定时器资源发生冲突</h3>
+
+                    <p>
+                        如果内核时间管理与应用程序同时使用同一个定时器，
+                        可能造成定时周期异常或时间基准不稳定。
+                        应在系统设计阶段明确各硬件资源的使用权。
+                    </p>
+
+                    <h3>15.3 任务运行不符合预期</h3>
+
+                    <p>
+                        应检查任务优先级、任务状态、等待条件和调度规则，
+                        并确认应用程序是否正确使用内核提供的任务接口。
+                    </p>
+
+                    <h3>15.4 堆栈空间不足</h3>
+
+                    <p>
+                        任务调用层次较深、局部变量较多或中断嵌套较复杂时，
+                        都可能增加堆栈使用量。
+                        应结合实际运行路径检查堆栈边界和使用情况。
+                    </p>
+
+                    <h3>15.5 通信数据丢失</h3>
+
+                    <p>
+                        数据接收中断、缓冲区处理和通信任务之间如果缺少合理协调，
+                        可能导致数据覆盖或接收不及时。
+                        应检查数据流向、缓冲区容量和任务处理速度。
+                    </p>
+
+                    <h3>15.6 RAM 资源超出预算</h3>
+
+                    <p>
+                        内核控制结构、任务堆栈和通信缓冲区都会占用有限的 RAM。
+                        应重新检查各模块的资源预算，
+                        避免在系统运行过程中出现资源不足。
+                    </p>
+
+                    <h2 id="summary">16. 小结</h2>
+
+                    <p>
+                        系统集成是将 HRTOS 从独立的操作系统内核转化为
+                        实际嵌入式应用系统的重要过程。
+                        它涉及硬件平台、内核接入、驱动适配、任务组织、
+                        通信协作以及系统验证等多个方面。
+                    </p>
+
+                    <p>
+                        对于 8051 平台，系统集成尤其需要关注存储器空间、
+                        定时器资源、中断处理和任务堆栈等关键约束。
+                        这些因素会直接影响系统的稳定性和实时运行能力。
+                    </p>
+
+                    <p>
+                        合理的集成方式应当坚持模块职责清晰、
+                        资源边界明确和分阶段验证的原则，
+                        使操作系统内核、硬件驱动和应用程序能够形成稳定的工程体系。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">工程实践：8051 RTOS 工程开发知识</a></li>
+                        <li><a href="project-structure.html">项目结构：嵌入式工程组织方式</a></li>
+                        <li><a href="task-design.html">任务设计：多任务应用程序组织</a></li>
+                        <li><a href="resource-planning.html">资源规划：RAM 与系统资源分配</a></li>
+                        <li><a href="stack-design.html">堆栈设计：任务与中断堆栈管理</a></li>
+                        <li><a href="debugging.html">系统调试：问题定位与验证方法</a></li>
+                        <li><a href="../ecosystem/device-driver.html">设备驱动：硬件访问与驱动集成</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构：HRTOS 内部功能组织</a></li>
+                        <li><a href="../interrupt/index.html">中断机制：中断与任务协作</a></li>
+                        <li><a href="../performance/index.html">性能分析：实时性能与系统测试</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的工程实践知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回工程实践</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 系统集成概述</a>
+                        <a href="#integration-architecture">2. 系统集成总体结构</a>
+                        <a href="#hardware-platform">3. 硬件平台准备</a>
+                        <a href="#kernel-integration">4. HRTOS 内核接入</a>
+                        <a href="#hardware-adaptation">5. 硬件资源适配</a>
+                        <a href="#driver-integration">6. 设备驱动集成</a>
+                        <a href="#application-organization">7. 应用程序组织</a>
+                        <a href="#communication-integration">8. 任务通信与协作</a>
+                        <a href="#resource-integration">9. 系统资源规划</a>
+                        <a href="#interrupt-integration">10. 中断与任务协作</a>
+                        <a href="#communication-protocol">11. 外部通信协议集成</a>
+                        <a href="#debugging">12. 系统调试与验证</a>
+                        <a href="#engineering-process">13. 推荐的工程集成流程</a>
+                        <a href="#bare-metal-migration">14. 从裸机项目迁移到 HRTOS</a>
+                        <a href="#common-problems">15. 常见集成问题</a>
+                        <a href="#summary">16. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="project-structure.html">项目结构</a></li>
+                        <li><a href="task-design.html">任务设计</a></li>
+                        <li><a href="resource-planning.html">资源规划</a></li>
+                        <li><a href="stack-design.html">堆栈设计</a></li>
+                        <li><a href="debugging.html">系统调试</a></li>
+                        <li><a href="../ecosystem/device-driver.html">设备驱动</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">工程实践</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

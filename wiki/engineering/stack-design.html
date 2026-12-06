@@ -1,0 +1,498 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>栈设计与管理 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="介绍 8051 嵌入式实时操作系统中的栈机制、函数调用、中断现场保护、任务栈规划、栈溢出风险及工程验证方法。">
+
+    <meta name="keywords"
+          content="HRTOS, 8051, 栈设计, 堆栈管理, 任务栈, 中断嵌套, SP, 栈溢出, Keil C51">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="index.html" class="active">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">工程实践</a>
+            <span>/</span>
+            <span>栈设计与管理</span>
+        </div>
+
+        <div class="article-layout">
+
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">工程实践 · 内存管理</div>
+
+                    <h1 class="article-title">栈设计与管理</h1>
+
+                    <p class="article-description">
+                        理解 8051 栈的工作机制，合理规划函数调用、
+                        中断现场保护和任务运行所需的栈空间。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>8051 / MCS-51</span>
+                        <span>·</span>
+                        <span>工程实践</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">一、栈设计概述</h2>
+
+                    <p>
+                        栈是嵌入式程序运行过程中用于保存临时数据和调用上下文的重要存储区域。
+                        函数调用、返回地址保存、中断现场保护以及局部数据处理，
+                        都可能涉及栈空间的使用。
+                    </p>
+
+                    <p>
+                        对于资源有限的 8051 微控制器，栈空间规划尤其重要。
+                        如果栈空间不足，可能覆盖其他数据，造成函数返回异常、
+                        程序运行失控或系统稳定性下降。
+                    </p>
+
+                    <div class="callout callout-info">
+                        栈空间不仅要满足正常函数调用需求，还应考虑中断发生、
+                        中断嵌套以及最复杂执行路径下的额外消耗。
+                    </div>
+
+                    <h2 id="stack-mechanism">二、8051 栈的基本机制</h2>
+
+                    <p>
+                        经典 8051 使用堆栈指针 SP 管理栈空间。
+                        SP 指向当前栈顶位置，压栈和出栈操作会改变 SP 的值。
+                    </p>
+
+                    <h3>1. 堆栈指针 SP</h3>
+
+                    <p>
+                        SP 是 8051 的特殊功能寄存器，用于记录当前栈顶位置。
+                        复位后的初始值通常为 07H。
+                        在实际工程中，通常需要根据寄存器组、变量区和栈空间布局
+                        合理设置初始栈位置。
+                    </p>
+
+                    <h3>2. 压栈操作</h3>
+
+                    <p>
+                        执行 PUSH 指令时，处理器先递增 SP，再将数据写入对应的栈位置。
+                        因此，栈通常向地址增大的方向增长。
+                    </p>
+
+                    <h3>3. 出栈操作</h3>
+
+                    <p>
+                        执行 POP 指令时，处理器从当前 SP 所指向的位置取出数据，
+                        随后递减 SP，使栈顶回到前一个位置。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">8051 栈增长示意
+
+高地址
+  │
+  │   后续压入的数据
+  │        ↑
+  │   ┌──────────┐
+  │   │  栈顶    │ ← SP
+  │   ├──────────┤
+  │   │  已保存数据
+  │   ├──────────┤
+  │   │  已保存数据
+  │   └──────────┘
+  │
+  │   初始栈区域
+  │
+低地址
+
+压栈：SP 递增
+出栈：SP 递减</pre>
+                        <figcaption>8051 栈空间增长方向示意。</figcaption>
+                    </figure>
+
+                    <h2 id="function-call">三、函数调用与栈空间</h2>
+
+                    <p>
+                        函数调用通常需要保存返回地址，以便函数执行结束后返回调用位置。
+                        函数内部还可能使用寄存器、局部变量和临时数据。
+                    </p>
+
+                    <p>
+                        在 8051 上，具体的栈使用情况与编译器、存储模型、
+                        调用约定和生成的机器代码有关。
+                        因此，不能简单地按照函数数量估算栈空间。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">函数调用关系示意
+
+main()
+  │
+  ├── 初始化函数
+  │
+  └── application_task()
+        │
+        ├── sensor_read()
+        │     │
+        │     └── bus_transfer()
+        │
+        └── control_update()</pre>
+                        <figcaption>函数调用层级会影响执行过程中的栈使用情况。</figcaption>
+                    </figure>
+
+                    <p>
+                        当多个函数形成嵌套调用时，调用过程中的返回地址及其他栈数据
+                        可能同时存在。因此，最深调用路径通常是栈空间分析的重要对象。
+                    </p>
+
+                    <h2 id="interrupt-stack">四、中断与栈空间</h2>
+
+                    <p>
+                        中断会打断当前程序的正常执行流程。
+                        处理器响应中断时，需要保存返回现场所需的信息，
+                        中断服务程序执行过程中也可能产生额外的栈使用。
+                    </p>
+
+                    <h3>1. 中断响应</h3>
+
+                    <p>
+                        经典 8051 在响应中断时，会将断点返回地址压入当前使用的栈。
+                        中断返回时，再从栈中恢复返回地址。
+                    </p>
+
+                    <h3>2. 中断服务程序</h3>
+
+                    <p>
+                        ISR 中如果继续调用其他函数，或使用需要保存的寄存器和临时数据，
+                        可能进一步增加栈空间消耗。
+                    </p>
+
+                    <h3>3. 中断嵌套</h3>
+
+                    <p>
+                        如果系统允许中断嵌套，多个中断执行上下文可能同时占用栈空间。
+                        栈容量评估需要考虑允许的嵌套层数及每层中断的实际消耗。
+                    </p>
+
+                    <div class="callout callout-info">
+                        中断优先级、嵌套策略和编译器生成的现场保护代码，
+                        都会影响实际栈消耗。应结合目标芯片和具体工程进行分析。
+                    </div>
+
+                    <h2 id="task-stack">五、多任务系统中的栈设计</h2>
+
+                    <p>
+                        在多任务操作系统中，不同任务可能具有独立的执行上下文。
+                        任务切换时，系统需要按照自身的上下文管理机制保存和恢复运行状态。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 项目，任务栈的实际组织方式应以对应版本的内核实现、
+                        配置说明和 API 文档为准，不能直接套用其他 RTOS 的栈模型。
+                    </p>
+
+                    <h3>1. 任务执行路径</h3>
+
+                    <p>
+                        每个任务可能具有不同的函数调用深度和局部数据使用情况。
+                        例如，通信任务可能存在多层协议处理调用，
+                        而简单的状态监测任务可能只执行少量逻辑。
+                    </p>
+
+                    <h3>2. 任务栈需求</h3>
+
+                    <p>
+                        评估任务栈时，应关注任务入口函数、内部调用链、
+                        函数局部变量和可能发生的中断影响。
+                    </p>
+
+                    <h3>3. 上下文切换</h3>
+
+                    <p>
+                        任务切换可能涉及程序计数器、寄存器和其他运行状态的保存与恢复。
+                        具体哪些数据保存在栈中，哪些数据由内核采用其他方式管理，
+                        取决于操作系统的实现。
+                    </p>
+
+                    <h2 id="stack-sizing">六、栈空间大小估算</h2>
+
+                    <p>
+                        栈空间估算应以最坏执行路径为目标，而不是以程序平均运行情况为依据。
+                        一个基本分析方法是将函数调用、临时数据和中断开销分别考虑。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">栈空间估算思路
+
+所需栈空间
+    =
+函数调用相关消耗
+    +
+局部及临时数据消耗
+    +
+中断现场保护消耗
+    +
+其他运行时开销
+    +
+安全余量</pre>
+                        <figcaption>栈空间估算的概念性组成，不代表固定的计算公式。</figcaption>
+                    </figure>
+
+                    <p>
+                        实际分析时，需要注意以下因素：
+                    </p>
+
+                    <ul>
+                        <li>最大函数调用深度。</li>
+                        <li>函数调用过程中保存的返回地址和寄存器。</li>
+                        <li>局部变量及编译器生成的临时数据。</li>
+                        <li>中断服务程序的栈使用量。</li>
+                        <li>中断嵌套层数和上下文切换机制。</li>
+                        <li>递归调用以及不可预测的调用路径。</li>
+                    </ul>
+
+                    <p>
+                        对于无法确定最大调用深度的递归结构，
+                        应谨慎评估其在有限栈空间中的适用性。
+                        资源受限的 8051 项目通常更适合使用边界明确的调用结构。
+                    </p>
+
+                    <h2 id="stack-overflow">七、栈溢出与常见风险</h2>
+
+                    <p>
+                        当栈使用范围超出预留区域时，就可能发生栈溢出。
+                        由于栈可能与其他数据区域相邻，栈溢出可能破坏全局变量、
+                        任务数据或其他运行状态。
+                    </p>
+
+                    <h3>常见表现</h3>
+
+                    <ul>
+                        <li>程序运行一段时间后出现异常。</li>
+                        <li>函数返回地址被破坏，程序跳转到错误位置。</li>
+                        <li>变量值发生无法解释的变化。</li>
+                        <li>中断或任务切换后系统出现异常。</li>
+                        <li>增加功能或改变编译选项后，原有程序不再稳定。</li>
+                    </ul>
+
+                    <h3>常见原因</h3>
+
+                    <ul>
+                        <li>栈空间预留不足。</li>
+                        <li>函数调用层级过深。</li>
+                        <li>中断嵌套造成额外栈消耗。</li>
+                        <li>局部数组或临时数据过大。</li>
+                        <li>递归调用或异常调用路径未被评估。</li>
+                        <li>栈与其他内存区域发生地址重叠。</li>
+                    </ul>
+
+                    <h2 id="compiler-analysis">八、编译器与工程配置分析</h2>
+
+                    <p>
+                        Keil C51 的编译和链接结果能够为栈规划提供重要参考。
+                        工程开发人员应结合编译器的内存模型、函数调用约定和生成代码，
+                        分析实际栈使用情况。
+                    </p>
+
+                    <ul>
+                        <li>检查编译器生成的汇编代码。</li>
+                        <li>查看函数调用关系和调用层级。</li>
+                        <li>关注函数参数、局部变量和寄存器使用方式。</li>
+                        <li>检查 SP 的初始化和栈地址范围。</li>
+                        <li>确认栈空间不会与其他数据区域发生冲突。</li>
+                    </ul>
+
+                    <p>
+                        对于使用预编译库的工程，还需要结合库的接口说明、
+                        运行约束和实际测试情况评估其栈使用影响。
+                    </p>
+
+                    <h2 id="verification">九、栈空间验证方法</h2>
+
+                    <h3>1. 栈填充值检测</h3>
+
+                    <p>
+                        可以在允许的栈区域预先写入特定填充值，
+                        程序运行一段时间后检查填充值被覆盖的范围，
+                        以辅助估算栈的实际使用深度。
+                    </p>
+
+                    <p>
+                        该方法需要确保填充操作不会破坏启动流程、
+                        已有变量和操作系统运行数据。
+                    </p>
+
+                    <h3>2. 高负载运行测试</h3>
+
+                    <p>
+                        在任务密集、中断频繁和通信负载较高的条件下运行系统，
+                        观察是否出现异常现象。
+                    </p>
+
+                    <h3>3. 边界场景测试</h3>
+
+                    <p>
+                        对最深函数调用路径、复杂中断处理路径和高频任务切换场景
+                        进行针对性测试。
+                    </p>
+
+                    <h3>4. 长时间稳定性测试</h3>
+
+                    <p>
+                        长时间运行能够帮助发现部分低概率问题，
+                        但不能单独证明栈空间一定充足。
+                        仍然需要结合静态分析和边界测试进行判断。
+                    </p>
+
+                    <h2 id="design-practices">十、栈设计工程建议</h2>
+
+                    <ul>
+                        <li>
+                            <strong>明确栈边界：</strong>
+                            在工程内明确栈的起始位置、增长方向和可用范围。
+                        </li>
+                        <li>
+                            <strong>控制调用深度：</strong>
+                            避免不必要的多层函数调用和递归结构。
+                        </li>
+                        <li>
+                            <strong>控制局部数据：</strong>
+                            避免在栈上放置过大的局部数组和数据结构。
+                        </li>
+                        <li>
+                            <strong>评估中断影响：</strong>
+                            将中断现场保护和嵌套开销纳入栈空间分析。
+                        </li>
+                        <li>
+                            <strong>结合实际代码：</strong>
+                            通过汇编分析和编译报告核对估算结果。
+                        </li>
+                        <li>
+                            <strong>保留安全余量：</strong>
+                            不应将栈空间长期设计在接近极限的状态。
+                        </li>
+                        <li>
+                            <strong>持续验证：</strong>
+                            在功能增加、编译配置变化后重新评估栈需求。
+                        </li>
+                    </ul>
+
+                    <h2 id="summary">十一、小结</h2>
+
+                    <p>
+                        栈设计是 8051 嵌入式系统工程中的重要基础工作。
+                        从函数调用到中断响应，再到多任务上下文管理，
+                        都需要充分考虑栈空间的使用和边界。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 项目，应结合内核实现、编译器行为和目标芯片资源，
+                        分析实际栈需求，并通过代码分析、运行监测和压力测试进行验证。
+                        合理的栈规划能够为系统长期稳定运行提供重要保障。
+                    </p>
+
+                </div>
+
+                <footer class="article-footer">
+                    <div class="article-footer-nav">
+                        <a href="index.html">返回工程实践</a>
+                        <a href="resource-planning.html">上一主题：系统资源规划</a>
+                    </div>
+                </footer>
+
+            </article>
+
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">一、栈设计概述</a>
+                        <a href="#stack-mechanism">二、8051 栈的基本机制</a>
+                        <a href="#function-call">三、函数调用与栈空间</a>
+                        <a href="#interrupt-stack">四、中断与栈空间</a>
+                        <a href="#task-stack">五、多任务系统中的栈设计</a>
+                        <a href="#stack-sizing">六、栈空间大小估算</a>
+                        <a href="#stack-overflow">七、栈溢出与常见风险</a>
+                        <a href="#compiler-analysis">八、编译器与工程配置分析</a>
+                        <a href="#verification">九、栈空间验证方法</a>
+                        <a href="#design-practices">十、栈设计工程建议</a>
+                        <a href="#summary">十一、小结</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="resource-planning.html">系统资源规划</a></li>
+                        <li><a href="project-structure.html">项目结构与目录组织</a></li>
+                        <li><a href="debugging.html">嵌入式系统调试</a></li>
+                        <li><a href="../architecture/memory-model.html">内存模型</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型</a></li>
+                        <li><a href="../architecture/system-resources.html">系统资源</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">工程实践</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+
+        </div>
+    </footer>
+
+</body>
+</html>

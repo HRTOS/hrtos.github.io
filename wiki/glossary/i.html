@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>I 类术语 | HRTOS Encyclopedia</title>
+    <meta name="description" content="HRTOS Encyclopedia I 类嵌入式术语表，介绍 Interrupt、ISR、IPC、IDATA、Interrupt Latency、Interrupt Priority 等 8051 实时操作系统相关概念。">
+    <meta name="keywords" content="HRTOS, 8051, Glossary, Interrupt, ISR, IPC, IDATA, Interrupt Latency, Interrupt Priority, 嵌入式术语">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">术语表</a>
+            <span>/</span>
+            <span>I 类术语</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">术语表 · Glossary</div>
+
+                    <h1 class="article-title">I 类术语</h1>
+
+                    <p class="article-description">
+                        汇总以字母 I 开头的嵌入式系统、8051 微控制器及实时操作系统专业术语，
+                        帮助理解中断处理、处理器存储空间和任务间通信等核心概念。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Glossary</span>
+                        <span>·</span>
+                        <span>Letter I</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. I 类术语概述</h2>
+
+                    <p>
+                        I 类术语主要涉及嵌入式实时系统中的中断机制、处理器内部存储器、
+                        任务间通信以及实时响应等技术领域。
+                        这些概念贯穿 8051 微控制器的软件开发和 RTOS 内核运行过程。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 这样的 8051 实时操作系统，
+                        理解中断（Interrupt）、中断服务程序（ISR）、
+                        中断延迟（Interrupt Latency）和中断优先级（Interrupt Priority），
+                        有助于分析系统响应行为以及中断与任务调度之间的关系。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>术语说明：</strong>
+                        本页面按照英文术语的字母顺序组织。
+                        部分术语同时涉及硬件体系结构和操作系统内核机制，
+                        具体实现应结合对应芯片手册及 HRTOS 版本文档理解。
+                    </div>
+
+                    <h2 id="interrupt">2. Interrupt（中断）</h2>
+
+                    <p>
+                        Interrupt 是指处理器在正常执行程序的过程中，
+                        暂时转移执行流程以响应特定事件的一种机制。
+                        中断事件可以来自外部引脚、定时器、串行通信接口或其他硬件外设。
+                    </p>
+
+                    <p>
+                        当处理器检测到符合条件的中断请求后，
+                        会根据中断控制机制暂停当前程序的正常执行，
+                        转而执行对应的中断服务程序。
+                        中断处理完成后，处理器通常返回被中断的执行位置继续运行。
+                    </p>
+
+                    <p>在 8051 系统中，常见的中断来源包括：</p>
+
+                    <ul>
+                        <li>外部中断 INT0。</li>
+                        <li>定时器 0 中断。</li>
+                        <li>外部中断 INT1。</li>
+                        <li>定时器 1 中断。</li>
+                        <li>串行通信中断。</li>
+                        <li>部分增强型 8051 芯片提供的扩展中断源。</li>
+                    </ul>
+
+                    <p>
+                        在 RTOS 中，中断不仅用于处理硬件事件，
+                        还可能参与系统时基维护、任务唤醒和实时事件响应。
+                        中断处理与任务调度之间的协调是实时操作系统的重要设计内容。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../interrupt/interrupt-basics.html">中断基础</a>、
+                        <a href="../interrupt/index.html">中断机制</a>。
+                    </p>
+
+                    <h2 id="interrupt-latency">3. Interrupt Latency（中断延迟）</h2>
+
+                    <p>
+                        Interrupt Latency 是指从中断请求产生或被处理器识别，
+                        到处理器开始执行对应中断服务程序之间所经历的时间。
+                    </p>
+
+                    <p>
+                        中断延迟是衡量嵌入式系统响应能力的重要指标。
+                        对于需要快速响应外部事件的实时应用，
+                        中断延迟会直接影响系统能够及时处理事件的能力。
+                    </p>
+
+                    <p>影响中断延迟的因素通常包括：</p>
+
+                    <ul>
+                        <li>处理器当前正在执行的指令及其执行时间。</li>
+                        <li>全局中断使能状态。</li>
+                        <li>中断优先级和其他中断请求。</li>
+                        <li>中断响应过程中的硬件开销。</li>
+                        <li>编译器生成的中断入口代码。</li>
+                        <li>内核对中断处理流程的额外管理开销。</li>
+                    </ul>
+
+                    <p>
+                        需要注意，中断延迟与中断服务程序执行时间并不是同一个概念。
+                        前者描述开始响应之前的等待时间，
+                        后者描述进入中断服务程序后完成处理所需的时间。
+                    </p>
+
+                    <p>
+                        对于 HRTOS，分析中断响应性能时，
+                        应区分硬件中断响应、中断入口处理和内核相关处理开销。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../interrupt/interrupt-latency.html">中断延迟</a>、
+                        <a href="../performance/interrupt-response.html">中断响应性能</a>。
+                    </p>
+
+                    <h2 id="interrupt-priority">4. Interrupt Priority（中断优先级）</h2>
+
+                    <p>
+                        Interrupt Priority 是指处理器或操作系统用于区分不同中断请求重要程度的机制。
+                        当多个中断请求同时出现时，
+                        优先级机制可以决定处理器优先响应哪个中断。
+                    </p>
+
+                    <p>
+                        经典 8051 架构提供基本的中断优先级控制能力。
+                        通过相关特殊功能寄存器，可以配置不同中断源的优先级。
+                        部分增强型 8051 芯片还提供更丰富的中断优先级配置。
+                    </p>
+
+                    <p>中断优先级设计需要考虑：</p>
+
+                    <ul>
+                        <li>不同中断源的实时性要求。</li>
+                        <li>关键外设事件的响应时限。</li>
+                        <li>高优先级中断对低优先级中断的影响。</li>
+                        <li>中断嵌套的允许条件。</li>
+                        <li>中断处理程序的执行时间。</li>
+                    </ul>
+
+                    <p>
+                        需要区分硬件中断优先级与 RTOS 任务优先级。
+                        硬件中断优先级用于控制处理器对中断请求的响应关系，
+                        而任务优先级用于操作系统在可运行任务之间选择执行对象。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../interrupt/interrupt-priority.html">中断优先级</a>、
+                        <a href="../scheduling/task-priority.html">任务优先级</a>。
+                    </p>
+
+                    <h2 id="interrupt-service-routine">5. ISR（Interrupt Service Routine，中断服务程序）</h2>
+
+                    <p>
+                        ISR 是 Interrupt Service Routine 的缩写，
+                        中文通常称为中断服务程序或中断服务函数。
+                        它是在发生特定中断事件时由处理器执行的程序代码。
+                    </p>
+
+                    <p>
+                        在 8051 的 Keil C51 开发环境中，
+                        可以通过编译器提供的中断函数声明语法定义中断服务程序，
+                        并指定对应的中断向量编号。
+                    </p>
+
+                    <p>一个简化的 Keil C51 中断函数示例如下：</p>
+
+                    <pre class="code-block">#include &lt;reg52.h&gt;
+
+volatile unsigned char timer_count = 0;
+
+/* Timer 0 interrupt service routine */
+void Timer0_ISR(void) interrupt 1
+{
+    timer_count++;
+}</pre>
+
+                    <p>
+                        上述示例展示了一个定时器 0 中断服务程序。
+                        当定时器 0 产生中断并满足响应条件时，
+                        处理器进入对应的中断处理流程，执行计数操作。
+                    </p>
+
+                    <p>
+                        在 RTOS 应用中，ISR 通常应保持简洁，
+                        优先完成必要的硬件状态处理和事件记录。
+                        对于耗时较长的处理工作，可以考虑交由任务上下文完成。
+                    </p>
+
+                    <p>编写 ISR 时需要注意：</p>
+
+                    <ul>
+                        <li>控制中断服务程序的执行时间。</li>
+                        <li>避免不必要的阻塞操作。</li>
+                        <li>正确处理共享变量和数据一致性。</li>
+                        <li>遵循编译器规定的中断函数声明方式。</li>
+                        <li>明确中断嵌套和中断优先级规则。</li>
+                        <li>遵循 RTOS 对中断上下文 API 的使用限制。</li>
+                    </ul>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../interrupt/isr-and-task.html">ISR 与任务</a>、
+                        <a href="../interrupt/nested-interrupt.html">嵌套中断</a>。
+                    </p>
+
+                    <h2 id="interrupt-nesting">6. Interrupt Nesting（中断嵌套）</h2>
+
+                    <p>
+                        Interrupt Nesting 是指处理器在执行一个中断服务程序期间，
+                        再次响应符合条件的其他中断请求，
+                        从而形成多个中断服务程序嵌套执行的过程。
+                    </p>
+
+                    <p>
+                        中断嵌套可以使高优先级中断不必等待低优先级中断完全执行结束，
+                        从而改善关键事件的响应能力。
+                    </p>
+
+                    <p>
+                        但中断嵌套也会增加系统执行流程的复杂程度。
+                        嵌套层数增加时，需要考虑寄存器保存、硬件堆栈占用、
+                        中断返回顺序和共享数据访问等问题。
+                    </p>
+
+                    <p>设计中断嵌套机制时需要关注：</p>
+
+                    <ul>
+                        <li>中断优先级之间的关系。</li>
+                        <li>是否允许同级中断嵌套。</li>
+                        <li>中断服务程序中的寄存器保护。</li>
+                        <li>硬件堆栈容量及最大嵌套深度。</li>
+                        <li>嵌套中断对系统响应时间的影响。</li>
+                        <li>内核是否允许在嵌套中断中执行特定操作。</li>
+                    </ul>
+
+                    <p>
+                        在 HRTOS 应用中，应遵循具体版本对中断嵌套和内核 API 的约束。
+                        特别是涉及任务唤醒、调度请求和共享内核数据时，
+                        不能简单地将普通中断上下文的使用方式套用到嵌套中断中。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../interrupt/nested-interrupt.html">嵌套中断</a>、
+                        <a href="../interrupt/interrupt-scheduling.html">中断与任务调度</a>。
+                    </p>
+
+                    <h2 id="idata">7. IDATA（内部间接寻址数据存储区）</h2>
+
+                    <p>
+                        IDATA 是 8051 存储器组织中的一个常用术语，
+                        通常用于表示通过间接寻址方式访问的内部数据 RAM 区域。
+                    </p>
+
+                    <p>
+                        在经典 8051 架构中，内部 RAM 的低地址区域可以通过直接寻址或间接寻址访问。
+                        其中，间接寻址通常通过 R0、R1 等寄存器指定目标地址。
+                        在部分兼容芯片中，还存在扩展的内部 RAM 或增强型访问方式。
+                    </p>
+
+                    <p>
+                        在 Keil C51 编译环境中，IDATA 也是一种存储器类型声明关键字，
+                        用于指定变量存放在内部间接寻址数据存储区。
+                    </p>
+
+                    <pre class="code-block">unsigned char idata buffer[32];
+
+void main(void)
+{
+    buffer[0] = 0x55;
+    buffer[1] = 0xAA;
+
+    while (1)
+    {
+        /* Application code */
+    }
+}</pre>
+
+                    <p>
+                        上述代码定义了一个位于 IDATA 存储区的数组。
+                        实际可用空间取决于目标芯片的内部 RAM 结构、
+                        编译器配置以及其他程序变量的占用情况。
+                    </p>
+
+                    <p>
+                        在 8051 实时操作系统中，
+                        内部 RAM 的使用需要特别谨慎。
+                        任务控制信息、局部变量、寄存器保存和硬件堆栈等
+                        都可能受到有限内部存储空间的约束。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../hardware/idata-memory.html">IDATA 存储器</a>、
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>。
+                    </p>
+
+                    <h2 id="ipc">8. IPC（Inter-Process Communication，进程间通信）</h2>
+
+                    <p>
+                        IPC 是 Inter-Process Communication 的缩写，
+                        中文通常称为进程间通信。
+                        在 RTOS 语境中，该术语也经常用于描述不同任务之间的信息交换与协作机制。
+                    </p>
+
+                    <p>
+                        对于采用任务模型的嵌入式实时操作系统，
+                        不同任务可能分别负责传感器采集、数据处理、通信和控制输出。
+                        这些任务需要通过一定的通信机制交换数据或通知事件。
+                    </p>
+
+                    <p>常见的 IPC 机制包括：</p>
+
+                    <ul>
+                        <li><strong>消息队列：</strong>在任务之间传递按照队列顺序组织的数据。</li>
+                        <li><strong>邮箱：</strong>通过消息或数据指针实现任务间传递。</li>
+                        <li><strong>信号量：</strong>实现任务同步及资源访问协调。</li>
+                        <li><strong>事件：</strong>用于通知任务某个条件已经满足。</li>
+                        <li><strong>互斥机制：</strong>协调多个任务对共享资源的访问。</li>
+                    </ul>
+
+                    <p>
+                        IPC 机制能够降低任务之间的直接耦合，
+                        使应用程序按照功能划分为相对独立的执行单元。
+                        但通信机制本身也会占用 RAM、处理器时间和内核资源。
+                    </p>
+
+                    <p>
+                        在 HRTOS 工程中，选择通信机制时，
+                        应结合实际支持的 API、对象数量限制、数据容量和任务调度规则进行设计。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../kernel/message-queue.html">消息队列</a>、
+                        <a href="../kernel/mailbox.html">邮箱</a>、
+                        <a href="../kernel/semaphore.html">信号量</a>。
+                    </p>
+
+                    <h2 id="instruction-cycle">9. Instruction Cycle（指令周期）</h2>
+
+                    <p>
+                        Instruction Cycle 是指处理器完成一条指令所经历的执行过程。
+                        不同处理器架构的指令执行机制不同，
+                        因此指令周期也会受到具体 CPU 设计和指令类型的影响。
+                    </p>
+
+                    <p>
+                        对于 8051 系列微控制器，
+                        经典架构通常以机器周期作为描述指令执行时间的基本单位。
+                        不同指令可能需要不同数量的机器周期才能完成。
+                    </p>
+
+                    <p>
+                        随着增强型 8051 芯片的发展，
+                        部分芯片采用 1T 或其他改进型内核，
+                        指令执行速度与经典 12T 8051 存在明显差异。
+                    </p>
+
+                    <p>
+                        在实时系统性能分析中，
+                        指令执行周期会影响中断响应、上下文切换、
+                        内核 API 执行时间和任务运行效率。
+                    </p>
+
+                    <p>
+                        因此，分析 HRTOS 在不同芯片上的执行性能时，
+                        应明确目标 MCU 的时钟频率、内核类型及指令执行特征。
+                    </p>
+
+                    <h2 id="interrupt-scheduling">10. Interrupt Scheduling（中断与调度）</h2>
+
+                    <p>
+                        Interrupt Scheduling 描述中断处理过程与 RTOS 任务调度之间的协调关系。
+                        在多任务系统中，中断可能改变任务的等待条件或运行状态，
+                        进而影响后续任务选择。
+                    </p>
+
+                    <p>
+                        例如，某个外设中断到来后，
+                        中断服务程序可以完成必要的数据读取或事件记录，
+                        随后通过系统允许的机制通知等待任务。
+                    </p>
+
+                    <p>一个典型的中断与任务协作过程如下：</p>
+
+                    <pre class="code-block">外部硬件事件
+      |
+      v
+中断请求产生
+      |
+      v
+处理器进入 ISR
+      |
+      v
+完成必要的中断处理
+      |
+      v
+通知相关任务
+      |
+      v
+内核更新任务状态
+      |
+      v
+在允许的调度时机选择任务
+      |
+      v
+任务继续执行</pre>
+
+                    <p>
+                        需要注意，中断发生并不意味着任务一定会立即运行。
+                        是否进行任务切换，
+                        取决于内核的调度规则、中断处理流程和当前系统执行状态。
+                    </p>
+
+                    <p>
+                        对于 HRTOS，应结合其具体中断服务约束和调度机制理解这一过程，
+                        不应假定所有中断都可以直接触发任意内核调度操作。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../interrupt/interrupt-scheduling.html">中断与任务调度</a>、
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>。
+                    </p>
+
+                    <h2 id="index">11. I 类术语索引</h2>
+
+                    <p>
+                        以下是本页面收录的主要 I 类术语及其对应解释入口。
+                    </p>
+
+                    <ul>
+                        <li><strong>IDATA：</strong>8051 内部间接寻址数据存储区。</li>
+                        <li><strong>IPC：</strong>进程间通信及任务间通信机制。</li>
+                        <li><strong>Interrupt：</strong>中断机制。</li>
+                        <li><strong>Interrupt Latency：</strong>中断延迟。</li>
+                        <li><strong>Interrupt Priority：</strong>中断优先级。</li>
+                        <li><strong>Interrupt Nesting：</strong>中断嵌套。</li>
+                        <li><strong>Interrupt Scheduling：</strong>中断与任务调度。</li>
+                        <li><strong>Instruction Cycle：</strong>指令周期。</li>
+                        <li><strong>ISR：</strong>中断服务程序。</li>
+                    </ul>
+
+                    <h2 id="summary">12. 小结</h2>
+
+                    <p>
+                        I 类术语涉及 8051 嵌入式系统中的多个基础技术领域。
+                        其中，中断及其相关概念主要用于理解硬件事件响应，
+                        IDATA 用于理解内部存储器组织，
+                        IPC 则用于理解多任务系统中的通信与协作。
+                    </p>
+
+                    <p>
+                        这些概念之间存在密切联系。
+                        例如，中断服务程序可以接收硬件事件，
+                        通过通信或事件机制通知任务，
+                        再由 RTOS 调度机制安排后续任务执行。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 开发者而言，
+                        掌握这些术语有助于理解内核 API、中断处理约束、
+                        存储空间规划和实时性能分析。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="../interrupt/index.html">中断机制：8051 中断处理与系统响应</a></li>
+                        <li><a href="../interrupt/interrupt-latency.html">中断延迟：实时事件响应时间分析</a></li>
+                        <li><a href="../interrupt/isr-and-task.html">ISR 与任务：中断上下文和任务上下文</a></li>
+                        <li><a href="../interrupt/nested-interrupt.html">嵌套中断：中断优先级与嵌套执行</a></li>
+                        <li><a href="../hardware/idata-memory.html">IDATA 存储器：8051 内部 RAM 组织</a></li>
+                        <li><a href="../hardware/8051-memory-space.html">8051 存储空间：CODE、DATA、IDATA 与 XDATA</a></li>
+                        <li><a href="../kernel/message-queue.html">消息队列：任务间数据传递</a></li>
+                        <li><a href="../kernel/semaphore.html">信号量：任务同步机制</a></li>
+                        <li><a href="../scheduling/index.html">任务调度：RTOS 任务执行管理</a></li>
+                        <li><a href="../performance/index.html">性能分析：实时系统性能评估</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的嵌入式系统术语分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回术语表</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. I 类术语概述</a>
+                        <a href="#interrupt">2. Interrupt</a>
+                        <a href="#interrupt-latency">3. Interrupt Latency</a>
+                        <a href="#interrupt-priority">4. Interrupt Priority</a>
+                        <a href="#interrupt-service-routine">5. ISR</a>
+                        <a href="#interrupt-nesting">6. Interrupt Nesting</a>
+                        <a href="#idata">7. IDATA</a>
+                        <a href="#ipc">8. IPC</a>
+                        <a href="#instruction-cycle">9. Instruction Cycle</a>
+                        <a href="#interrupt-scheduling">10. Interrupt Scheduling</a>
+                        <a href="#index">11. I 类术语索引</a>
+                        <a href="#summary">12. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                        <li><a href="../hardware/index.html">硬件基础</a></li>
+                        <li><a href="../kernel/index.html">内核机制</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../performance/index.html">性能分析</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">术语表</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

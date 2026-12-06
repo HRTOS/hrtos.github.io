@@ -1,0 +1,720 @@
+
+/* =========================================================
+   HRTOS Encyclopedia - Article Stylesheet
+   File: assets/css/article.css
+   Description: Styles for technical encyclopedia articles
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. Article Variables
+   --------------------------------------------------------- */
+
+:root {
+    --article-text: #273449;
+    --article-heading: #14243a;
+    --article-muted: #68778b;
+    --article-border: #e5eaf0;
+    --article-background: #ffffff;
+    --article-code-bg: #f4f6f9;
+    --article-primary: #2563a6;
+    --article-primary-hover: #174b83;
+    --article-link: #2467a5;
+    --article-callout-bg: #f1f6fc;
+    --article-sidebar-bg: #f8fafc;
+
+    --article-content-width: 820px;
+    --article-sidebar-width: 250px;
+
+    --article-radius: 8px;
+    --article-radius-small: 5px;
+}
+
+/* ---------------------------------------------------------
+   2. Article Layout
+   --------------------------------------------------------- */
+
+.article-page {
+    width: 100%;
+    background: var(--article-background);
+    color: var(--article-text);
+}
+
+.article-container {
+    width: min(1200px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 36px 0 80px;
+}
+
+.article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--article-content-width))
+                           var(--article-sidebar-width);
+    gap: 64px;
+    align-items: start;
+    justify-content: space-between;
+}
+
+.article-main {
+    min-width: 0;
+}
+
+.article-content {
+    width: 100%;
+    max-width: var(--article-content-width);
+}
+
+/* ---------------------------------------------------------
+   3. Breadcrumb
+   --------------------------------------------------------- */
+
+.article-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 26px;
+    color: var(--article-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.article-breadcrumb a {
+    color: var(--article-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.article-breadcrumb a:hover {
+    color: var(--article-primary);
+}
+
+.article-breadcrumb .separator {
+    color: #aab4c1;
+}
+
+.article-breadcrumb .current {
+    color: var(--article-text);
+    font-weight: 500;
+}
+
+/* ---------------------------------------------------------
+   4. Article Header
+   --------------------------------------------------------- */
+
+.article-header {
+    margin-bottom: 34px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--article-border);
+}
+
+.article-category {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 5px 11px;
+    border-radius: 4px;
+    background: #edf4fb;
+    color: var(--article-primary);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.article-title {
+    margin: 0 0 18px;
+    color: var(--article-heading);
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.7px;
+}
+
+.article-description {
+    margin: 0 0 20px;
+    color: #58677b;
+    font-size: 17px;
+    line-height: 1.85;
+}
+
+.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    color: var(--article-muted);
+    font-size: 12px;
+}
+
+.article-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ---------------------------------------------------------
+   5. Article Content - Basic Typography
+   --------------------------------------------------------- */
+
+.article-content {
+    font-size: 16px;
+    line-height: 1.95;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.article-content p {
+    margin: 0 0 20px;
+}
+
+.article-content strong {
+    color: var(--article-heading);
+    font-weight: 650;
+}
+
+.article-content em {
+    color: #45566d;
+}
+
+.article-content a {
+    color: var(--article-link);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(36, 103, 165, 0.25);
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.article-content a:hover {
+    color: var(--article-primary-hover);
+    border-bottom-color: var(--article-primary-hover);
+}
+
+.article-content hr {
+    height: 1px;
+    margin: 36px 0;
+    border: 0;
+    background: var(--article-border);
+}
+
+/* ---------------------------------------------------------
+   6. Headings
+   --------------------------------------------------------- */
+
+.article-content h2 {
+    margin: 48px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--article-border);
+    color: var(--article-heading);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.article-content h3 {
+    margin: 34px 0 15px;
+    color: #1d3048;
+    font-size: 20px;
+    font-weight: 650;
+    line-height: 1.55;
+}
+
+.article-content h4 {
+    margin: 26px 0 12px;
+    color: #263b55;
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.6;
+}
+
+.article-content h5,
+.article-content h6 {
+    margin: 22px 0 10px;
+    color: var(--article-heading);
+    font-size: 15px;
+    font-weight: 650;
+}
+
+/* ---------------------------------------------------------
+   7. Lists
+   --------------------------------------------------------- */
+
+.article-content ul,
+.article-content ol {
+    margin: 0 0 22px;
+    padding-left: 28px;
+}
+
+.article-content li {
+    margin: 7px 0;
+    padding-left: 3px;
+    line-height: 1.85;
+}
+
+.article-content ul {
+    list-style-type: disc;
+}
+
+.article-content ol {
+    list-style-type: decimal;
+}
+
+.article-content li::marker {
+    color: #6b8db2;
+}
+
+.article-content li > ul,
+.article-content li > ol {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+/* ---------------------------------------------------------
+   8. Code Blocks
+   --------------------------------------------------------- */
+
+.article-content code {
+    padding: 2px 6px;
+    border: 1px solid #e8edf3;
+    border-radius: 4px;
+    background: var(--article-code-bg);
+    color: #b54747;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    overflow-wrap: break-word;
+}
+
+.article-content pre {
+    margin: 22px 0 26px;
+    padding: 20px 22px;
+    overflow-x: auto;
+    border: 1px solid #e4e9ef;
+    border-radius: var(--article-radius);
+    background: #f6f8fa;
+    color: #263449;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.75;
+    tab-size: 4;
+    white-space: pre;
+}
+
+.article-content pre code {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    white-space: inherit;
+}
+
+/* ---------------------------------------------------------
+   9. Tables
+   --------------------------------------------------------- */
+
+.article-table-wrapper {
+    width: 100%;
+    margin: 24px 0 30px;
+    overflow-x: auto;
+    border: 1px solid var(--article-border);
+    border-radius: var(--article-radius);
+}
+
+.article-content table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.article-content th,
+.article-content td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--article-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.article-content th {
+    background: #f3f6fa;
+    color: var(--article-heading);
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.article-content tr:last-child td {
+    border-bottom: 0;
+}
+
+.article-content tbody tr:hover {
+    background: #fafbfd;
+}
+
+/* ---------------------------------------------------------
+   10. Blockquotes
+   --------------------------------------------------------- */
+
+.article-content blockquote {
+    margin: 24px 0;
+    padding: 16px 22px;
+    border-left: 4px solid #6b96c2;
+    border-radius: 0 var(--article-radius-small) var(--article-radius-small) 0;
+    background: var(--article-callout-bg);
+    color: #465b72;
+}
+
+.article-content blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------------------------------------------------------
+   11. Images and Captions
+   --------------------------------------------------------- */
+
+.article-content img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 26px auto;
+    border: 1px solid var(--article-border);
+    border-radius: var(--article-radius);
+}
+
+.article-content figure {
+    margin: 28px 0;
+    text-align: center;
+}
+
+.article-content figure img {
+    margin: 0 auto;
+}
+
+.article-content figcaption {
+    margin-top: 10px;
+    color: var(--article-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* ---------------------------------------------------------
+   12. Callout Boxes
+   --------------------------------------------------------- */
+
+.article-note,
+.article-tip,
+.article-warning,
+.article-important {
+    margin: 24px 0;
+    padding: 17px 20px;
+    border: 1px solid var(--article-border);
+    border-radius: var(--article-radius);
+    background: #f8fafc;
+}
+
+.article-note {
+    border-left: 4px solid #6b96c2;
+}
+
+.article-tip {
+    border-left: 4px solid #4c9b78;
+    background: #f5faf7;
+}
+
+.article-warning {
+    border-left: 4px solid #d39a45;
+    background: #fffaf2;
+}
+
+.article-important {
+    border-left: 4px solid #b96a6a;
+    background: #fdf7f7;
+}
+
+.article-note-title,
+.article-tip-title,
+.article-warning-title,
+.article-important-title {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--article-heading);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.article-note p:last-child,
+.article-tip p:last-child,
+.article-warning p:last-child,
+.article-important p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------------------------------------------------------
+   13. Article Sidebar / Table of Contents
+   --------------------------------------------------------- */
+
+.article-sidebar {
+    position: sticky;
+    top: 28px;
+    width: 100%;
+    padding: 20px;
+    border: 1px solid var(--article-border);
+    border-radius: var(--article-radius);
+    background: var(--article-sidebar-bg);
+}
+
+.article-toc-title {
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--article-border);
+    color: var(--article-heading);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.article-toc {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.article-toc li {
+    margin: 0;
+    padding: 0;
+}
+
+.article-toc a {
+    display: block;
+    padding: 7px 0;
+    color: #596a7f;
+    font-size: 13px;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.article-toc a:hover,
+.article-toc a.active {
+    color: var(--article-primary);
+}
+
+.article-toc .toc-h3 a {
+    padding-left: 15px;
+    font-size: 12px;
+}
+
+/* ---------------------------------------------------------
+   14. Related Articles
+   --------------------------------------------------------- */
+
+.article-related {
+    margin-top: 44px;
+    padding-top: 25px;
+    border-top: 1px solid var(--article-border);
+}
+
+.article-related h3 {
+    margin: 0 0 16px;
+    color: var(--article-heading);
+    font-size: 18px;
+}
+
+.article-related ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.article-related li {
+    margin: 8px 0;
+}
+
+/* ---------------------------------------------------------
+   15. Previous / Next Navigation
+   --------------------------------------------------------- */
+
+.article-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 48px;
+    padding-top: 25px;
+    border-top: 1px solid var(--article-border);
+}
+
+.article-nav-item {
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--article-border);
+    border-radius: var(--article-radius);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.article-nav-item:hover {
+    border-color: #b7cbe0;
+    background: #f8fafc;
+}
+
+.article-nav-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--article-muted);
+    font-size: 12px;
+}
+
+.article-nav-title {
+    display: block;
+    overflow: hidden;
+    color: var(--article-primary);
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.article-nav-next {
+    text-align: right;
+}
+
+/* ---------------------------------------------------------
+   16. Article Footer
+   --------------------------------------------------------- */
+
+.article-footer {
+    margin-top: 42px;
+    padding-top: 20px;
+    border-top: 1px solid var(--article-border);
+    color: var(--article-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.article-footer a {
+    color: var(--article-link);
+    text-decoration: none;
+}
+
+.article-footer a:hover {
+    text-decoration: underline;
+}
+
+/* ---------------------------------------------------------
+   17. Responsive Design
+   --------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+    .article-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+    }
+
+    .article-sidebar {
+        position: static;
+        max-width: 100%;
+    }
+
+    .article-container {
+        padding-top: 28px;
+    }
+}
+
+@media (max-width: 640px) {
+    .article-container {
+        width: calc(100% - 32px);
+        padding-top: 22px;
+        padding-bottom: 50px;
+    }
+
+    .article-breadcrumb {
+        margin-bottom: 20px;
+        font-size: 12px;
+    }
+
+    .article-header {
+        margin-bottom: 25px;
+        padding-bottom: 22px;
+    }
+
+    .article-title {
+        font-size: 27px;
+        letter-spacing: -0.4px;
+    }
+
+    .article-description {
+        font-size: 15px;
+    }
+
+    .article-content {
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .article-content h2 {
+        margin-top: 38px;
+        font-size: 22px;
+    }
+
+    .article-content h3 {
+        margin-top: 28px;
+        font-size: 18px;
+    }
+
+    .article-content pre {
+        padding: 15px;
+        font-size: 12px;
+    }
+
+    .article-content th,
+    .article-content td {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .article-navigation {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .article-nav-next {
+        text-align: left;
+    }
+
+    .article-sidebar {
+        padding: 16px;
+    }
+}
+
+/* ---------------------------------------------------------
+   18. Print Styles
+   --------------------------------------------------------- */
+
+@media print {
+    .article-sidebar,
+    .article-navigation,
+    .article-related {
+        display: none !important;
+    }
+
+    .article-container {
+        width: 100%;
+        padding: 0;
+    }
+
+    .article-layout {
+        display: block;
+    }
+
+    .article-content {
+        max-width: 100%;
+        color: #000;
+    }
+
+    .article-content a {
+        color: #000;
+        text-decoration: underline;
+    }
+
+    .article-content pre,
+    .article-table-wrapper {
+        break-inside: avoid;
+    }
+}

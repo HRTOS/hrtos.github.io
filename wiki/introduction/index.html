@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>基础概念 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="HRTOS Encyclopedia 基础概念专题，介绍实时系统、RTOS、8051 实时操作系统、HRTOS 以及硬实时系统的基本概念和核心原理。">
+
+    <meta name="keywords"
+          content="HRTOS, 8051, RTOS, 实时操作系统, 实时系统, 硬实时系统, Bare Metal, MCS-51, 嵌入式系统">
+
+    <link rel="canonical" href="https://hrtos.com/wiki/introduction/">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+
+            <a href="../index.html" class="brand">
+                <span class="brand-mark">H</span>
+                <span>
+                    HRTOS
+                    <small>ENCYCLOPEDIA</small>
+                </span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">百科首页</a>
+                <a href="../index.html#topics">知识分类</a>
+                <a href="https://hrtos.com/" target="_blank" rel="noopener">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html" target="_blank" rel="noopener">下载中心</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Category Header -->
+    <section class="category-header">
+        <div class="container">
+
+            <div class="breadcrumb">
+                <a href="../index.html">百科首页</a>
+                <span class="separator">/</span>
+                <span>基础概念</span>
+            </div>
+
+            <div class="category-label">EMBEDDED SYSTEMS & RTOS FUNDAMENTALS</div>
+
+            <h1>基础概念</h1>
+
+            <p>
+                从实时系统的基本定义出发，理解嵌入式操作系统的工作方式、
+                RTOS 的核心特征以及 8051 平台上的实时操作系统。
+                本专题围绕基础理论、系统分类与 HRTOS 项目定位展开，
+                为进一步学习系统架构、内核机制和实时调度建立知识基础。
+            </p>
+
+            <div style="margin-top:18px;">
+                <span class="tag">实时系统</span>
+                <span class="tag">RTOS 基础</span>
+                <span class="tag">8051</span>
+                <span class="tag">HRTOS</span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Main Content -->
+    <main class="page-container">
+
+        <!-- Overview -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>认识嵌入式实时操作系统</h2>
+                    <p>OVERVIEW</p>
+                </div>
+            </div>
+
+            <div class="about-panel">
+
+                <h2>从基础原理理解实时操作系统</h2>
+
+                <p>
+                    嵌入式系统通常需要在有限的处理能力、存储空间和硬件资源下，
+                    完成数据采集、设备控制、通信处理和实时响应等任务。
+                    随着应用复杂度增加，单纯依靠前后台循环结构组织程序，
+                    可能逐渐难以满足任务协作、资源管理和响应时间方面的要求。
+                </p>
+
+                <p>
+                    实时操作系统（RTOS）通过任务管理、调度机制、时间管理和系统资源管理，
+                    为应用程序提供相对统一的软件运行环境。
+                    它不仅关注任务能否完成，也关注任务能否在规定的时间约束内完成。
+                </p>
+
+                <p>
+                    对于 8051 / MCS-51 这类资源受限的微控制器，
+                    实时操作系统需要充分考虑处理器架构、存储器空间、堆栈容量、
+                    中断响应和上下文切换等底层条件。
+                    理解这些基础概念，是认识 8051 RTOS 设计与工程实现的起点。
+                </p>
+
+                <div class="divider"></div>
+
+                <div class="about-links">
+                    <a href="what-is-rtos.html">什么是 RTOS</a>
+                    <a href="what-is-8051-rtos.html">什么是 8051 RTOS</a>
+                    <a href="../architecture/index.html">系统架构</a>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Core Topics -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>核心基础知识</h2>
+                    <p>CORE FUNDAMENTALS</p>
+                </div>
+            </div>
+
+            <div class="category-grid">
+
+                <a href="real-time-system.html" class="category-card">
+                    <div class="category-number">01</div>
+                    <h3>实时系统</h3>
+                    <p>
+                        介绍实时系统的定义、时间约束、响应要求和实时性评价方式，
+                        理解实时系统与普通计算系统之间的区别。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="what-is-rtos.html" class="category-card">
+                    <div class="category-number">02</div>
+                    <h3>什么是 RTOS</h3>
+                    <p>
+                        了解实时操作系统的基本定义、核心功能、任务调度、
+                        时间管理以及系统资源管理机制。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="bare-metal-vs-rtos.html" class="category-card">
+                    <div class="category-number">03</div>
+                    <h3>裸机与 RTOS</h3>
+                    <p>
+                        对比前后台程序结构与实时操作系统的组织方式，
+                        理解两种开发模式在任务管理和系统扩展方面的差异。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="what-is-8051-rtos.html" class="category-card">
+                    <div class="category-number">04</div>
+                    <h3>什么是 8051 RTOS</h3>
+                    <p>
+                        从 MCS-51 微控制器的硬件特点出发，
+                        认识面向 8051 平台设计的实时操作系统及其实现约束。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="what-is-hrtos.html" class="category-card">
+                    <div class="category-number">05</div>
+                    <h3>什么是 HRTOS</h3>
+                    <p>
+                        了解 HRTOS 的项目定位、设计方向、系统组成和主要功能，
+                        认识其面向 8051 平台的工程实践。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="hard-real-time.html" class="category-card">
+                    <div class="category-number">06</div>
+                    <h3>硬实时系统</h3>
+                    <p>
+                        介绍硬实时系统的时间约束、截止期限和确定性要求，
+                        理解硬实时、软实时与实时性能之间的关系。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- Knowledge Structure -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>基础知识体系</h2>
+                    <p>KNOWLEDGE STRUCTURE</p>
+                </div>
+            </div>
+
+            <div class="card">
+
+                <div class="popular-list">
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>实时性与时间约束</h3>
+                            <p>
+                                理解实时系统的核心目标，包括响应时间、执行时间、
+                                截止期限和时间约束等基本概念。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>操作系统与任务管理</h3>
+                            <p>
+                                认识任务、任务状态、任务调度和并发执行等基本机制，
+                                理解操作系统如何组织多个应用任务。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>裸机与操作系统的区别</h3>
+                            <p>
+                                了解前后台结构、轮询执行和基于调度器的任务组织方式，
+                                分析不同软件架构的适用场景。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>8051 平台约束</h3>
+                            <p>
+                                认识 8051 的处理器架构、存储器空间、中断机制和堆栈特点，
+                                理解资源受限平台上的 RTOS 设计条件。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>实时操作系统的核心机制</h3>
+                            <p>
+                                初步认识任务调度、系统时钟、中断处理、事件同步和资源管理，
+                                为深入学习内核机制做好准备。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>HRTOS 工程定位</h3>
+                            <p>
+                                了解 HRTOS 面向 8051 的设计方向，
+                                以及内核、驱动、组件、Shell 和通信功能构成的工程体系。
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Learning Path -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>推荐学习路径</h2>
+                    <p>LEARNING PATH</p>
+                </div>
+            </div>
+
+            <div class="card">
+
+                <div class="popular-list">
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>01 · 理解实时系统</h3>
+                            <p>
+                                从实时系统的定义、时间约束和实时性要求入手，
+                                建立对实时计算基本特征的认识。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>02 · 认识 RTOS</h3>
+                            <p>
+                                学习实时操作系统的基本功能，
+                                理解任务、调度器、系统时钟和资源管理等核心概念。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>03 · 对比裸机与 RTOS</h3>
+                            <p>
+                                通过前后台结构与多任务结构的对比，
+                                理解引入操作系统后程序组织方式的变化。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>04 · 进入 8051 RTOS</h3>
+                            <p>
+                                结合 MCS-51 的硬件架构和资源限制，
+                                理解实时操作系统在 8051 平台上的实现特点。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>05 · 了解 HRTOS</h3>
+                            <p>
+                                通过 HRTOS 的项目介绍了解具体系统的设计定位和功能组成，
+                                再进入架构、内核与工程实践专题。
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Related Topics -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>继续探索</h2>
+                    <p>RELATED KNOWLEDGE</p>
+                </div>
+            </div>
+
+            <div class="article-list">
+
+                <a href="../architecture/index.html" class="article-list-item">
+                    <div>
+                        <h3>系统架构</h3>
+                        <p>了解实时操作系统的整体结构、执行模型、内存模型与系统分层。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../hardware/index.html" class="article-list-item">
+                    <div>
+                        <h3>硬件基础</h3>
+                        <p>学习 MCS-51 处理器架构、存储器空间和 Keil C51 开发环境。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../kernel/index.html" class="article-list-item">
+                    <div>
+                        <h3>内核机制</h3>
+                        <p>深入理解任务管理、事件、消息队列、信号量和资源管理。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../scheduling/index.html" class="article-list-item">
+                    <div>
+                        <h3>任务调度</h3>
+                        <p>学习优先级调度、抢占式调度、上下文切换与快速任务机制。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../interrupt/index.html" class="article-list-item">
+                    <div>
+                        <h3>中断机制</h3>
+                        <p>理解中断响应、优先级、中断嵌套和 ISR 与任务之间的协作。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../engineering/index.html" class="article-list-item">
+                    <div>
+                        <h3>工程实践</h3>
+                        <p>从任务设计、资源规划、堆栈设计到系统集成，学习实际项目开发方法。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- About -->
+        <section class="section">
+
+            <div class="about-panel">
+
+                <h2>从基础理论走向工程实践</h2>
+
+                <p>
+                    基础概念是理解实时操作系统的起点。
+                    掌握实时性、任务、调度和资源管理等基本概念之后，
+                    才能进一步理解操作系统内部的执行机制及其工程实现。
+                </p>
+
+                <p>
+                    HRTOS Encyclopedia 以 8051 / MCS-51 实时操作系统为主要知识背景，
+                    将基础理论、系统架构、内核机制、硬件原理和工程实践组织为相互关联的知识体系，
+                    帮助开发者从概念理解逐步走向实际应用。
+                </p>
+
+                <div class="divider"></div>
+
+                <div class="about-links">
+                    <a href="../index.html">返回百科首页 →</a>
+                    <a href="https://hrtos.com/" target="_blank" rel="noopener">访问 HRTOS 官网 →</a>
+                    <a href="https://hrtos.com/download/index.html" target="_blank" rel="noopener">获取 HRTOS →</a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>8051 / MCS-51 Embedded Real-Time Operating System Knowledge Base</p>
+                <p>Copyright © HRTOS. All Rights Reserved.</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="https://hrtos.com/" target="_blank" rel="noopener">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html" target="_blank" rel="noopener">下载中心</a>
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>

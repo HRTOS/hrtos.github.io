@@ -1,0 +1,737 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内存管理 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 8051 实时操作系统 HRTOS 的内存管理机制，包括存储空间组织、静态与动态内存分配、任务堆栈、内存池及嵌入式系统内存规划。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 内存管理, Memory Management, XDATA, DATA, IDATA, CODE, 内存池, 任务堆栈">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="index.html" class="active">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">内核机制</a>
+            <span>/</span>
+            <span>内存管理</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">内核机制 · Kernel</div>
+                    <h1 class="article-title">内存管理</h1>
+                    <p class="article-description">
+                        理解 8051 实时操作系统中的内存组织、分配与使用方式，
+                        认识任务堆栈、内核数据结构和内存池在嵌入式系统中的作用，
+                        掌握资源受限环境下的内存规划原则。
+                    </p>
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Kernel</span>
+                        <span>·</span>
+                        <span>Memory Management</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 内存管理概述</h2>
+
+                    <p>
+                        内存管理（Memory Management）是操作系统内核的重要组成部分，
+                        负责组织、分配和管理系统运行过程中使用的存储空间。
+                        对于实时操作系统而言，内存管理不仅影响程序的数据存储能力，
+                        还会影响任务执行效率、系统稳定性和实时响应能力。
+                    </p>
+
+                    <p>
+                        与桌面操作系统或大型嵌入式平台不同，
+                        8051 微控制器通常具有较为有限的内部 RAM，
+                        部分型号还需要通过外部数据存储器扩展可用空间。
+                        因此，面向 8051 的 RTOS 必须充分考虑存储空间的类型、
+                        容量、访问方式以及编译器的数据模型。
+                    </p>
+
+                    <p>
+                        HRTOS 面向 8051 / MCS-51 系列微控制器，
+                        内存管理需要与任务控制结构、任务堆栈、内核对象和应用程序数据协同设计。
+                        对于资源受限的目标芯片，合理规划内存比单纯增加内存分配功能更加重要。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        内存管理不仅是分配和释放 RAM，
+                        还包括存储空间划分、内存容量规划、对象生命周期管理
+                        以及对内存使用边界的控制。
+                    </div>
+
+                    <h2 id="memory-space">2. 8051 存储空间组织</h2>
+
+                    <p>
+                        8051 采用具有独立程序存储空间和数据存储空间的存储器组织方式。
+                        不同存储空间具有不同的访问指令、寻址方式和用途。
+                        理解这些区别是进行 8051 内存管理的基础。
+                    </p>
+
+                    <h3>2.1 CODE 程序存储空间</h3>
+
+                    <p>
+                        CODE 用于存储程序代码和常量数据，
+                        通常对应片内或片外程序存储器。
+                        在 Keil C51 中，可以通过 code 关键字指定对象存放在程序存储空间。
+                    </p>
+
+                    <p>
+                        CODE 空间主要承担程序指令和只读数据的存储任务，
+                        一般不能像普通 RAM 一样直接进行数据写入。
+                        其容量通常与芯片的 Flash 或 ROM 配置有关。
+                    </p>
+
+                    <h3>2.2 DATA 内部直接寻址空间</h3>
+
+                    <p>
+                        DATA 是 8051 内部 RAM 中可以直接寻址的区域。
+                        传统 8051 内核通常具有 128 字节内部 RAM，
+                        而部分增强型兼容芯片具有更大的内部 RAM。
+                    </p>
+
+                    <p>
+                        DATA 空间访问效率较高，
+                        适合存放需要频繁访问的变量和部分关键运行数据。
+                        但其容量有限，不能将大量应用缓冲区随意放置在这一空间。
+                    </p>
+
+                    <h3>2.3 IDATA 内部间接寻址空间</h3>
+
+                    <p>
+                        IDATA 表示通过间接寻址访问的内部数据存储空间。
+                        经典 8051 的内部 RAM 中，部分区域可以通过间接寻址访问，
+                        增强型芯片还可能提供额外的内部 RAM。
+                    </p>
+
+                    <p>
+                        IDATA 与 DATA 在经典 8051 的部分地址范围内存在物理存储区域重叠，
+                        它们的区别主要体现在寻址方式上，
+                        而不是简单地代表两块完全独立的 RAM。
+                    </p>
+
+                    <h3>2.4 XDATA 外部数据存储空间</h3>
+
+                    <p>
+                        XDATA 是通过 MOVX 等指令访问的外部数据存储空间。
+                        传统 8051 架构支持较大的外部数据地址空间，
+                        实际可用容量取决于芯片内部扩展 RAM、外部 RAM 和硬件配置。
+                    </p>
+
+                    <p>
+                        对于具有较多 RAM 的增强型 8051 芯片，
+                        XDATA 可以用于存放任务控制信息、通信缓冲区、
+                        内存池和其他较大的运行时数据对象。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>注意：</strong>
+                        逻辑地址空间大小不等于实际可用物理 RAM 容量。
+                        例如，8051 的 XDATA 地址空间可以达到 64 KB，
+                        但具体芯片可能只集成其中一部分。
+                        开发时必须以目标 MCU 的实际存储器配置为准。
+                    </div>
+
+                    <h3>2.5 不同存储空间对比</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>存储空间</th>
+                                <th>主要用途</th>
+                                <th>访问方式</th>
+                                <th>典型特点</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CODE</td>
+                                <td>程序与常量</td>
+                                <td>程序存储器访问</td>
+                                <td>通常只读</td>
+                            </tr>
+                            <tr>
+                                <td>DATA</td>
+                                <td>内部数据</td>
+                                <td>直接寻址</td>
+                                <td>访问效率较高</td>
+                            </tr>
+                            <tr>
+                                <td>IDATA</td>
+                                <td>内部数据</td>
+                                <td>间接寻址</td>
+                                <td>适合间接访问</td>
+                            </tr>
+                            <tr>
+                                <td>XDATA</td>
+                                <td>扩展数据</td>
+                                <td>MOVX 访问</td>
+                                <td>容量相对较大</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        不同存储空间的组织方式与具体芯片、编译器和工程配置有关。
+                        进一步了解相关硬件知识，可参阅
+                        <a href="../hardware/index.html">8051 硬件架构</a>。
+                    </p>
+
+                    <h2 id="memory-management-role">3. 内存管理的主要职责</h2>
+
+                    <p>
+                        在多任务操作系统中，内存管理需要服务于内核和应用程序。
+                        除了保存普通变量，还需要为任务运行和内核对象提供必要的存储空间。
+                    </p>
+
+                    <p>典型的内存管理职责包括：</p>
+
+                    <ul>
+                        <li>管理系统可用的数据存储区域。</li>
+                        <li>规划任务控制结构所占用的内存。</li>
+                        <li>管理任务运行期间使用的堆栈空间。</li>
+                        <li>为消息队列和通信缓冲区提供存储空间。</li>
+                        <li>管理内核资源池及其使用状态。</li>
+                        <li>控制内存分配范围，避免不同对象之间发生冲突。</li>
+                        <li>分析内存容量和资源使用边界。</li>
+                    </ul>
+
+                    <p>
+                        在资源较少的 8051 系统中，
+                        内存管理通常需要与编译器存储模型、任务数量配置和硬件 RAM 容量共同考虑。
+                    </p>
+
+                    <h2 id="static-allocation">4. 静态内存分配</h2>
+
+                    <p>
+                        静态内存分配（Static Allocation）是指在程序编译或链接阶段，
+                        就确定变量及数据对象的存储空间。
+                        这类对象通常具有明确的存储位置和生命周期。
+                    </p>
+
+                    <p>
+                        对于资源受限的单片机系统，
+                        静态分配是一种常见且容易进行容量分析的内存组织方式。
+                    </p>
+
+                    <h3>4.1 静态分配的特点</h3>
+
+                    <ul>
+                        <li>内存占用通常可以在编译和链接阶段分析。</li>
+                        <li>运行期间不需要执行通用内存分配算法。</li>
+                        <li>不会因为频繁分配和释放而产生堆碎片。</li>
+                        <li>适合数量和容量能够提前确定的数据对象。</li>
+                        <li>对系统运行时内存管理开销要求较低。</li>
+                    </ul>
+
+                    <h3>4.2 静态分配的适用场景</h3>
+
+                    <p>
+                        在 HRTOS 及其他 8051 嵌入式工程中，
+                        以下对象可以根据实际需求采用静态存储方式：
+                    </p>
+
+                    <ul>
+                        <li>固定数量的任务控制信息。</li>
+                        <li>固定容量的任务堆栈。</li>
+                        <li>通信模块的接收与发送缓冲区。</li>
+                        <li>固定数量的消息队列控制结构。</li>
+                        <li>系统状态和配置数据。</li>
+                    </ul>
+
+                    <div class="callout callout-info">
+                        <strong>工程建议：</strong>
+                        对于数量固定、容量明确的内核对象，
+                        优先考虑静态分配。
+                        这样可以使内存占用更加容易预测，
+                        也有利于进行系统容量评估。
+                    </div>
+
+                    <h2 id="dynamic-allocation">5. 动态内存分配</h2>
+
+                    <p>
+                        动态内存分配（Dynamic Allocation）是指程序在运行过程中，
+                        根据实际需要申请和释放内存空间。
+                        常见的通用动态分配接口包括 malloc 和 free。
+                    </p>
+
+                    <p>
+                        动态分配可以提高内存使用的灵活性，
+                        但同时也会引入额外的管理开销和不确定性。
+                        对于具有严格实时性要求的嵌入式系统，
+                        需要谨慎选择动态内存分配策略。
+                    </p>
+
+                    <h3>5.1 动态分配的优点</h3>
+
+                    <ul>
+                        <li>可以根据运行时需求申请存储空间。</li>
+                        <li>不必为所有对象预先分配最大容量。</li>
+                        <li>适合对象数量或生命周期具有变化的应用场景。</li>
+                        <li>能够提高部分内存区域的复用率。</li>
+                    </ul>
+
+                    <h3>5.2 动态分配的潜在问题</h3>
+
+                    <ul>
+                        <li>分配和释放操作可能产生额外执行时间。</li>
+                        <li>频繁分配和释放可能产生内存碎片。</li>
+                        <li>内存不足时可能出现分配失败。</li>
+                        <li>错误释放可能造成内存破坏。</li>
+                        <li>对象生命周期管理不当可能引发内存泄漏。</li>
+                        <li>分配时间和内存状态可能随运行过程发生变化。</li>
+                    </ul>
+
+                    <p>
+                        对于实时系统，动态内存分配是否适用，
+                        不能仅根据其功能是否方便来判断，
+                        还需要分析最坏执行时间、分配失败行为和内存碎片风险。
+                    </p>
+
+                    <h2 id="memory-pool">6. 内存池管理</h2>
+
+                    <p>
+                        内存池（Memory Pool）是一种预先划定存储区域，
+                        再通过专门管理机制分配和回收内存对象的方法。
+                        与通用堆分配相比，内存池可以使用更加简单和可控的管理策略。
+                    </p>
+
+                    <p>
+                        在嵌入式实时系统中，
+                        内存池通常用于管理固定大小的数据块，
+                        例如消息对象、数据缓冲区和其他具有固定容量的资源。
+                    </p>
+
+                    <h3>6.1 内存池的基本结构</h3>
+
+                    <figure>
+                        <pre class="code-block">┌────────────────────────────────────┐
+│             内存池区域             │
+├────────────────────────────────────┤
+│                                    │
+│  ┌────────┐  ┌────────┐  ┌────────┐│
+│  │ Block 0│  │ Block 1│  │ Block 2││
+│  └────────┘  └────────┘  └────────┘│
+│                                    │
+│  ┌────────┐  ┌────────┐  ┌────────┐│
+│  │ Block 3│  │ Block 4│  │ Block 5││
+│  └────────┘  └────────┘  └────────┘│
+│                                    │
+├────────────────────────────────────┤
+│            管理信息                 │
+│                                    │
+│  空闲块状态 / 已分配块状态          │
+│  可用块数量 / 分配管理信息          │
+└────────────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：固定大小内存池的逻辑结构示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图展示的是通用内存池的逻辑结构，
+                        并不代表 HRTOS 内部实际采用的数据结构或具体分配算法。
+                    </p>
+
+                    <h3>6.2 内存池的优点</h3>
+
+                    <ul>
+                        <li>可以预先确定内存池的总容量。</li>
+                        <li>固定大小对象的分配与回收可以采用简单算法。</li>
+                        <li>避免通用堆管理中不同大小内存块之间的外部碎片问题。</li>
+                        <li>便于统计剩余资源数量。</li>
+                        <li>有利于分析系统资源使用上限。</li>
+                    </ul>
+
+                    <h3>6.3 内存池的限制</h3>
+
+                    <p>
+                        固定大小内存池也存在一定局限。
+                        如果申请对象的大小差异较大，
+                        可能出现内部空间浪费。
+                        同时，内存池的容量有限，
+                        当所有数据块均被占用时，新的申请仍然可能失败。
+                    </p>
+
+                    <p>
+                        因此，内存池设计需要根据对象大小、数量上限和生命周期进行规划。
+                    </p>
+
+                    <h2 id="task-stack">7. 任务堆栈管理</h2>
+
+                    <p>
+                        任务堆栈（Task Stack）是多任务操作系统中非常重要的内存组成部分。
+                        每个任务在执行过程中都可能使用堆栈保存局部变量、
+                        函数调用返回地址以及相关运行状态。
+                    </p>
+
+                    <p>
+                        在 8051 系统中，硬件堆栈由堆栈指针 SP 管理，
+                        主要位于内部数据存储空间。
+                        函数调用、中断响应和上下文切换都会影响堆栈使用情况。
+                    </p>
+
+                    <h3>7.1 堆栈的主要用途</h3>
+
+                    <ul>
+                        <li>保存函数调用的返回地址。</li>
+                        <li>保存部分临时数据和局部变量。</li>
+                        <li>支持中断服务程序的执行。</li>
+                        <li>保存任务切换所需的上下文信息。</li>
+                        <li>支持函数嵌套调用。</li>
+                    </ul>
+
+                    <h3>7.2 堆栈空间规划</h3>
+
+                    <p>
+                        任务堆栈大小需要根据任务的实际执行路径进行评估。
+                        如果堆栈空间不足，可能发生堆栈溢出，
+                        进而覆盖其他数据或破坏程序运行状态。
+                    </p>
+
+                    <p>堆栈容量评估需要考虑：</p>
+
+                    <ul>
+                        <li>函数调用层级。</li>
+                        <li>函数参数及局部变量的使用情况。</li>
+                        <li>中断服务程序的嵌套深度。</li>
+                        <li>任务上下文保存所需要的空间。</li>
+                        <li>编译器生成的临时数据和寄存器保存开销。</li>
+                    </ul>
+
+                    <div class="callout callout-warning">
+                        <strong>重要提醒：</strong>
+                        经典 8051 的硬件堆栈位于内部 RAM，
+                        不能直接将 XDATA 当作普通硬件堆栈使用。
+                        具体任务堆栈组织方式需要结合内核实现和编译器环境判断。
+                    </div>
+
+                    <p>
+                        关于堆栈规划和使用边界，
+                        可进一步参阅
+                        <a href="../engineering/stack-design.html">堆栈设计</a>。
+                    </p>
+
+                    <h2 id="kernel-memory">8. HRTOS 内核内存规划</h2>
+
+                    <p>
+                        HRTOS 面向 8051 平台，
+                        内核运行所需要的内存必须与目标芯片的实际 RAM 容量相匹配。
+                        任务数量、内核对象数量和应用程序数据都会影响系统内存使用。
+                    </p>
+
+                    <p>
+                        在 HRTOS 的完整版本配置中，
+                        XDATA 是重要的数据存储资源。
+                        完整运行环境要求至少具备 1 KB XDATA，
+                        同时程序 CODE 空间要求至少 8 KB。
+                        具体可用容量还需要结合芯片和工程配置确认。
+                    </p>
+
+                    <h3>8.1 内核数据空间</h3>
+
+                    <p>
+                        内核数据空间用于保存操作系统运行所需的信息，
+                        例如任务管理信息、调度相关状态和其他内核控制数据。
+                        这些数据需要在系统运行期间保持有效。
+                    </p>
+
+                    <h3>8.2 任务资源</h3>
+
+                    <p>
+                        任务数量越多，通常需要维护的任务管理信息也越多。
+                        同时，任务运行还会消耗相应的堆栈和应用数据空间。
+                        因此，任务数量不能只根据调度器的最大配置确定，
+                        还需要考虑整体内存预算。
+                    </p>
+
+                    <h3>8.3 通信与同步对象</h3>
+
+                    <p>
+                        消息队列、邮箱、事件和其他同步对象需要占用一定的内存资源。
+                        对于具有固定数量限制的内核对象，
+                        应当根据实际应用需求进行配置，
+                        避免不必要的资源预留。
+                    </p>
+
+                    <h3>8.4 HRTOS 资源配置示例</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>配置项目</th>
+                                <th>示例值</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>OS_PROCESS_MAX</td>
+                                <td>16</td>
+                                <td>普通任务数量配置</td>
+                            </tr>
+                            <tr>
+                                <td>OS_FAST_TASK_MAX</td>
+                                <td>2</td>
+                                <td>快速任务数量配置</td>
+                            </tr>
+                            <tr>
+                                <td>OS_SCHED_LEVEL_MAX</td>
+                                <td>10</td>
+                                <td>调度优先级层级配置</td>
+                            </tr>
+                            <tr>
+                                <td>资源数量上限</td>
+                                <td>6</td>
+                                <td>示例配置中的资源数量限制</td>
+                            </tr>
+                            <tr>
+                                <td>消息队列数量</td>
+                                <td>3</td>
+                                <td>示例配置中的消息队列数量限制</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        上述数值用于说明 HRTOS 配置与内存规划之间的关系，
+                        不代表所有版本、所有目标芯片和所有工程都必须使用相同配置。
+                        实际配置应以对应版本的配置头文件和 API 文档为准。
+                    </p>
+
+                    <h2 id="memory-protection">9. 内存安全与常见问题</h2>
+
+                    <p>
+                        在没有复杂内存保护单元的 8051 微控制器中，
+                        内存访问错误可能直接影响其他变量、内核控制结构或程序运行状态。
+                        因此，应用程序需要特别注意内存使用边界。
+                    </p>
+
+                    <h3>9.1 数组越界</h3>
+
+                    <p>
+                        数组访问超出定义范围时，
+                        可能覆盖相邻变量或其他数据结构。
+                        对于消息缓冲区和通信接收数组，
+                        应当进行长度检查。
+                    </p>
+
+                    <h3>9.2 堆栈溢出</h3>
+
+                    <p>
+                        函数嵌套过深、中断占用空间过大或堆栈配置不足，
+                        都可能导致堆栈溢出。
+                        应结合编译器生成的代码和实际运行情况进行分析。
+                    </p>
+
+                    <h3>9.3 非法指针访问</h3>
+
+                    <p>
+                        错误指针、未初始化指针以及生命周期已经结束的对象引用，
+                        都可能造成非法内存访问。
+                        在嵌入式系统中，这类问题往往不容易通过普通运行结果直接发现。
+                    </p>
+
+                    <h3>9.4 内存区域冲突</h3>
+
+                    <p>
+                        如果工程中的变量、堆栈、内存池和内核数据结构
+                        没有明确划分使用范围，
+                        可能出现不同对象占用相同存储区域的问题。
+                        应结合链接器配置文件、编译器内存模型和芯片存储器布局进行检查。
+                    </p>
+
+                    <h2 id="planning">10. 8051 系统内存规划原则</h2>
+
+                    <p>
+                        对于 8051 RTOS 工程，
+                        内存规划应当从芯片实际资源出发，
+                        结合操作系统配置和应用程序需求建立清晰的容量预算。
+                    </p>
+
+                    <h3>10.1 明确存储空间用途</h3>
+
+                    <p>
+                        根据访问方式和数据生命周期，
+                        合理选择 CODE、DATA、IDATA 和 XDATA。
+                        不要仅根据变量大小决定存储位置，
+                        还需要考虑访问效率和编译器的存储空间限制。
+                    </p>
+
+                    <h3>10.2 控制任务数量</h3>
+
+                    <p>
+                        任务数量应当与实际功能需求相匹配。
+                        过多的任务会增加内核管理信息和其他运行资源开销，
+                        但任务数量过少也可能导致程序职责划分不清晰。
+                    </p>
+
+                    <h3>10.3 为关键对象预留空间</h3>
+
+                    <p>
+                        对任务堆栈、通信缓冲区和内核资源，
+                        应当提前确定容量上限。
+                        对关键任务还应当保留必要的安全余量。
+                    </p>
+
+                    <h3>10.4 统计实际内存占用</h3>
+
+                    <p>
+                        应结合 Keil C51 编译和链接报告，
+                        检查各存储空间的使用情况。
+                        同时需要关注运行时堆栈使用和应用程序动态数据需求，
+                        不能只根据程序编译成功就判断内存配置合理。
+                    </p>
+
+                    <h3>10.5 避免不必要的动态分配</h3>
+
+                    <p>
+                        对于容量固定的系统对象，
+                        优先采用静态分配或固定资源池。
+                        对于确实需要动态管理的对象，
+                        应当明确分配失败处理方式和最大资源使用量。
+                    </p>
+
+                    <h2 id="summary">11. 小结</h2>
+
+                    <p>
+                        内存管理是 8051 实时操作系统的重要基础。
+                        由于 MCS-51 具有独特的存储空间组织方式，
+                        内核和应用程序必须合理利用 CODE、DATA、IDATA 和 XDATA 等不同区域。
+                    </p>
+
+                    <p>
+                        静态分配、动态分配和内存池各有适用场景。
+                        对于资源有限且强调运行行为可预测性的嵌入式系统，
+                        明确内存容量、对象生命周期和分配边界尤为重要。
+                    </p>
+
+                    <p>
+                        在 HRTOS 工程中，
+                        内存规划需要结合任务数量、任务堆栈、
+                        内核控制结构和通信对象等因素进行整体设计。
+                        只有充分理解目标芯片的实际存储资源，
+                        才能建立稳定可靠的多任务运行环境。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">内核机制：RTOS 内核服务与管理机制</a></li>
+                        <li><a href="task-management.html">任务管理：任务创建与状态控制</a></li>
+                        <li><a href="resource-management.html">资源管理：内核资源的组织与使用</a></li>
+                        <li><a href="message-queue.html">消息队列：任务间消息传递</a></li>
+                        <li><a href="../architecture/memory-model.html">内存模型：8051 存储空间组织</a></li>
+                        <li><a href="../hardware/8051-memory-space.html">8051 存储空间：MCS-51 存储器架构</a></li>
+                        <li><a href="../hardware/xdata-memory.html">XDATA：外部数据存储空间</a></li>
+                        <li><a href="../engineering/stack-design.html">堆栈设计：任务堆栈规划与分析</a></li>
+                        <li><a href="../engineering/resource-planning.html">资源规划：嵌入式系统容量分析</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的内核机制知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回内核机制</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 内存管理概述</a>
+                        <a href="#memory-space">2. 8051 存储空间组织</a>
+                        <a href="#memory-management-role">3. 内存管理的主要职责</a>
+                        <a href="#static-allocation">4. 静态内存分配</a>
+                        <a href="#dynamic-allocation">5. 动态内存分配</a>
+                        <a href="#memory-pool">6. 内存池管理</a>
+                        <a href="#task-stack">7. 任务堆栈管理</a>
+                        <a href="#kernel-memory">8. HRTOS 内核内存规划</a>
+                        <a href="#memory-protection">9. 内存安全与常见问题</a>
+                        <a href="#planning">10. 8051 系统内存规划原则</a>
+                        <a href="#summary">11. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="task-management.html">任务管理</a></li>
+                        <li><a href="resource-management.html">资源管理</a></li>
+                        <li><a href="message-queue.html">消息队列</a></li>
+                        <li><a href="../architecture/memory-model.html">内存模型</a></li>
+                        <li><a href="../engineering/stack-design.html">堆栈设计</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">内核机制</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

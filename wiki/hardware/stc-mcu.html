@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>STC 单片机 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 STC 单片机的硬件架构、8051 兼容特性、存储器组织、定时器、中断系统和开发环境，以及 STC MCU 在 HRTOS 8051 实时操作系统中的应用。">
+    <meta name="keywords" content="HRTOS, STC MCU, STC单片机, 8051, MCS-51, STC12, STC15, STC8, Keil C51, 8051 RTOS">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">硬件平台</a>
+            <span>/</span>
+            <span>STC 单片机</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">硬件平台 · Hardware</div>
+
+                    <h1 class="article-title">STC 单片机</h1>
+
+                    <p class="article-description">
+                        了解 STC 系列微控制器的硬件架构、8051 兼容特性和片上外设，
+                        掌握 STC MCU 在嵌入式实时操作系统开发中的硬件适配、
+                        资源规划与工程配置方法。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Hardware</span>
+                        <span>·</span>
+                        <span>STC Microcontroller</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. STC 单片机概述</h2>
+
+                    <p>
+                        STC 单片机是国内嵌入式开发中较为常见的微控制器产品系列，
+                        其中包含大量兼容或衍生自 8051 / MCS-51 架构的 MCU 型号。
+                        这类芯片通常集成 CPU、程序存储器、数据存储器、
+                        定时器、中断控制和通用输入输出等硬件资源。
+                    </p>
+
+                    <p>
+                        相比早期经典 8051 芯片，现代 STC MCU 在处理器执行速度、
+                        存储器容量、片上外设和系统时钟配置等方面提供了更多选择。
+                        不同系列和型号之间的硬件配置可能存在明显差异。
+                    </p>
+
+                    <p>
+                        对于 8051 嵌入式开发者而言，STC MCU 提供了从传统 51 单片机
+                        向更高性能 8051 兼容平台迁移的硬件选择。
+                        在此基础上，可以继续使用熟悉的 C51 开发方式，
+                        构建包含驱动、任务管理和实时调度的嵌入式应用。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        STC 是微控制器产品系列，而不是单一固定的硬件架构。
+                        选型和软件适配必须以具体芯片型号的数据手册、
+                        用户手册及官方技术资料为依据。
+                    </div>
+
+                    <h2 id="product-families">2. STC MCU 产品系列</h2>
+
+                    <p>
+                        STC 提供了多个面向不同应用需求的微控制器系列。
+                        不同系列在 CPU 内核、存储器容量、外设数量、
+                        工作频率和封装形式等方面具有不同特点。
+                    </p>
+
+                    <p>常见的 8051 相关产品系列包括：</p>
+
+                    <ul>
+                        <li>
+                            <strong>STC89 系列：</strong>
+                            经典 8051 兼容单片机，适合传统控制应用和基础嵌入式学习。
+                        </li>
+                        <li>
+                            <strong>STC12 系列：</strong>
+                            在传统 8051 架构基础上提供增强型处理能力及片上外设。
+                        </li>
+                        <li>
+                            <strong>STC15 系列：</strong>
+                            面向多种嵌入式控制场景，提供不同的存储器和外设配置。
+                        </li>
+                        <li>
+                            <strong>STC8 系列：</strong>
+                            提供较丰富的片上资源和更高的系统性能，
+                            适合对处理能力和外设集成度有更高要求的应用。
+                        </li>
+                    </ul>
+
+                    <p>
+                        上述系列仅用于说明常见产品分类，
+                        并不意味着所有型号都具有相同的指令执行速度、
+                        存储器结构或外设功能。
+                    </p>
+
+                    <p>
+                        在 HRTOS 项目中，STC12C5A60S2 和 STC8H8U64K
+                        是具有实际开发与测试背景的平台。
+                        具体芯片的资源配置和运行能力应分别评估。
+                    </p>
+
+                    <h2 id="architecture">3. STC 与 8051 架构</h2>
+
+                    <p>
+                        许多 STC MCU 基于 8051 / MCS-51 兼容架构或其增强实现。
+                        这使得传统 8051 软件开发经验在相应平台上仍然具有参考价值。
+                    </p>
+
+                    <p>
+                        典型的 8051 体系结构包含 CPU、程序存储器、
+                        数据存储器、特殊功能寄存器和片上外设等部分。
+                        CPU 通过指令执行和寄存器访问完成程序运行与硬件控制。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────────────┐
+│             STC MCU                  │
+│                                      │
+│  ┌────────────────────────────────┐  │
+│  │          8051 CPU Core          │  │
+│  │                                │  │
+│  │  ALU   A/B   PSW   DPTR   SP   │  │
+│  └───────────────┬────────────────┘  │
+│                  │                   │
+│  ┌───────────────┼────────────────┐  │
+│  │               │                │  │
+│  ▼               ▼                ▼  │
+│ ┌────────┐  ┌──────────┐  ┌────────┐ │
+│ │ CODE   │  │ DATA RAM │  │  SFR   │ │
+│ │ Memory │  │          │  │        │ │
+│ └────────┘  └──────────┘  └────────┘ │
+│                                      │
+│  ┌──────────┐ ┌──────────┐ ┌────────┐│
+│  │ Timers   │ │ Interrupt│ │  UART  ││
+│  │          │ │ Control  │ │        ││
+│  └──────────┘ └──────────┘ └────────┘│
+│                                      │
+│  ┌──────────┐ ┌──────────┐ ┌────────┐│
+│  │ GPIO     │ │  SPI/I2C │ │ Other  ││
+│  │          │ │          │ │ Periph.││
+│  └──────────┘ └──────────┘ └────────┘│
+└──────────────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：STC 8051 兼容微控制器的典型功能结构示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图为通用逻辑结构示意，并不代表所有 STC 芯片
+                        都具有图中列出的全部外设。
+                        实际资源应以具体型号的硬件手册为准。
+                    </p>
+
+                    <p>
+                        对于运行在 STC MCU 上的 RTOS，
+                        CPU 寄存器、堆栈、程序存储器和数据存储器
+                        是内核运行的重要硬件基础。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="mcs51-architecture.html">MCS-51 架构</a>、
+                        <a href="8051-memory-space.html">8051 存储空间</a>。
+                    </p>
+
+                    <h2 id="cpu-performance">4. CPU 性能与指令执行</h2>
+
+                    <p>
+                        STC 不同系列和型号在 CPU 执行速度方面存在差异。
+                        部分型号采用增强型 8051 内核，
+                        在指令执行效率和最高工作频率方面相较传统 8051 有明显提升。
+                    </p>
+
+                    <p>
+                        传统 8051 的机器周期和指令执行方式与现代增强型 8051
+                        可能存在不同。部分增强型芯片采用 1T 或其他改进的指令执行结构，
+                        不能简单地将传统 12T 8051 的时间计算方式直接套用。
+                    </p>
+
+                    <p>
+                        对于 RTOS，CPU 性能不仅影响应用任务的执行速度，
+                        也会影响任务调度、中断响应和上下文切换等内核操作。
+                    </p>
+
+                    <p>评估 CPU 性能时应重点关注：</p>
+
+                    <ul>
+                        <li>芯片实际工作频率。</li>
+                        <li>内核指令执行周期。</li>
+                        <li>常用指令的执行时间。</li>
+                        <li>函数调用和返回开销。</li>
+                        <li>中断进入与退出开销。</li>
+                        <li>任务上下文保存与恢复时间。</li>
+                    </ul>
+
+                    <p>
+                        不能仅根据标称主频判断实时性能。
+                        应通过实际程序测量关键代码路径的执行时间，
+                        并结合芯片手册进行分析。
+                    </p>
+
+                    <h2 id="memory">5. 存储器资源</h2>
+
+                    <p>
+                        存储器是 STC MCU 硬件选型和 RTOS 运行能力评估的重要因素。
+                        不同芯片在程序存储器、内部 RAM 和扩展数据存储空间方面
+                        具有不同的配置。
+                    </p>
+
+                    <h3>5.1 程序存储器</h3>
+
+                    <p>
+                        程序存储器用于保存程序代码、常量和其他只读数据。
+                        STC MCU 通常集成 Flash 程序存储器，
+                        具体容量取决于芯片型号。
+                    </p>
+
+                    <p>
+                        对于 Keil C51 项目，
+                        CODE 空间中的程序代码和常量需要结合编译器存储模型进行规划。
+                    </p>
+
+                    <h3>5.2 内部数据存储器</h3>
+
+                    <p>
+                        内部 RAM 用于保存变量、寄存器组、位寻址数据和堆栈等内容。
+                        8051 的内部数据存储器具有特定的地址空间和访问规则。
+                    </p>
+
+                    <p>
+                        在 RTOS 应用中，任务堆栈、内核变量和临时数据
+                        都可能占用内部数据存储空间。
+                        合理规划内部 RAM 对系统稳定运行非常重要。
+                    </p>
+
+                    <h3>5.3 扩展数据存储器</h3>
+
+                    <p>
+                        部分 STC MCU 提供片上扩展 XDATA 或兼容外部数据存储器访问的资源。
+                        这类存储空间可以用于保存较大的内核数据结构、
+                        消息缓冲区和应用数据。
+                    </p>
+
+                    <p>
+                        对于需要较多数据存储空间的 HRTOS 应用，
+                        XDATA 容量是重要的芯片选型指标。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>HRTOS 平台要求：</strong>
+                        HRTOS 完整版本的参考资源条件为 XDATA 不少于 1 KB、
+                        CODE 不少于 8 KB。具体应用还应为任务堆栈、
+                        通信对象和应用数据预留足够空间。
+                    </div>
+
+                    <p>
+                        相关内容：
+                        <a href="8051-memory-space.html">8051 存储空间</a>、
+                        <a href="code-memory.html">CODE 存储器</a>、
+                        <a href="idata-memory.html">IDATA 存储器</a>、
+                        <a href="xdata-memory.html">XDATA 存储器</a>。
+                    </p>
+
+                    <h2 id="timers">6. 定时器资源</h2>
+
+                    <p>
+                        定时器是 STC MCU 中的重要片上外设，
+                        可以用于时间测量、周期性中断、脉冲计数和通信时序控制。
+                    </p>
+
+                    <p>
+                        在 RTOS 系统中，定时器通常承担系统时基的硬件来源。
+                        内核通过定时器中断维护系统时间，
+                        并根据时间条件执行任务延时和超时处理。
+                    </p>
+
+                    <p>定时器配置需要考虑：</p>
+
+                    <ul>
+                        <li>定时器数量和可用工作模式。</li>
+                        <li>定时器时钟源。</li>
+                        <li>计数器位宽。</li>
+                        <li>重装载机制。</li>
+                        <li>中断优先级。</li>
+                        <li>是否与其他外设驱动共享硬件资源。</li>
+                    </ul>
+
+                    <p>
+                        对于 HRTOS，系统时基定时器应当进行明确规划。
+                        如果应用程序同时需要使用多个硬件定时器，
+                        应避免与内核时基发生资源冲突。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../kernel/time-management.html">时间管理</a>、
+                        <a href="../scheduling/time-tick.html">系统时钟节拍</a>。
+                    </p>
+
+                    <h2 id="interrupts">7. 中断系统</h2>
+
+                    <p>
+                        中断系统用于处理外部事件和内部硬件事件。
+                        当定时器、串口或其他外设产生中断请求时，
+                        CPU 根据中断控制配置转入相应的中断服务程序。
+                    </p>
+
+                    <p>
+                        STC 不同型号在中断源数量、中断优先级、
+                        扩展中断功能及相关寄存器方面可能有所区别。
+                    </p>
+
+                    <p>
+                        在 HRTOS 应用中，中断系统与任务调度密切相关。
+                        中断服务程序负责处理需要快速响应的硬件事件，
+                        而较复杂的业务逻辑可以交由任务完成。
+                    </p>
+
+                    <p>中断系统设计需要关注：</p>
+
+                    <ul>
+                        <li>芯片支持的中断源。</li>
+                        <li>中断优先级配置。</li>
+                        <li>中断响应时间。</li>
+                        <li>中断服务程序的执行长度。</li>
+                        <li>中断嵌套行为。</li>
+                        <li>中断与任务之间的数据共享。</li>
+                    </ul>
+
+                    <p>
+                        应避免在中断服务程序中执行不必要的长时间操作，
+                        以减少对系统实时响应能力的影响。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../interrupt/index.html">中断机制</a>、
+                        <a href="../interrupt/interrupt-priority.html">中断优先级</a>、
+                        <a href="../interrupt/isr-and-task.html">中断与任务</a>。
+                    </p>
+
+                    <h2 id="clock">8. 系统时钟与工作频率</h2>
+
+                    <p>
+                        STC MCU 通常支持多种时钟配置方式。
+                        根据具体型号，系统时钟可能来自内部振荡器、
+                        外部晶振或其他时钟输入源。
+                    </p>
+
+                    <p>
+                        系统时钟不仅决定 CPU 的运行速度，
+                        还可能影响定时器计数、串口波特率和其他外设的工作时序。
+                    </p>
+
+                    <p>
+                        对于实时操作系统，
+                        时钟频率是计算任务执行时间和系统时基的重要参数。
+                        如果实际时钟频率与软件配置不一致，
+                        可能造成延时误差、通信异常和周期任务运行偏差。
+                    </p>
+
+                    <p>工程配置时需要确认：</p>
+
+                    <ul>
+                        <li>实际时钟源及其频率。</li>
+                        <li>CPU 时钟分频配置。</li>
+                        <li>定时器输入时钟。</li>
+                        <li>串口波特率计算参数。</li>
+                        <li>系统时基的实际中断周期。</li>
+                    </ul>
+
+                    <p>
+                        HRTOS 的性能测试应记录具体芯片型号、
+                        实际工作频率及相关时钟配置，
+                        使测量结果具有可重复性。
+                    </p>
+
+                    <h2 id="peripherals">9. 片上外设与应用接口</h2>
+
+                    <p>
+                        STC MCU 集成了多种常见外设，
+                        可以直接连接传感器、显示设备、通信模块和执行器。
+                        不同型号的外设组合和引脚复用能力可能不同。
+                    </p>
+
+                    <p>常见外设类型包括：</p>
+
+                    <ul>
+                        <li><strong>GPIO：</strong>通用数字输入输出。</li>
+                        <li><strong>UART：</strong>异步串行通信。</li>
+                        <li><strong>SPI：</strong>串行外设通信接口。</li>
+                        <li><strong>I²C：</strong>双线串行通信接口。</li>
+                        <li><strong>ADC：</strong>模拟信号采集。</li>
+                        <li><strong>PWM：</strong>脉冲宽度调制输出。</li>
+                        <li><strong>Timer：</strong>定时与计数功能。</li>
+                    </ul>
+
+                    <p>
+                        外设是否存在、具体通道数量和工作方式，
+                        都应以目标芯片的数据手册为准。
+                    </p>
+
+                    <p>
+                        在 HRTOS 应用中，可以将不同外设封装为独立驱动模块，
+                        由应用任务调用驱动接口完成设备操作。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../ecosystem/device-driver.html">设备驱动</a>、
+                        <a href="../ecosystem/sensor-driver.html">传感器驱动</a>。
+                    </p>
+
+                    <h2 id="development-environment">10. 开发环境与工具链</h2>
+
+                    <p>
+                        STC 8051 MCU 的软件开发通常需要结合芯片型号、
+                        编译器、下载工具和调试工具进行。
+                        对于传统 C51 开发项目，Keil C51 是常见的开发环境之一。
+                    </p>
+
+                    <h3>10.1 Keil C51</h3>
+
+                    <p>
+                        Keil C51 是面向 8051 系列微控制器的 C 语言开发工具链。
+                        它提供源代码编辑、编译、链接和工程管理等功能。
+                    </p>
+
+                    <p>
+                        在 HRTOS 开发中，Keil C51 用于组织应用程序、
+                        编译任务代码并生成目标程序。
+                        工程需要根据目标芯片配置正确的存储器模型和编译选项。
+                    </p>
+
+                    <h3>10.2 STC 下载工具</h3>
+
+                    <p>
+                        STC MCU 通常通过相应的串口下载工具进行程序烧录。
+                        开发过程中需要根据芯片型号和硬件连接配置下载参数。
+                    </p>
+
+                    <h3>10.3 调试与测试</h3>
+
+                    <p>
+                        对于实时系统项目，除了基本的编译和下载，
+                        还需要通过串口输出、GPIO 测量和逻辑分析仪等方式
+                        检查系统运行情况。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="keil-c51.html">Keil C51</a>、
+                        <a href="../engineering/debugging.html">系统调试</a>。
+                    </p>
+
+                    <h2 id="hrtos-platform">11. STC MCU 与 HRTOS</h2>
+
+                    <p>
+                        HRTOS 是面向 8051 / MCS-51 微控制器的实时操作系统。
+                        STC 系列芯片提供了适合这类操作系统运行的硬件平台，
+                        可以利用其 CPU、存储器、定时器和中断资源实现多任务管理。
+                    </p>
+
+                    <p>
+                        HRTOS 的实际运行能力与目标 STC 芯片的存储器配置、
+                        指令执行能力和硬件资源有关。
+                        在移植或部署之前，应确认芯片是否满足系统的基本资源要求。
+                    </p>
+
+                    <h3>11.1 STC12C5A60S2</h3>
+
+                    <p>
+                        STC12C5A60S2 是 HRTOS 实际开发与性能测试中使用的平台之一。
+                        在相关测试环境中，采用 11.0592 MHz 系统时钟配置，
+                        用于验证任务调度、上下文切换和中断响应等关键机制。
+                    </p>
+
+                    <p>
+                        该平台的测试数据可用于分析 HRTOS 在相应硬件环境下的运行表现，
+                        但不能直接代表所有 STC 芯片或所有工作频率下的性能。
+                    </p>
+
+                    <h3>11.2 STC8H8U64K</h3>
+
+                    <p>
+                        STC8H8U64K 是 HRTOS 压力测试中使用的平台之一。
+                        相关测试用于观察系统在持续运行和较高任务负载条件下的稳定性。
+                    </p>
+
+                    <p>
+                        测试记录包含长时间运行、任务调度和大量测试轮次等内容，
+                        用于辅助验证内核在目标硬件上的运行可靠性。
+                    </p>
+
+                    <h3>11.3 HRTOS 硬件适配</h3>
+
+                    <p>
+                        在 STC MCU 上运行 HRTOS，
+                        需要根据目标芯片配置系统时钟、定时器和中断相关资源，
+                        并确认编译器与存储器模型符合工程要求。
+                    </p>
+
+                    <p>主要适配工作包括：</p>
+
+                    <ul>
+                        <li>确认 CPU 指令集及兼容性。</li>
+                        <li>确认 CODE 和 XDATA 容量。</li>
+                        <li>规划任务堆栈和内核数据空间。</li>
+                        <li>配置系统时基定时器。</li>
+                        <li>配置中断优先级和中断处理方式。</li>
+                        <li>验证任务切换与系统时间管理。</li>
+                        <li>开展长时间运行和压力测试。</li>
+                    </ul>
+
+                    <div class="callout callout-info">
+                        <strong>工程建议：</strong>
+                        不要仅根据 STC 系列名称判断 HRTOS 兼容性。
+                        应以具体型号的存储器容量、硬件资源、
+                        编译器支持情况和实际测试结果作为判断依据。
+                    </div>
+
+                    <h2 id="selection">12. STC MCU 选型建议</h2>
+
+                    <p>
+                        在选择用于 HRTOS 的 STC MCU 时，
+                        应从系统资源、应用需求和长期维护等多个方面进行评估。
+                    </p>
+
+                    <h3>12.1 存储器容量</h3>
+
+                    <p>
+                        优先确认芯片的 CODE、内部 RAM 和 XDATA 资源。
+                        如果应用需要多个任务、消息队列和较多驱动模块，
+                        应为内核和应用程序预留充足的存储空间。
+                    </p>
+
+                    <h3>12.2 CPU 性能</h3>
+
+                    <p>
+                        根据任务数量、任务执行时间和中断响应要求，
+                        评估 CPU 的实际处理能力。
+                        对于时间敏感的应用，应进行实际测量。
+                    </p>
+
+                    <h3>12.3 定时器与中断</h3>
+
+                    <p>
+                        确认目标芯片是否具有足够的定时器资源，
+                        并能够满足系统时基和应用外设的需求。
+                    </p>
+
+                    <h3>12.4 外设需求</h3>
+
+                    <p>
+                        根据产品所需的串口、ADC、PWM、SPI 和 I²C 等接口，
+                        选择具备相应外设的芯片。
+                        同时检查引脚复用是否影响实际电路设计。
+                    </p>
+
+                    <h3>12.5 工程可维护性</h3>
+
+                    <p>
+                        除了硬件性能，还需要考虑芯片供货、
+                        开发工具支持、技术资料完整性以及后续维护成本。
+                    </p>
+
+                    <h2 id="engineering">13. STC 平台工程实践</h2>
+
+                    <p>
+                        在实际项目中，建议将芯片硬件配置、
+                        内核配置和应用层功能分开管理。
+                        这样可以降低硬件变化对任务逻辑的影响，
+                        也有利于不同 STC 型号之间的软件适配。
+                    </p>
+
+                    <p>一个典型的工程组织方式可以包含：</p>
+
+                    <ul>
+                        <li><strong>BSP：</strong>芯片底层初始化和硬件配置。</li>
+                        <li><strong>Drivers：</strong>外设驱动和设备访问接口。</li>
+                        <li><strong>Kernel：</strong>HRTOS 内核库及相关配置。</li>
+                        <li><strong>Components：</strong>可复用的软件组件。</li>
+                        <li><strong>Application：</strong>任务入口和业务逻辑。</li>
+                    </ul>
+
+                    <p>
+                        对于使用预编译内核库的项目，
+                        还需要确保头文件、库文件和目标芯片配置保持一致。
+                        涉及内存布局或底层移植配置时，应遵循对应版本的正式文档。
+                    </p>
+
+                    <p>
+                        工程结构和系统资源规划可进一步参阅：
+                        <a href="../engineering/project-structure.html">项目结构</a>、
+                        <a href="../engineering/resource-planning.html">资源规划</a>、
+                        <a href="../engineering/system-integration.html">系统集成</a>。
+                    </p>
+
+                    <h2 id="summary">14. 小结</h2>
+
+                    <p>
+                        STC MCU 为 8051 嵌入式开发提供了丰富的芯片型号和硬件资源。
+                        通过增强型处理器内核、片上存储器和集成外设，
+                        STC 系列能够满足多种嵌入式控制应用的需求。
+                    </p>
+
+                    <p>
+                        对于 HRTOS，STC MCU 不仅是程序运行的硬件载体，
+                        也是任务调度、系统时基、中断处理和资源管理等机制的基础。
+                    </p>
+
+                    <p>
+                        在实际选型和工程部署中，
+                        应重点评估芯片的存储器容量、CPU 性能、
+                        定时器资源、中断能力和开发工具支持情况。
+                        最终兼容性和实时性能应通过目标硬件上的实际测试确认。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">硬件平台：8051 硬件知识索引</a></li>
+                        <li><a href="mcs51-architecture.html">MCS-51 架构：8051 处理器体系结构</a></li>
+                        <li><a href="8051-memory-space.html">8051 存储空间：存储器组织与访问</a></li>
+                        <li><a href="code-memory.html">CODE 存储器：程序存储空间</a></li>
+                        <li><a href="xdata-memory.html">XDATA 存储器：扩展数据空间</a></li>
+                        <li><a href="keil-c51.html">Keil C51：8051 软件开发工具链</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构：HRTOS 内部功能组织</a></li>
+                        <li><a href="../performance/index.html">性能分析：实时性能测试与验证</a></li>
+                        <li><a href="../engineering/system-integration.html">系统集成：HRTOS 工程部署</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的硬件平台知识分类，
+                        用于介绍 STC 微控制器及其在 8051 实时操作系统开发中的应用。
+                    </p>
+                    <p>
+                        <a href="index.html">返回硬件平台</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. STC 单片机概述</a>
+                        <a href="#product-families">2. STC 产品系列</a>
+                        <a href="#architecture">3. 8051 架构</a>
+                        <a href="#cpu-performance">4. CPU 性能</a>
+                        <a href="#memory">5. 存储器资源</a>
+                        <a href="#timers">6. 定时器资源</a>
+                        <a href="#interrupts">7. 中断系统</a>
+                        <a href="#clock">8. 系统时钟</a>
+                        <a href="#peripherals">9. 片上外设</a>
+                        <a href="#development-environment">10. 开发环境</a>
+                        <a href="#hrtos-platform">11. STC 与 HRTOS</a>
+                        <a href="#selection">12. STC MCU 选型</a>
+                        <a href="#engineering">13. 工程实践</a>
+                        <a href="#summary">14. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="mcs51-architecture.html">MCS-51 架构</a></li>
+                        <li><a href="8051-memory-space.html">8051 存储空间</a></li>
+                        <li><a href="keil-c51.html">Keil C51</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构</a></li>
+                        <li><a href="../kernel/time-management.html">时间管理</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">硬件平台</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

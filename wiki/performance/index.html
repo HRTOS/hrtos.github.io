@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>性能分析 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="HRTOS Encyclopedia 性能分析专题，介绍 8051 实时操作系统的实时性能、上下文切换测量、中断响应、基准测试和压力测试方法。">
+
+    <meta name="keywords"
+          content="HRTOS, 8051, RTOS, 性能分析, 实时性能, 上下文切换, 中断响应, Benchmark, Stress Testing, 实时性测试">
+
+    <link rel="canonical" href="https://hrtos.com/wiki/performance/">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+
+            <a href="../index.html" class="brand">
+                <span class="brand-mark">H</span>
+                <span>
+                    HRTOS
+                    <small>ENCYCLOPEDIA</small>
+                </span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">百科首页</a>
+                <a href="../index.html#topics">知识分类</a>
+                <a href="https://hrtos.com/" target="_blank" rel="noopener">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html" target="_blank" rel="noopener">下载中心</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Category Header -->
+    <section class="category-header">
+        <div class="container">
+
+            <div class="breadcrumb">
+                <a href="../index.html">百科首页</a>
+                <span class="separator">/</span>
+                <span>性能分析</span>
+            </div>
+
+            <div class="category-label">REAL-TIME PERFORMANCE & BENCHMARKING</div>
+
+            <h1>性能分析</h1>
+
+            <p>
+                从可测量的数据出发，理解实时操作系统的运行效率与响应能力。
+                本专题围绕实时性能、上下文切换、中断响应、基准测试和压力测试展开，
+                介绍嵌入式 RTOS 的性能评价指标、测试方法与工程分析思路。
+            </p>
+
+            <div style="margin-top:18px;">
+                <span class="tag">实时性能</span>
+                <span class="tag">性能测量</span>
+                <span class="tag">基准测试</span>
+                <span class="tag">压力测试</span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Main Content -->
+    <main class="page-container">
+
+        <!-- Overview -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>认识实时性能分析</h2>
+                    <p>OVERVIEW</p>
+                </div>
+            </div>
+
+            <div class="about-panel">
+
+                <h2>性能需要通过测量与验证来评价</h2>
+
+                <p>
+                    实时操作系统的性能不仅体现在任务执行速度上，
+                    还包括任务切换开销、中断响应时间、调度延迟、资源占用和长期运行稳定性。
+                    对于嵌入式系统而言，这些指标直接影响应用程序的响应能力和系统运行效率。
+                </p>
+
+                <p>
+                    性能分析需要建立明确的测试条件和测量方法。
+                    处理器频率、编译器优化、存储器布局、任务优先级、
+                    中断负载和系统配置等因素，都可能影响最终测量结果。
+                    因此，性能数据必须结合具体硬件平台与测试环境进行理解。
+                </p>
+
+                <p>
+                    对于 8051 实时操作系统，处理器资源相对有限，
+                    上下文切换、中断处理和内核服务所消耗的时间尤其值得关注。
+                    通过基准测试和压力测试，可以分析系统的运行特征，
+                    为系统配置、应用设计和性能优化提供依据。
+                </p>
+
+                <div class="divider"></div>
+
+                <div class="about-links">
+                    <a href="../architecture/execution-model.html">系统执行模型</a>
+                    <a href="../scheduling/context-switch.html">上下文切换</a>
+                    <a href="../interrupt/interrupt-latency.html">中断响应机制</a>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Core Topics -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>性能分析专题</h2>
+                    <p>PERFORMANCE ANALYSIS TOPICS</p>
+                </div>
+            </div>
+
+            <div class="category-grid">
+
+                <a href="real-time-performance.html" class="category-card">
+                    <div class="category-number">01</div>
+                    <h3>实时性能</h3>
+                    <p>
+                        介绍实时系统的性能评价维度，
+                        理解响应时间、执行时间、调度延迟和时间确定性等指标。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="context-switch-measurement.html" class="category-card">
+                    <div class="category-number">02</div>
+                    <h3>上下文切换测量</h3>
+                    <p>
+                        介绍任务上下文切换的测量思路与测试方法，
+                        分析上下文保存、恢复和调度过程的时间开销。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="interrupt-response.html" class="category-card">
+                    <div class="category-number">03</div>
+                    <h3>中断响应性能</h3>
+                    <p>
+                        了解中断响应时间及其影响因素，
+                        分析中断入口、处理过程和任务协作带来的时间开销。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="benchmark.html" class="category-card">
+                    <div class="category-number">04</div>
+                    <h3>基准测试</h3>
+                    <p>
+                        学习通过标准化测试场景评价系统性能，
+                        理解测试指标、测试条件和数据对比方法。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+                <a href="stress-testing.html" class="category-card">
+                    <div class="category-number">05</div>
+                    <h3>压力测试</h3>
+                    <p>
+                        介绍高负载和长时间运行条件下的系统测试，
+                        检查任务调度、资源使用和系统稳定性。
+                    </p>
+                    <span class="category-more">阅读文章 →</span>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- Performance Metrics -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>核心性能指标</h2>
+                    <p>KEY PERFORMANCE METRICS</p>
+                </div>
+            </div>
+
+            <div class="card">
+
+                <div class="popular-list">
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>任务切换开销</h3>
+                            <p>
+                                衡量处理器从一个任务切换到另一个任务所需的时间，
+                                通常涉及上下文保存、任务选择和上下文恢复等过程。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>中断响应时间</h3>
+                            <p>
+                                衡量外部或内部中断事件发生后，
+                                处理器开始执行相应中断服务程序所经历的时间。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>调度延迟</h3>
+                            <p>
+                                反映任务满足运行条件后，到实际获得处理器执行机会之间的时间间隔。
+                                具体测量范围需要根据调度机制和测试定义确定。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>处理器负载</h3>
+                            <p>
+                                反映处理器在指定测量周期内用于执行任务和系统处理的时间比例，
+                                可用于分析系统负载水平和剩余处理能力。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>存储器资源占用</h3>
+                            <p>
+                                包括 CODE、DATA、IDATA、XDATA 等存储资源的使用情况，
+                                用于评估内核和应用程序对有限存储空间的需求。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>长期运行稳定性</h3>
+                            <p>
+                                通过长时间运行和重复测试，
+                                观察任务调度、资源管理和系统状态是否持续保持正常。
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Testing Methodology -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>性能测试方法</h2>
+                    <p>TESTING METHODOLOGY</p>
+                </div>
+            </div>
+
+            <div class="about-panel">
+
+                <h2>建立可重复的测试条件</h2>
+
+                <p>
+                    有效的性能测试需要明确测试对象、测试环境、测量起止点和统计方法。
+                    例如，测量任务切换时间时，需要明确计时从哪个执行节点开始，
+                    在哪个节点结束，以及是否包含调度器执行时间。
+                </p>
+
+                <p>
+                    在 8051 平台上，可以结合定时器、GPIO 翻转和外部逻辑分析设备等方式，
+                    对关键执行路径进行测量。
+                    不同测量手段具有不同的精度、侵入性和适用范围，
+                    测量工具本身带来的额外开销也应纳入分析。
+                </p>
+
+                <p>
+                    对于需要长期运行的系统，还应设计持续负载、重复任务切换、
+                    多任务并发和资源反复申请释放等测试场景，
+                    以观察系统在不同运行条件下的行为。
+                </p>
+
+                <div class="divider"></div>
+
+                <div class="about-links">
+                    <a href="benchmark.html">基准测试</a>
+                    <a href="context-switch-measurement.html">上下文切换测量</a>
+                    <a href="stress-testing.html">压力测试</a>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Testing Process -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>性能测试流程</h2>
+                    <p>PERFORMANCE TESTING PROCESS</p>
+                </div>
+            </div>
+
+            <div class="card">
+
+                <div class="popular-list">
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>01 · 明确测试目标</h3>
+                            <p>
+                                确定需要评价的性能指标，例如任务切换时间、
+                                中断响应时间、处理器负载或长期运行稳定性。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>02 · 固定测试环境</h3>
+                            <p>
+                                记录 MCU 型号、时钟频率、编译器版本、编译优化选项、
+                                系统配置和测试程序版本。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>03 · 设计测量方法</h3>
+                            <p>
+                                确定计时方式、测量起止位置、测试次数和数据采集方法，
+                                尽量降低测试过程对被测系统的影响。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>04 · 执行测试并记录数据</h3>
+                            <p>
+                                在相同条件下重复测试，
+                                记录测量结果和异常现象，避免只依据单次数据作出结论。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="popular-item">
+                        <div>
+                            <h3>05 · 分析结果并验证</h3>
+                            <p>
+                                分析平均值、最大值、最小值和波动范围，
+                                结合测试条件判断结果的适用范围，并通过复测验证。
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HRTOS Performance -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>HRTOS 性能验证</h2>
+                    <p>HRTOS PERFORMANCE VALIDATION</p>
+                </div>
+            </div>
+
+            <div class="about-panel">
+
+                <h2>从测试数据理解系统运行特征</h2>
+
+                <p>
+                    对 HRTOS 这类面向 8051 平台的实时操作系统，
+                    性能评价需要结合具体 MCU、时钟频率、编译环境和系统配置。
+                    任务切换、中断响应、事件等待和系统负载等指标，
+                    可以帮助开发者理解内核在目标硬件上的实际运行表现。
+                </p>
+
+                <p>
+                    性能报告应同时说明测试平台、测试条件、测量方法和数据统计方式。
+                    不同平台、不同编译配置下获得的结果不应直接等同，
+                    单一性能指标也不能替代对系统整体实时行为的评价。
+                </p>
+
+                <p>
+                    性能测试与压力测试相互补充：
+                    前者侧重于测量具体运行指标，后者侧重于观察复杂负载和长期运行条件下的系统行为。
+                    两者结合，能够为内核优化和工程应用提供更完整的验证依据。
+                </p>
+
+                <div class="divider"></div>
+
+                <div class="about-links">
+                    <a href="../architecture/index.html">系统架构</a>
+                    <a href="../scheduling/index.html">任务调度</a>
+                    <a href="../engineering/index.html">工程实践</a>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Related Topics -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>相关知识领域</h2>
+                    <p>RELATED KNOWLEDGE</p>
+                </div>
+            </div>
+
+            <div class="article-list">
+
+                <a href="../architecture/index.html" class="article-list-item">
+                    <div>
+                        <h3>系统架构</h3>
+                        <p>了解系统执行模型、内核架构、内存模型和系统资源组织方式。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../scheduling/index.html" class="article-list-item">
+                    <div>
+                        <h3>任务调度</h3>
+                        <p>理解优先级调度、抢占机制、快速任务和上下文切换。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../interrupt/index.html" class="article-list-item">
+                    <div>
+                        <h3>中断机制</h3>
+                        <p>学习中断优先级、中断延迟、嵌套中断和 ISR 处理机制。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../kernel/index.html" class="article-list-item">
+                    <div>
+                        <h3>内核机制</h3>
+                        <p>了解任务管理、事件同步、消息通信和系统资源管理。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../engineering/index.html" class="article-list-item">
+                    <div>
+                        <h3>工程实践</h3>
+                        <p>学习任务设计、堆栈设计、资源规划和系统集成。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+                <a href="../hardware/index.html" class="article-list-item">
+                    <div>
+                        <h3>硬件基础</h3>
+                        <p>认识 8051 处理器架构、存储器空间和开发工具链。</p>
+                    </div>
+                    <span>进入专题 →</span>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- About -->
+        <section class="section">
+
+            <div class="about-panel">
+
+                <h2>用数据验证实时系统</h2>
+
+                <p>
+                    实时操作系统的性能不能仅凭功能描述或主观感受判断。
+                    通过明确的测试条件、可重复的测量方法和完整的数据记录，
+                    才能更加客观地分析系统的执行效率、响应能力和运行稳定性。
+                </p>
+
+                <p>
+                    HRTOS Encyclopedia 将性能分析作为 8051 实时操作系统知识体系的重要组成部分，
+                    帮助开发者从原理理解走向实际测量，
+                    并通过测试结果指导系统配置、应用设计和工程优化。
+                </p>
+
+                <div class="divider"></div>
+
+                <div class="about-links">
+                    <a href="../index.html">返回百科首页 →</a>
+                    <a href="https://hrtos.com/" target="_blank" rel="noopener">访问 HRTOS 官网 →</a>
+                    <a href="https://hrtos.com/download/index.html" target="_blank" rel="noopener">获取 HRTOS →</a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>8051 / MCS-51 Embedded Real-Time Operating System Knowledge Base</p>
+                <p>Copyright © HRTOS. All Rights Reserved.</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="https://hrtos.com/" target="_blank" rel="noopener">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html" target="_blank" rel="noopener">下载中心</a>
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,815 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>嵌套中断 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 8051 微控制器的嵌套中断机制，包括中断优先级、硬件响应、ISR 嵌套执行、堆栈管理以及 HRTOS 的中断处理策略。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 嵌套中断, Nested Interrupt, ISR, 中断优先级, 中断堆栈, 实时操作系统">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="index.html" class="active">中断机制</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">中断机制</a>
+            <span>/</span>
+            <span>嵌套中断</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">中断机制 · Interrupt</div>
+
+                    <h1 class="article-title">嵌套中断</h1>
+
+                    <p class="article-description">
+                        理解 8051 微控制器中断嵌套的工作原理，
+                        掌握不同优先级中断之间的抢占关系、堆栈管理方式，
+                        以及嵌套中断对实时系统响应能力和内核调度的影响。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Interrupt</span>
+                        <span>·</span>
+                        <span>Nested Interrupt</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 嵌套中断概述</h2>
+
+                    <p>
+                        嵌套中断（Nested Interrupt）是指处理器正在执行某个中断服务程序（ISR）
+                        时，又接收到另一个满足抢占条件的中断请求，
+                        处理器暂停当前 ISR，转而执行新的中断服务程序。
+                    </p>
+
+                    <p>
+                        当高优先级中断处理完成后，处理器通过中断返回指令恢复此前被打断的执行环境，
+                        继续执行原来的中断服务程序。
+                    </p>
+
+                    <p>
+                        嵌套中断使系统能够在处理某个中断事件时，
+                        仍然及时响应优先级更高的关键事件。
+                        这对于具有多个实时外设和不同响应时限的嵌入式系统具有重要意义。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        嵌套中断本质上是一种中断抢占机制。
+                        是否允许新的中断打断当前 ISR，取决于处理器的中断优先级规则、
+                        全局中断允许状态以及具体中断控制器的实现。
+                    </div>
+
+                    <h2 id="basic-principle">2. 嵌套中断的基本原理</h2>
+
+                    <p>
+                        在支持优先级嵌套的处理器中，中断控制器会根据中断源的优先级
+                        和当前正在执行的中断级别，判断新的中断请求是否可以获得处理器执行权。
+                    </p>
+
+                    <p>
+                        如果新请求具有更高的抢占优先级，并且中断允许条件满足，
+                        处理器就可以暂停当前 ISR，进入新的中断服务程序。
+                    </p>
+
+                    <p>一个典型的嵌套过程如下：</p>
+
+                    <figure>
+                        <pre class="code-block">主程序开始执行
+      |
+      v
+低优先级中断发生
+      |
+      v
+进入低优先级 ISR
+      |
+      | 低优先级 ISR 正在执行
+      |
+      v
+高优先级中断发生
+      |
+      v
+暂停低优先级 ISR
+      |
+      v
+进入高优先级 ISR
+      |
+      v
+高优先级 ISR 执行完成
+      |
+      v
+执行 RETI 返回
+      |
+      v
+恢复低优先级 ISR
+      |
+      v
+低优先级 ISR 执行完成
+      |
+      v
+返回主程序</pre>
+                        <figcaption>
+                            图 1：高优先级中断抢占低优先级中断的执行过程
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        需要注意，嵌套并不意味着多个 ISR 在处理器上同时执行。
+                        对于单核 8051 微控制器，任何时刻 CPU 仍然只执行一条指令。
+                        嵌套只是通过中断抢占和执行现场恢复实现多个中断服务程序的分层执行。
+                    </p>
+
+                    <h2 id="priority">3. 8051 中断优先级与嵌套</h2>
+
+                    <p>
+                        标准 MCS-51 架构通过中断优先级控制机制管理中断请求。
+                        经典 8051 通常提供两个硬件中断优先级：
+                        高优先级和低优先级。
+                    </p>
+
+                    <p>
+                        中断优先级通常由中断优先级寄存器 IP 中对应的控制位配置。
+                        当多个中断请求同时满足条件时，处理器根据优先级规则和内部仲裁顺序
+                        决定响应对象。
+                    </p>
+
+                    <h3>3.1 高低优先级关系</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>当前执行状态</th>
+                                <th>新中断优先级</th>
+                                <th>是否允许抢占</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>主程序</td>
+                                <td>低优先级</td>
+                                <td>满足条件时允许</td>
+                            </tr>
+                            <tr>
+                                <td>主程序</td>
+                                <td>高优先级</td>
+                                <td>满足条件时允许</td>
+                            </tr>
+                            <tr>
+                                <td>低优先级 ISR</td>
+                                <td>高优先级</td>
+                                <td>允许</td>
+                            </tr>
+                            <tr>
+                                <td>低优先级 ISR</td>
+                                <td>低优先级</td>
+                                <td>不允许</td>
+                            </tr>
+                            <tr>
+                                <td>高优先级 ISR</td>
+                                <td>低优先级</td>
+                                <td>不允许</td>
+                            </tr>
+                            <tr>
+                                <td>高优先级 ISR</td>
+                                <td>高优先级</td>
+                                <td>不允许</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        在经典 8051 的两级优先级机制下，
+                        高优先级中断可以抢占低优先级中断，
+                        但同级中断之间不会通过这种硬件优先级机制相互抢占。
+                    </p>
+
+                    <h3>3.2 中断优先级配置</h3>
+
+                    <p>
+                        经典 8051 通常使用 IP 寄存器中的优先级控制位配置中断源。
+                        例如，可以将外部中断 0 设置为高优先级，
+                        将定时器 0 中断设置为低优先级。
+                    </p>
+
+                    <pre class="code-block">/* 经典 8051 示例：设置中断优先级 */
+
+IP |= 0x01;     /* 外部中断 0 设置为高优先级 */
+
+IP &= ~0x02;    /* 定时器 0 设置为低优先级 */</pre>
+
+                    <p>
+                        上述代码仅用于说明经典 8051 的优先级配置思路。
+                        实际工程中需要结合芯片型号、寄存器定义和编译器环境进行配置。
+                        增强型 8051 芯片可能提供更多优先级级别或扩展中断控制功能。
+                    </p>
+
+                    <p>
+                        关于优先级的详细概念，可参阅
+                        <a href="interrupt-priority.html">中断优先级</a>。
+                    </p>
+
+                    <h2 id="hardware-mechanism">4. 8051 硬件嵌套机制</h2>
+
+                    <p>
+                        经典 8051 的中断响应机制依赖中断允许控制、优先级配置
+                        和处理器内部的中断状态管理。
+                    </p>
+
+                    <p>发生中断时，处理器通常需要完成以下操作：</p>
+
+                    <ol>
+                        <li>识别满足响应条件的中断请求。</li>
+                        <li>根据当前中断状态和优先级进行仲裁。</li>
+                        <li>暂停当前执行流程。</li>
+                        <li>保存中断返回所需的程序执行位置。</li>
+                        <li>转入对应的中断服务程序。</li>
+                        <li>执行中断服务程序中的处理逻辑。</li>
+                        <li>通过 RETI 指令结束中断服务并恢复原执行流程。</li>
+                    </ol>
+
+                    <p>
+                        对于经典 8051，硬件在中断响应时自动保存程序计数器 PC，
+                        但不会自动保存所有通用寄存器、累加器和其他运行状态。
+                        如果 ISR 使用了需要保护的寄存器，
+                        必须由软件根据调用约定和实际使用情况进行保存与恢复。
+                    </p>
+
+                    <p>
+                        此外，8051 的硬件堆栈用于保存中断返回地址以及软件显式压入的现场数据。
+                        多层嵌套会增加堆栈使用量，因此必须提前规划堆栈容量。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>注意：</strong>
+                        中断嵌套深度增加时，堆栈消耗也会增加。
+                        如果堆栈空间不足，可能破坏返回地址、局部数据或其他运行状态，
+                        导致程序异常甚至系统失控。
+                    </div>
+
+                    <h2 id="stack">5. 嵌套中断与堆栈管理</h2>
+
+                    <p>
+                        堆栈管理是嵌套中断设计中非常重要的一部分。
+                        每次中断响应都可能向硬件堆栈压入返回地址，
+                        ISR 内部的 PUSH 操作以及函数调用也可能继续增加堆栈使用量。
+                    </p>
+
+                    <p>
+                        当高优先级中断抢占低优先级 ISR 时，
+                        低优先级 ISR 尚未执行完成，其返回地址和已保存的现场仍然保留在堆栈中。
+                        高优先级 ISR 又会在此基础上使用额外的堆栈空间。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">          堆栈增长方向
+                |
+                v
+
+        +-------------------+
+        | 高优先级 ISR 数据  |
+        +-------------------+
+        | 高优先级返回地址   |
+        +-------------------+
+        | 低优先级 ISR 数据  |
+        +-------------------+
+        | 低优先级返回地址   |
+        +-------------------+
+        | 原程序调用现场     |
+        +-------------------+
+
+        以上仅为逻辑示意，
+        实际地址和布局取决于具体实现。</pre>
+                        <figcaption>
+                            图 2：嵌套中断期间的堆栈内容示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        实际堆栈使用量不仅取决于嵌套层数，
+                        还取决于每个 ISR 的寄存器保护策略、函数调用深度和局部变量使用情况。
+                    </p>
+
+                    <h3>5.1 堆栈容量规划</h3>
+
+                    <p>工程设计中应重点考虑以下因素：</p>
+
+                    <ul>
+                        <li>主程序可能达到的最大调用深度。</li>
+                        <li>每个 ISR 保存的寄存器数量。</li>
+                        <li>ISR 内部函数调用产生的额外堆栈开销。</li>
+                        <li>可能发生的最大中断嵌套层数。</li>
+                        <li>编译器生成代码所使用的临时堆栈空间。</li>
+                        <li>芯片内部 RAM 和可用扩展 RAM 的实际配置。</li>
+                    </ul>
+
+                    <p>
+                        可以通过最坏情况分析估算堆栈需求，
+                        并结合压力测试、堆栈填充检测和运行时监测进行验证。
+                    </p>
+
+                    <h2 id="isr-design">6. 嵌套中断的 ISR 设计</h2>
+
+                    <p>
+                        ISR 的设计质量会直接影响嵌套中断的响应效率和系统稳定性。
+                        由于 ISR 可能被更高优先级中断抢占，
+                        因此应尽量减少不必要的执行操作。
+                    </p>
+
+                    <h3>6.1 保持 ISR 简短</h3>
+
+                    <p>
+                        中断服务程序应优先完成必要的硬件状态处理，
+                        例如读取中断状态、清除中断标志、保存关键数据或更新事件标记。
+                    </p>
+
+                    <p>
+                        数据处理、协议解析和复杂计算等操作，
+                        在允许的情况下可以转移到普通任务中完成。
+                    </p>
+
+                    <h3>6.2 合理设置优先级</h3>
+
+                    <p>
+                        优先级应根据外部事件的响应时限和重要程度确定，
+                        而不是简单地将所有中断都设置为最高优先级。
+                    </p>
+
+                    <p>
+                        高优先级中断执行时间过长，会延迟其他低优先级中断的处理，
+                        甚至影响系统其他实时任务的运行。
+                    </p>
+
+                    <h3>6.3 避免复杂函数调用</h3>
+
+                    <p>
+                        ISR 中应谨慎使用具有较深调用层次的函数，
+                        特别是涉及动态内存、阻塞等待或复杂资源访问的操作。
+                    </p>
+
+                    <p>
+                        在 8051 这类资源受限的平台上，
+                        函数调用和寄存器保护还可能带来额外的堆栈及执行时间开销。
+                    </p>
+
+                    <h3>6.4 保护共享数据</h3>
+
+                    <p>
+                        当不同优先级的 ISR 访问相同变量或缓冲区时，
+                        需要考虑访问过程是否可能被抢占。
+                    </p>
+
+                    <p>
+                        对于多字节数据、复合结构和读写过程较长的数据对象，
+                        应根据处理器指令特性设计必要的保护机制。
+                        不能仅因为变量声明为 volatile，就认为所有并发访问都是安全的。
+                    </p>
+
+                    <h2 id="rtos-relation">7. 嵌套中断与 RTOS 内核</h2>
+
+                    <p>
+                        在 RTOS 中，中断不仅负责响应外部硬件事件，
+                        还可能通过事件通知、信号量释放或其他机制影响任务运行状态。
+                    </p>
+
+                    <p>
+                        但是，中断服务程序与普通任务属于不同的执行环境。
+                        ISR 通常运行在中断上下文中，而任务运行在内核管理的任务上下文中。
+                    </p>
+
+                    <p>
+                        两者在执行权限、调用接口、堆栈使用以及调度行为方面存在差异。
+                        因此，RTOS 必须明确规定中断服务程序可以使用哪些内核接口。
+                    </p>
+
+                    <h3>7.1 中断上下文与任务上下文</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>比较项目</th>
+                                <th>中断上下文</th>
+                                <th>任务上下文</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>执行入口</td>
+                                <td>硬件中断向量</td>
+                                <td>任务入口函数</td>
+                            </tr>
+                            <tr>
+                                <td>执行触发</td>
+                                <td>硬件中断请求</td>
+                                <td>内核调度</td>
+                            </tr>
+                            <tr>
+                                <td>执行控制</td>
+                                <td>中断控制器和 CPU</td>
+                                <td>内核调度器</td>
+                            </tr>
+                            <tr>
+                                <td>执行时间</td>
+                                <td>应尽量短</td>
+                                <td>由任务逻辑决定</td>
+                            </tr>
+                            <tr>
+                                <td>阻塞等待</td>
+                                <td>通常不允许</td>
+                                <td>可根据 API 语义等待</td>
+                            </tr>
+                            <tr>
+                                <td>任务切换</td>
+                                <td>受内核中断规则约束</td>
+                                <td>由调度机制管理</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>7.2 嵌套 ISR 与内核调度</h3>
+
+                    <p>
+                        当一个 ISR 被更高优先级 ISR 抢占时，
+                        处理器实际上仍然处于中断处理流程之中。
+                        此时如果允许每一级 ISR 随意调用内核调度接口，
+                        就可能造成任务切换时机混乱。
+                    </p>
+
+                    <p>
+                        例如，低优先级 ISR 正在更新内核事件状态，
+                        尚未完成必要的现场处理时，高优先级 ISR 又尝试触发任务调度。
+                        如果内核没有明确的嵌套中断管理规则，
+                        就可能出现内核数据状态不一致或执行上下文错误。
+                    </p>
+
+                    <p>
+                        因此，RTOS 通常需要明确区分普通 ISR、
+                        嵌套 ISR 和任务调度之间的关系。
+                    </p>
+
+                    <h2 id="hrtos-policy">8. HRTOS 的嵌套中断处理策略</h2>
+
+                    <p>
+                        HRTOS 面向 8051 / MCS-51 微控制器构建，
+                        在中断处理和任务调度之间需要建立明确的执行边界。
+                    </p>
+
+                    <p>
+                        HRTOS 的内核优先级模型包含普通任务、快速任务、
+                        中断服务程序以及嵌套中断等不同执行级别。
+                        其逻辑优先级定义如下：
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>优先级</th>
+                                <th>执行类型</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>0</td>
+                                <td>IDLE</td>
+                                <td>空闲任务</td>
+                            </tr>
+                            <tr>
+                                <td>1～7</td>
+                                <td>普通任务</td>
+                                <td>常规任务执行级别</td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td>快速任务</td>
+                                <td>快速任务执行级别</td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td>ISR</td>
+                                <td>中断服务程序执行级别</td>
+                            </tr>
+                            <tr>
+                                <td>10</td>
+                                <td>Nested ISR</td>
+                                <td>嵌套中断执行级别</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        上述数值表示 HRTOS 内部的逻辑优先级划分，
+                        不应直接等同于经典 8051 硬件 IP 寄存器中的优先级位。
+                        硬件优先级与内核执行级别属于不同层面的概念。
+                    </p>
+
+                    <h3>8.1 嵌套中断的调度边界</h3>
+
+                    <p>
+                        HRTOS 对嵌套中断执行过程设置了明确的内核调度边界：
+                        嵌套 ISR 不参与任务调度，也不应在嵌套中断上下文中执行
+                        会唤醒任务或触发任务切换的内核操作。
+                    </p>
+
+                    <p>
+                        这意味着，嵌套中断主要承担高优先级硬件事件的快速处理职责，
+                        而任务状态管理和任务调度应当在符合内核规则的执行上下文中完成。
+                    </p>
+
+                    <h3>8.2 推荐的处理方式</h3>
+
+                    <p>
+                        对于需要在嵌套 ISR 中处理的事件，
+                        建议优先完成必要的硬件操作，并将需要进一步处理的信息
+                        保存到适当的数据结构中。
+                    </p>
+
+                    <p>
+                        后续由符合 HRTOS 内核规则的中断处理流程或普通任务
+                        完成数据处理、事件通知和业务逻辑。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">        硬件中断请求
+              |
+              v
+        进入普通 ISR
+              |
+              v
+        必要的中断处理
+              |
+              +----------------------+
+              |                      |
+              v                      v
+       高优先级中断发生         普通 ISR 继续执行
+              |
+              v
+        进入嵌套 ISR
+              |
+              v
+        快速硬件事件处理
+              |
+              v
+        返回普通 ISR
+              |
+              v
+        完成允许的内核处理
+              |
+              v
+        任务调度（符合条件时）
+              |
+              v
+        普通任务运行</pre>
+                        <figcaption>
+                            图 3：HRTOS 嵌套中断与任务调度边界示意图
+                        </figcaption>
+                    </figure>
+
+                    <div class="callout callout-warning">
+                        <strong>重要说明：</strong>
+                        不要将嵌套 ISR 当作普通任务或普通 ISR 使用。
+                        嵌套中断中不应执行可能引发任务唤醒、阻塞等待或调度切换的操作。
+                        具体接口限制应以对应版本的 HRTOS API 文档为准。
+                    </div>
+
+                    <h2 id="design">9. 嵌套中断的工程设计原则</h2>
+
+                    <p>
+                        嵌套中断能够提高关键事件的响应能力，
+                        但同时也会增加系统执行路径和资源管理的复杂度。
+                        在实际工程中，应根据应用需求决定是否启用嵌套中断。
+                    </p>
+
+                    <h3>9.1 只为关键事件设置高优先级</h3>
+
+                    <p>
+                        只有具有明确响应时限要求的关键事件，
+                        才应考虑使用更高的硬件中断优先级。
+                        不必要的高优先级中断会增加其他中断的等待时间。
+                    </p>
+
+                    <h3>9.2 控制最大嵌套深度</h3>
+
+                    <p>
+                        应根据硬件支持能力和堆栈容量确定最大嵌套层数。
+                        对于经典两级优先级 8051，硬件优先级嵌套本身受到两级优先级机制的限制；
+                        增强型芯片则需要参考其具体中断控制器设计。
+                    </p>
+
+                    <h3>9.3 避免长时间关闭中断</h3>
+
+                    <p>
+                        如果 ISR 或临界区长时间关闭全局中断，
+                        即使新的中断具有较高优先级，也可能无法及时得到响应。
+                        因此应尽量缩短关闭中断的时间。
+                    </p>
+
+                    <h3>9.4 减少共享资源访问</h3>
+
+                    <p>
+                        高低优先级 ISR 之间应尽量减少复杂的共享数据访问。
+                        对于必须共享的数据，应设计明确的数据所有权、
+                        更新顺序和保护策略。
+                    </p>
+
+                    <h3>9.5 进行最坏情况验证</h3>
+
+                    <p>
+                        应重点测试多个中断源连续触发、优先级抢占、
+                        ISR 执行时间较长以及堆栈接近容量边界等场景。
+                    </p>
+
+                    <p>
+                        仅验证单个中断能够正常执行，
+                        并不能证明嵌套中断系统在最坏情况下仍然可靠。
+                    </p>
+
+                    <h2 id="common-problems">10. 常见问题与故障分析</h2>
+
+                    <h3>10.1 嵌套中断无法发生</h3>
+
+                    <p>
+                        可能原因包括全局中断允许状态未开启、
+                        中断优先级配置不正确、
+                        当前 ISR 没有满足允许抢占的条件，
+                        或芯片本身的中断机制不支持预期的嵌套方式。
+                    </p>
+
+                    <h3>10.2 ISR 返回后程序异常</h3>
+
+                    <p>
+                        可能与堆栈空间不足、返回地址被破坏、
+                        寄存器现场没有正确保存或恢复，
+                        以及中断服务程序中的指针和数据访问错误有关。
+                    </p>
+
+                    <h3>10.3 高优先级中断响应仍然很慢</h3>
+
+                    <p>
+                        可能是因为系统在较长时间内关闭了中断，
+                        或者当前执行流程中存在较长的不可抢占区间。
+                        还需要考虑处理器当前指令执行时间和硬件中断响应开销。
+                    </p>
+
+                    <h3>10.4 多个 ISR 之间发生数据异常</h3>
+
+                    <p>
+                        可能是共享变量缺少适当保护，
+                        多字节数据访问被中断打断，
+                        或者不同优先级 ISR 对同一缓冲区的访问顺序存在冲突。
+                    </p>
+
+                    <h3>10.5 嵌套 ISR 导致内核状态异常</h3>
+
+                    <p>
+                        如果嵌套 ISR 执行了不允许的内核操作，
+                        可能破坏任务状态、通信对象状态或调度流程。
+                        应检查 ISR 中调用的 API 是否符合当前 HRTOS 版本的使用规则。
+                    </p>
+
+                    <h2 id="summary">11. 小结</h2>
+
+                    <p>
+                        嵌套中断是处理器中断优先级机制的重要应用，
+                        它允许更高优先级中断在满足硬件条件时抢占低优先级 ISR，
+                        从而提高关键事件的响应能力。
+                    </p>
+
+                    <p>
+                        对于 8051 平台，嵌套中断需要重点考虑硬件优先级、
+                        全局中断允许状态、堆栈空间以及 ISR 现场保护。
+                        经典 8051 通常提供两级硬件中断优先级，
+                        不同增强型芯片可能具有不同的扩展能力。
+                    </p>
+
+                    <p>
+                        对于 HRTOS，必须明确区分硬件中断嵌套与内核任务调度。
+                        嵌套 ISR 具有独立的执行边界，不应参与任务唤醒和任务调度。
+                        合理划分中断处理与任务处理职责，
+                        才能兼顾系统响应效率和内核运行稳定性。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">中断机制：8051 中断系统概述</a></li>
+                        <li><a href="interrupt-basics.html">中断基础：中断请求与响应过程</a></li>
+                        <li><a href="interrupt-priority.html">中断优先级：中断抢占与优先级配置</a></li>
+                        <li><a href="interrupt-latency.html">中断延迟：从中断请求到 ISR 执行</a></li>
+                        <li><a href="interrupt-scheduling.html">中断调度：中断与任务调度的关系</a></li>
+                        <li><a href="isr-and-task.html">ISR 与任务：两种执行上下文的区别</a></li>
+                        <li><a href="../scheduling/context-switch.html">上下文切换：任务执行环境的保存与恢复</a></li>
+                        <li><a href="../engineering/stack-design.html">堆栈设计：8051 系统堆栈规划</a></li>
+                        <li><a href="../performance/interrupt-response.html">中断响应：系统实时响应能力</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的中断机制知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回中断机制</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 嵌套中断概述</a>
+                        <a href="#basic-principle">2. 基本原理</a>
+                        <a href="#priority">3. 中断优先级与嵌套</a>
+                        <a href="#hardware-mechanism">4. 硬件嵌套机制</a>
+                        <a href="#stack">5. 嵌套中断与堆栈管理</a>
+                        <a href="#isr-design">6. ISR 设计</a>
+                        <a href="#rtos-relation">7. 嵌套中断与 RTOS</a>
+                        <a href="#hrtos-policy">8. HRTOS 处理策略</a>
+                        <a href="#design">9. 工程设计原则</a>
+                        <a href="#common-problems">10. 常见问题</a>
+                        <a href="#summary">11. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="interrupt-basics.html">中断基础</a></li>
+                        <li><a href="interrupt-priority.html">中断优先级</a></li>
+                        <li><a href="interrupt-latency.html">中断延迟</a></li>
+                        <li><a href="interrupt-scheduling.html">中断调度</a></li>
+                        <li><a href="isr-and-task.html">ISR 与任务</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">中断机制</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

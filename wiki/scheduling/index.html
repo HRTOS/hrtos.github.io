@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>任务调度 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="HRTOS Encyclopedia 任务调度专题，介绍 8051 实时操作系统中的优先级调度、抢占式调度、快速任务、上下文切换、系统时钟与确定性调度机制。">
+
+    <meta name="keywords"
+          content="HRTOS, 8051, RTOS, 任务调度, 优先级调度, 抢占式调度, 上下文切换, 快速任务, 实时操作系统">
+
+    <link rel="canonical" href="https://hrtos.com/wiki/scheduling/">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand">
+                <span class="brand-mark">H</span>
+                <span>
+                    HRTOS
+                    <small>ENCYCLOPEDIA</small>
+                </span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">百科首页</a>
+                <a href="../index.html#topics">知识分类</a>
+                <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html" target="_blank" rel="noopener">下载中心</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="category-header">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="../index.html">百科首页</a>
+                <span class="separator">/</span>
+                <span>任务调度</span>
+            </div>
+
+            <div class="category-label">SCHEDULING</div>
+
+            <h1>任务调度</h1>
+
+            <p>
+                从任务优先级、抢占式调度到上下文切换与系统时钟，
+                理解实时操作系统如何分配处理器时间，以及如何让多个任务按照预定规则协同运行。
+            </p>
+
+            <div style="margin-top:18px;">
+                <span class="tag">优先级调度</span>
+                <span class="tag">抢占式调度</span>
+                <span class="tag">实时性</span>
+                <span class="tag">上下文切换</span>
+            </div>
+        </div>
+    </section>
+
+    <main class="page-container">
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>调度机制概览</h2>
+                    <p>Scheduling Fundamentals</p>
+                </div>
+            </div>
+
+            <div class="about-panel">
+                <h2>什么是任务调度？</h2>
+
+                <p>
+                    任务调度是实时操作系统内核的核心机制之一。
+                    当系统中存在多个就绪任务时，调度器需要根据任务状态、优先级以及调度规则，
+                    决定下一个获得处理器执行权的任务。
+                </p>
+
+                <p>
+                    对于资源有限的 8051 单片机而言，调度机制不仅影响任务响应速度，
+                    还关系到处理器利用率、任务执行顺序、系统开销和整体实时性能。
+                </p>
+
+                <div class="divider"></div>
+
+                <h2>调度机制的核心组成</h2>
+
+                <p>
+                    一个完整的任务调度体系通常涉及任务优先级管理、就绪任务选择、
+                    调度时机控制、上下文保存与恢复，以及系统时钟驱动等环节。
+                    这些机制共同决定了任务何时运行、运行多久，以及何时让出处理器。
+                </p>
+
+                <div class="about-links">
+                    <a href="priority-scheduling.html">优先级调度</a>
+                    <a href="preemptive-scheduling.html">抢占式调度</a>
+                    <a href="context-switch.html">上下文切换</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>调度专题</h2>
+                    <p>Scheduling Topics</p>
+                </div>
+            </div>
+
+            <div class="category-grid">
+
+                <a href="priority-scheduling.html" class="category-card">
+                    <div class="category-number">01</div>
+                    <h3>优先级调度</h3>
+                    <p>
+                        了解任务优先级的基本概念、优先级比较规则，
+                        以及内核如何根据任务优先级选择执行对象。
+                    </p>
+                    <span class="category-more">阅读专题 →</span>
+                </a>
+
+                <a href="preemptive-scheduling.html" class="category-card">
+                    <div class="category-number">02</div>
+                    <h3>抢占式调度</h3>
+                    <p>
+                        理解抢占式调度的工作原理、任务切换条件，
+                        以及高优先级任务对低优先级任务的调度影响。
+                    </p>
+                    <span class="category-more">阅读专题 →</span>
+                </a>
+
+                <a href="task-priority.html" class="category-card">
+                    <div class="category-number">03</div>
+                    <h3>任务优先级</h3>
+                    <p>
+                        从任务优先级分配、优先级层级和任务职责出发，
+                        了解如何设计合理的任务优先级体系。
+                    </p>
+                    <span class="category-more">阅读专题 →</span>
+                </a>
+
+                <a href="fast-task.html" class="category-card">
+                    <div class="category-number">04</div>
+                    <h3>快速任务</h3>
+                    <p>
+                        了解快速任务的设计目的、执行特点，
+                        以及它在对响应时间要求较高的场景中的作用。
+                    </p>
+                    <span class="category-more">阅读专题 →</span>
+                </a>
+
+                <a href="context-switch.html" class="category-card">
+                    <div class="category-number">05</div>
+                    <h3>上下文切换</h3>
+                    <p>
+                        了解任务切换时处理器现场的保存与恢复，
+                        以及寄存器、堆栈和程序执行状态之间的关系。
+                    </p>
+                    <span class="category-more">阅读专题 →</span>
+                </a>
+
+                <a href="time-tick.html" class="category-card">
+                    <div class="category-number">06</div>
+                    <h3>系统时钟节拍</h3>
+                    <p>
+                        理解系统时钟节拍的作用，
+                        以及定时器中断如何为延时、超时和时间管理提供基础。
+                    </p>
+                    <span class="category-more">阅读专题 →</span>
+                </a>
+
+                <a href="scheduling-determinism.html" class="category-card">
+                    <div class="category-number">07</div>
+                    <h3>调度确定性</h3>
+                    <p>
+                        从调度规则、执行路径和时间边界出发，
+                        理解实时系统中调度行为的可预测性。
+                    </p>
+                    <span class="category-more">阅读专题 →</span>
+                </a>
+
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>调度机制的工程实践</h2>
+                    <p>Scheduling in Embedded Systems</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>任务优先级规划</h3>
+                <p>
+                    根据任务的响应要求、执行周期和业务重要程度分配优先级。
+                    对需要快速响应的任务，应结合实际执行时间和系统资源进行评估，
+                    避免不合理的优先级配置影响其他任务的运行。
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>任务执行时间控制</h3>
+                <p>
+                    避免任务长时间占用处理器。对于耗时操作，
+                    可以通过状态机、分段执行和事件驱动等方式拆分工作，
+                    提高系统对其他任务的响应能力。
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>中断与任务调度协同</h3>
+                <p>
+                    中断服务程序负责处理需要及时响应的硬件事件，
+                    任务则适合承担较复杂的后续处理。
+                    合理划分中断处理与任务处理职责，有助于降低中断执行时间，
+                    保持调度机制的稳定性。
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>调度性能验证</h3>
+                <p>
+                    通过测量任务切换时间、任务响应延迟和中断响应时间，
+                    并结合长时间运行测试，验证调度机制在目标硬件上的实际表现。
+                    理论上的调度规则需要经过具体平台测试才能形成可靠的工程结论。
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>推荐学习路径</h2>
+                    <p>Learning Path</p>
+                </div>
+            </div>
+
+            <div class="popular-list">
+
+                <div class="popular-item">
+                    <span class="category-number">01</span>
+                    <div>
+                        <h3>理解任务与优先级</h3>
+                        <p>
+                            首先了解任务的基本状态和优先级概念，
+                            建立对多任务运行方式的整体认识。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="popular-item">
+                    <span class="category-number">02</span>
+                    <div>
+                        <h3>掌握调度策略</h3>
+                        <p>
+                            学习优先级调度和抢占式调度，
+                            理解不同任务之间的执行权分配关系。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="popular-item">
+                    <span class="category-number">03</span>
+                    <div>
+                        <h3>理解上下文切换</h3>
+                        <p>
+                            结合 8051 的寄存器和堆栈结构，
+                            理解任务切换时处理器现场的保存与恢复。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="popular-item">
+                    <span class="category-number">04</span>
+                    <div>
+                        <h3>研究实时调度性能</h3>
+                        <p>
+                            进一步学习调度确定性、系统时钟节拍和快速任务，
+                            并通过实际测量验证系统的调度表现。
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>相关知识专题</h2>
+                    <p>Related Topics</p>
+                </div>
+            </div>
+
+            <div class="article-list">
+
+                <a href="../architecture/index.html" class="article-list-item">
+                    <div>
+                        <h3>系统架构</h3>
+                        <p>了解操作系统内核结构、任务模型与系统执行机制。</p>
+                    </div>
+                    <span>→</span>
+                </a>
+
+                <a href="../kernel/index.html" class="article-list-item">
+                    <div>
+                        <h3>内核机制</h3>
+                        <p>学习任务管理、事件、消息队列和资源管理等内核功能。</p>
+                    </div>
+                    <span>→</span>
+                </a>
+
+                <a href="../interrupt/index.html" class="article-list-item">
+                    <div>
+                        <h3>中断机制</h3>
+                        <p>理解中断优先级、中断嵌套以及 ISR 与任务之间的协作。</p>
+                    </div>
+                    <span>→</span>
+                </a>
+
+                <a href="../performance/index.html" class="article-list-item">
+                    <div>
+                        <h3>性能测试</h3>
+                        <p>了解上下文切换、实时响应和系统压力测试方法。</p>
+                    </div>
+                    <span>→</span>
+                </a>
+
+                <a href="../engineering/index.html" class="article-list-item">
+                    <div>
+                        <h3>工程实践</h3>
+                        <p>从任务设计、资源规划和系统集成角度构建嵌入式项目。</p>
+                    </div>
+                    <span>→</span>
+                </a>
+
+                <a href="../hardware/index.html" class="article-list-item">
+                    <div>
+                        <h3>8051 硬件基础</h3>
+                        <p>了解 8051 存储空间、寄存器和处理器架构。</p>
+                    </div>
+                    <span>→</span>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>8051 / MCS-51 Embedded Real-Time Operating System Knowledge Base</p>
+                <p>Copyright © HRTOS. All Rights Reserved.</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html" target="_blank" rel="noopener">下载中心</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

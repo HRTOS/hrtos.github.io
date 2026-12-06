@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>系统资源规划 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="介绍 8051 嵌入式实时操作系统的资源规划方法，包括 RAM、ROM、任务栈、任务数量、消息队列和系统资源管理。">
+
+    <meta name="keywords"
+          content="HRTOS, 8051, 资源规划, RAM, ROM, XDATA, CODE, 任务栈, 消息队列, 嵌入式实时操作系统">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="index.html" class="active">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">工程实践</a>
+            <span>/</span>
+            <span>系统资源规划</span>
+        </div>
+
+        <div class="article-layout">
+
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">工程实践 · 资源管理</div>
+
+                    <h1 class="article-title">系统资源规划</h1>
+
+                    <p class="article-description">
+                        面向资源受限的 8051 微控制器，合理规划程序存储空间、
+                        数据存储空间、任务栈和操作系统运行资源。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>8051 / MCS-51</span>
+                        <span>·</span>
+                        <span>工程实践</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">一、资源规划概述</h2>
+
+                    <p>
+                        8051 微控制器通常具有较为有限的存储空间和处理能力。
+                        与资源相对充足的微控制器平台相比，8051 项目需要更加关注
+                        RAM、程序存储空间、任务栈以及外设资源的分配。
+                    </p>
+
+                    <p>
+                        在引入实时操作系统后，系统除了应用程序本身的资源消耗，
+                        还需要为任务管理、调度、消息传递、资源管理和中断处理等机制
+                        预留运行空间。
+                    </p>
+
+                    <div class="callout callout-info">
+                        资源规划不是简单地统计程序大小，而是要明确系统各模块的资源需求、
+                        使用边界和运行时约束。
+                    </div>
+
+                    <h2 id="memory-types">二、8051 存储空间</h2>
+
+                    <p>
+                        经典 8051 架构具有相对独立的程序存储空间和数据存储空间。
+                        在 Keil C51 开发环境中，通常需要关注 CODE、DATA、IDATA、
+                        PDATA 和 XDATA 等存储类型。
+                    </p>
+
+                    <h3>1. CODE 程序存储空间</h3>
+
+                    <p>
+                        CODE 用于存放程序指令和常量数据。
+                        操作系统库、应用程序代码、驱动程序以及查找表等内容
+                        都可能占用程序存储空间。
+                    </p>
+
+                    <h3>2. DATA 内部直接寻址数据区</h3>
+
+                    <p>
+                        DATA 对应 8051 内部 RAM 中可直接寻址的区域。
+                        该区域访问效率较高，但容量有限，需要谨慎分配。
+                    </p>
+
+                    <h3>3. IDATA 内部间接寻址数据区</h3>
+
+                    <p>
+                        IDATA 用于访问内部 RAM 中通过间接寻址使用的区域。
+                        具体可用空间取决于芯片型号和存储器实现。
+                    </p>
+
+                    <h3>4. XDATA 外部数据存储空间</h3>
+
+                    <p>
+                        XDATA 用于访问外部数据存储空间。
+                        部分增强型 8051 芯片集成了片内扩展 RAM，
+                        可以通过 XDATA 存储类型进行访问。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">8051 存储空间规划
+
+程序存储空间
+└── CODE
+    ├── 操作系统代码
+    ├── 应用程序代码
+    ├── 驱动程序代码
+    └── 常量数据
+
+数据存储空间
+├── DATA
+├── IDATA
+├── PDATA
+└── XDATA
+    ├── 操作系统运行数据
+    ├── 任务运行数据
+    ├── 消息与资源管理数据
+    └── 应用数据</pre>
+                        <figcaption>8051 存储空间及其典型用途示意。</figcaption>
+                    </figure>
+
+                    <p>
+                        不同 8051 芯片在内部 RAM、扩展 RAM 和程序存储空间方面
+                        存在明显差异。实际规划必须结合芯片数据手册、
+                        编译器存储模型和工程配置进行确认。
+                    </p>
+
+                    <h2 id="code-planning">三、程序存储空间规划</h2>
+
+                    <p>
+                        程序存储空间主要用于容纳操作系统、应用逻辑、设备驱动和公共组件。
+                        随着功能增加，代码规模也会持续增长。
+                    </p>
+
+                    <p>
+                        在规划 CODE 空间时，可以按照功能模块分别评估：
+                    </p>
+
+                    <ul>
+                        <li>操作系统内核及相关库文件。</li>
+                        <li>应用任务和业务逻辑。</li>
+                        <li>外设驱动及通信协议实现。</li>
+                        <li>命令行、调试和辅助组件。</li>
+                        <li>常量表、字符串和其他只读数据。</li>
+                    </ul>
+
+                    <p>
+                        应当以实际编译后的代码空间报告为依据，
+                        而不是仅凭源文件数量估算程序大小。
+                    </p>
+
+                    <h2 id="ram-planning">四、RAM 数据空间规划</h2>
+
+                    <p>
+                        RAM 通常是 8051 项目中最需要精细管理的资源。
+                        操作系统运行数据、任务变量、消息缓冲区和驱动状态数据
+                        都可能占用有限的数据存储空间。
+                    </p>
+
+                    <p>
+                        一个实用的规划方法是先明确各模块的存储需求，
+                        再结合编译器生成的内存分配报告进行核对。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">RAM 资源规划
+
+内部 RAM
+├── 寄存器组及工作区
+├── 全局变量与静态变量
+├── 局部变量
+└── 其他内部运行数据
+
+扩展 RAM（XDATA）
+├── 操作系统数据
+├── 任务控制相关数据
+├── 消息缓冲区
+├── 资源管理数据
+└── 应用数据</pre>
+                        <figcaption>RAM 资源分类示意，实际分布取决于编译器和工程配置。</figcaption>
+                    </figure>
+
+                    <p>
+                        对于使用 XDATA 的系统，需要检查目标芯片是否提供足够的
+                        扩展数据存储空间，并确认链接配置与实际硬件资源一致。
+                    </p>
+
+                    <h2 id="stack-planning">五、任务栈规划</h2>
+
+                    <p>
+                        在多任务系统中，任务执行过程中需要保存函数调用、
+                        局部变量以及必要的上下文信息。
+                        栈空间不足可能导致数据覆盖、程序异常或系统运行失稳。
+                    </p>
+
+                    <p>
+                        任务栈规划应综合考虑：
+                    </p>
+
+                    <ul>
+                        <li>任务函数的调用层级。</li>
+                        <li>函数局部变量的使用规模。</li>
+                        <li>函数调用过程中产生的临时数据。</li>
+                        <li>中断嵌套和上下文保存需求。</li>
+                        <li>编译器的调用约定与栈使用方式。</li>
+                    </ul>
+
+                    <div class="callout callout-info">
+                        任务栈大小不宜仅凭经验设置。应结合编译器生成的代码、
+                        实际调用路径和压力测试结果进行评估，并保留必要余量。
+                    </div>
+
+                    <h2 id="task-planning">六、任务数量与调度资源</h2>
+
+                    <p>
+                        任务数量直接影响任务管理数据和系统调度资源的使用。
+                        在资源有限的 8051 平台上，应当根据应用功能划分任务，
+                        避免不必要的任务拆分。
+                    </p>
+
+                    <p>
+                        任务规划可以从以下几个方面展开：
+                    </p>
+
+                    <ul>
+                        <li><strong>功能职责：</strong>明确每个任务负责的业务范围。</li>
+                        <li><strong>执行周期：</strong>根据功能时序确定任务运行频率。</li>
+                        <li><strong>优先级：</strong>根据响应需求和任务依赖关系设置。</li>
+                        <li><strong>任务数量：</strong>为实际需要的并发执行单元分配任务资源。</li>
+                        <li><strong>栈资源：</strong>评估任务执行路径所需的栈空间。</li>
+                    </ul>
+
+                    <p>
+                        任务数量并不是越多越好。合理的任务划分应当让系统职责清晰，
+                        同时控制任务管理和上下文切换带来的额外开销。
+                    </p>
+
+                    <h2 id="kernel-resources">七、HRTOS 系统资源规划</h2>
+
+                    <p>
+                        HRTOS 项目需要结合具体版本的配置参数和目标芯片资源，
+                        对任务、中断、消息队列及资源管理等功能进行规划。
+                    </p>
+
+                    <p>
+                        以 HRTOS 的典型配置为例，可以重点关注以下参数：
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">OS_TIME_ONCE_DEFAULT = 5
+OS_TIME_T0            = 10000
+OS_PROCESS_MAX        = 16
+OS_FAST_TASK_MAX      = 2
+OS_SCHED_LEVEL_MAX    = 10</pre>
+                        <figcaption>HRTOS 典型配置项示例，实际数值应以使用版本的配置文件为准。</figcaption>
+                    </figure>
+
+                    <p>
+                        这些参数分别涉及默认时间配置、定时器相关配置、
+                        普通任务数量、快速任务数量和调度级别等方面。
+                        修改配置前，应查阅对应版本的配置说明和 API 文档。
+                    </p>
+
+                    <h3>1. 任务资源</h3>
+
+                    <p>
+                        根据应用需求规划普通任务和快速任务数量，
+                        为后续功能扩展预留适当空间。
+                    </p>
+
+                    <h3>2. 消息队列</h3>
+
+                    <p>
+                        消息队列用于在不同执行单元之间传递数据或事件信息。
+                        应结合消息长度、队列容量和生产消费速度评估缓冲区需求。
+                    </p>
+
+                    <h3>3. 系统资源</h3>
+
+                    <p>
+                        对需要互斥访问的共享资源，应明确资源数量、使用范围和访问关系，
+                        避免资源配置不足或资源长期占用。
+                    </p>
+
+                    <h3>4. 中断资源</h3>
+
+                    <p>
+                        中断服务程序应尽量保持简洁，并明确中断与任务之间的数据交互方式。
+                        还需要评估中断嵌套对栈空间和响应时间的影响。
+                    </p>
+
+                    <h2 id="driver-resources">八、外设与驱动资源规划</h2>
+
+                    <p>
+                        8051 项目中的硬件外设同样属于需要提前规划的资源。
+                        不同驱动可能共享定时器、串口、中断输入和 GPIO 引脚，
+                        如果缺乏统一规划，容易出现资源冲突。
+                    </p>
+
+                    <p>
+                        建议建立外设资源清单，至少记录：
+                    </p>
+
+                    <ul>
+                        <li>外设名称与硬件接口。</li>
+                        <li>使用的 GPIO 引脚及其复用功能。</li>
+                        <li>使用的定时器和中断通道。</li>
+                        <li>串口等通信接口的分配情况。</li>
+                        <li>驱动初始化顺序及模块依赖关系。</li>
+                    </ul>
+
+                    <figure>
+                        <pre class="code-block">外设资源分配示例
+
+UART
+└── Shell / 通信接口
+
+Timer
+└── 系统时基或应用定时功能
+
+GPIO
+├── LED
+├── 按键
+└── 外部数字传感器
+
+External Interrupt
+└── 外部事件输入</pre>
+                        <figcaption>外设资源分配关系示意，具体引脚和外设以目标硬件为准。</figcaption>
+                    </figure>
+
+                    <h2 id="measurement">九、资源使用测量与验证</h2>
+
+                    <p>
+                        资源规划需要通过实际编译和运行测试验证。
+                        设计阶段的估算只能作为初始参考，
+                        最终应以目标硬件上的真实运行情况为依据。
+                    </p>
+
+                    <h3>1. 编译阶段检查</h3>
+
+                    <p>
+                        检查代码空间、内部 RAM、扩展 RAM 和链接器报告，
+                        确认程序没有超出芯片及工程配置允许的范围。
+                    </p>
+
+                    <h3>2. 运行阶段检查</h3>
+
+                    <p>
+                        通过调试输出、状态监测和测试程序观察系统运行情况，
+                        重点检查任务执行、消息传递和共享资源访问是否正常。
+                    </p>
+
+                    <h3>3. 压力测试</h3>
+
+                    <p>
+                        在接近实际负载的条件下进行长时间运行测试，
+                        覆盖任务切换、外设通信、中断和消息交互等典型场景。
+                    </p>
+
+                    <h3>4. 边界条件测试</h3>
+
+                    <p>
+                        重点验证资源接近上限时的行为，
+                        包括队列容量、任务数量、缓冲区边界和资源占用情况。
+                    </p>
+
+                    <h2 id="optimization">十、资源优化方法</h2>
+
+                    <ul>
+                        <li>
+                            <strong>控制任务规模：</strong>
+                            将相关功能合理组合，避免无意义的任务拆分。
+                        </li>
+                        <li>
+                            <strong>减少重复数据：</strong>
+                            对可以共享的只读数据和公共状态进行合理组织。
+                        </li>
+                        <li>
+                            <strong>优化缓冲区：</strong>
+                            根据实际通信和处理需求设置缓冲区大小。
+                        </li>
+                        <li>
+                            <strong>控制局部变量：</strong>
+                            避免在有限栈空间中使用过大的局部数据结构。
+                        </li>
+                        <li>
+                            <strong>复用外设：</strong>
+                            在满足实时性和功能要求的前提下，合理安排外设使用。
+                        </li>
+                        <li>
+                            <strong>减少不必要的组件：</strong>
+                            仅集成项目实际需要的功能模块。
+                        </li>
+                    </ul>
+
+                    <h2 id="summary">十一、小结</h2>
+
+                    <p>
+                        对于 8051 实时操作系统项目，资源规划是系统设计和工程实现的重要环节。
+                        需要综合考虑 CODE、DATA、XDATA、任务栈、任务数量、
+                        消息队列、中断以及外设资源。
+                    </p>
+
+                    <p>
+                        HRTOS 的集成和配置也应建立在目标芯片资源条件之上。
+                        通过编译报告、运行监测和压力测试不断验证资源使用情况，
+                        才能让系统配置与实际应用需求保持一致。
+                    </p>
+
+                </div>
+
+                <footer class="article-footer">
+                    <div class="article-footer-nav">
+                        <a href="index.html">返回工程实践</a>
+                        <a href="debugging.html">下一主题：嵌入式系统调试</a>
+                    </div>
+                </footer>
+
+            </article>
+
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">一、资源规划概述</a>
+                        <a href="#memory-types">二、8051 存储空间</a>
+                        <a href="#code-planning">三、程序存储空间规划</a>
+                        <a href="#ram-planning">四、RAM 数据空间规划</a>
+                        <a href="#stack-planning">五、任务栈规划</a>
+                        <a href="#task-planning">六、任务数量与调度资源</a>
+                        <a href="#kernel-resources">七、HRTOS 系统资源规划</a>
+                        <a href="#driver-resources">八、外设与驱动资源规划</a>
+                        <a href="#measurement">九、资源使用测量与验证</a>
+                        <a href="#optimization">十、资源优化方法</a>
+                        <a href="#summary">十一、小结</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../architecture/memory-model.html">内存模型</a></li>
+                        <li><a href="../architecture/system-resources.html">系统资源</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构</a></li>
+                        <li><a href="project-structure.html">项目结构与目录组织</a></li>
+                        <li><a href="debugging.html">嵌入式系统调试</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">工程实践</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+
+        </div>
+    </footer>
+
+</body>
+</html>

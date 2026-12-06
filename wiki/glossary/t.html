@@ -1,0 +1,679 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>T 类术语 | HRTOS Encyclopedia</title>
+    <meta name="description" content="HRTOS Encyclopedia T 类术语表，介绍 Task、Task Control Block、Task Priority、Task Scheduling、Tick、Timer、Timeout 等 8051 实时操作系统核心概念。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, Task, Task Control Block, Task Priority, Task Scheduling, Tick, Timer, Timeout, Task State">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">术语表</a>
+            <span>/</span>
+            <span>T 类术语</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">术语表 · Glossary</div>
+
+                    <h1 class="article-title">T 类术语</h1>
+
+                    <p class="article-description">
+                        汇总以字母 T 开头的实时操作系统与嵌入式开发术语，
+                        涵盖任务模型、任务调度、系统时基、定时器和超时管理等核心概念，
+                        帮助理解 HRTOS 的运行机制与工程实践。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Glossary</span>
+                        <span>·</span>
+                        <span>Letter T</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. T 类术语概述</h2>
+
+                    <p>
+                        在实时操作系统中，以 T 开头的术语主要涉及任务（Task）、
+                        时间（Time）、定时器（Timer）以及超时控制（Timeout）等内容。
+                        这些概念构成了多任务操作系统运行和实时控制的重要基础。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器而言，任务管理决定应用程序如何组织并发执行，
+                        时间管理负责建立系统运行的时间基准，
+                        定时器和中断则为系统提供底层时间驱动能力。
+                    </p>
+
+                    <p>
+                        HRTOS 面向 8051 / MCS-51 系列微控制器，
+                        通过任务管理、优先级调度和时间管理等机制，
+                        将传统单循环程序组织为具有明确运行关系的多任务应用。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>阅读说明：</strong>
+                        本页面按照术语名称的字母顺序组织。
+                        部分术语属于通用 RTOS 概念，具体实现和 API 行为应以 HRTOS 对应版本的文档为准。
+                    </div>
+
+                    <h2 id="task">2. Task（任务）</h2>
+
+                    <p>
+                        Task 是实时操作系统中用于组织应用程序执行活动的基本单位。
+                        一个任务通常对应一个独立的执行入口，
+                        并具有自己的运行状态、优先级及相关执行上下文。
+                    </p>
+
+                    <p>
+                        在传统裸机程序中，多个功能通常通过主循环依次执行。
+                        引入 RTOS 后，可以将不同功能划分为多个任务，
+                        由内核根据任务状态和调度规则安排执行。
+                    </p>
+
+                    <p>任务通常具有以下特征：</p>
+
+                    <ul>
+                        <li>拥有独立的任务入口函数。</li>
+                        <li>具有相应的任务优先级。</li>
+                        <li>具有运行、等待等任务状态。</li>
+                        <li>可以通过内核接口进行延时和事件等待。</li>
+                        <li>通过调度器获得处理器执行权。</li>
+                    </ul>
+
+                    <p>
+                        例如，在一个传感器采集系统中，可以将数据采集、
+                        数据处理、通信发送和状态显示分别组织为不同任务。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../architecture/task-model.html">任务模型</a>、
+                        <a href="../kernel/task-management.html">任务管理</a>、
+                        <a href="../engineering/task-design.html">任务设计</a>。
+                    </p>
+
+                    <h2 id="tcb">3. Task Control Block（任务控制块）</h2>
+
+                    <p>
+                        Task Control Block，简称 TCB，中文通常称为任务控制块，
+                        是 RTOS 用于描述和管理任务的数据结构。
+                    </p>
+
+                    <p>
+                        任务控制块用于保存内核管理任务所需要的信息，
+                        使调度器和其他内核机制能够识别任务并维护其运行状态。
+                    </p>
+
+                    <p>典型的任务控制信息可能包括：</p>
+
+                    <ul>
+                        <li>任务标识或任务索引。</li>
+                        <li>任务优先级。</li>
+                        <li>任务当前状态。</li>
+                        <li>任务执行上下文相关信息。</li>
+                        <li>任务等待或延时相关信息。</li>
+                        <li>任务堆栈及其他管理数据。</li>
+                    </ul>
+
+                    <p>
+                        不同 RTOS 的任务控制块结构并不相同。
+                        对于 8051 系统，TCB 的设计还需要考虑内部 RAM、
+                        外部数据存储器和寄存器保存方式等因素。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>注意：</strong>
+                        TCB 是 RTOS 中的通用概念，
+                        上述字段仅用于说明典型设计，并不代表 HRTOS 内部数据结构的完整定义。
+                    </div>
+
+                    <h2 id="task-priority">4. Task Priority（任务优先级）</h2>
+
+                    <p>
+                        Task Priority 是任务优先级，
+                        用于表示任务在调度系统中的执行优先顺序。
+                    </p>
+
+                    <p>
+                        在基于优先级的实时操作系统中，
+                        调度器通常优先选择满足运行条件且优先级更高的任务。
+                        当高优先级任务进入可运行状态时，
+                        是否立即切换任务取决于系统的调度规则。
+                    </p>
+
+                    <p>任务优先级设计需要考虑：</p>
+
+                    <ul>
+                        <li>任务对外部事件的响应要求。</li>
+                        <li>任务执行周期及运行频率。</li>
+                        <li>任务处理工作的紧迫程度。</li>
+                        <li>任务之间的依赖关系。</li>
+                        <li>高优先级任务对低优先级任务的影响。</li>
+                    </ul>
+
+                    <p>
+                        在 HRTOS 中，任务优先级是任务调度的重要依据。
+                        系统还需要区分普通任务、快速任务以及中断相关执行层级。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/task-priority.html">任务优先级</a>、
+                        <a href="../scheduling/priority-scheduling.html">优先级调度</a>。
+                    </p>
+
+                    <h2 id="task-scheduling">5. Task Scheduling（任务调度）</h2>
+
+                    <p>
+                        Task Scheduling 是任务调度，
+                        指操作系统根据任务状态、优先级及调度规则，
+                        确定处理器下一步应该执行哪个任务的过程。
+                    </p>
+
+                    <p>
+                        多任务系统中的任务并不是始终同时运行。
+                        对于单核 8051 微控制器，同一时刻通常只有一个任务
+                        占用处理器执行普通任务代码。
+                    </p>
+
+                    <p>任务调度通常涉及以下过程：</p>
+
+                    <ol>
+                        <li>维护系统中各任务的运行状态。</li>
+                        <li>识别当前符合运行条件的任务。</li>
+                        <li>根据优先级和调度规则选择目标任务。</li>
+                        <li>必要时保存当前任务的执行上下文。</li>
+                        <li>恢复目标任务的执行上下文。</li>
+                        <li>将处理器执行权交给目标任务。</li>
+                    </ol>
+
+                    <p>
+                        任务调度与上下文切换密切相关。
+                        调度器负责决定执行对象，
+                        上下文切换机制负责完成执行环境的转换。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/index.html">任务调度专题</a>、
+                        <a href="../scheduling/context-switch.html">上下文切换</a>。
+                    </p>
+
+                    <h2 id="task-state">6. Task State（任务状态）</h2>
+
+                    <p>
+                        Task State 是任务状态，
+                        用于描述任务在操作系统中的当前执行情况。
+                        内核通过任务状态判断任务是否能够参与调度。
+                    </p>
+
+                    <p>
+                        常见 RTOS 通常会区分运行、就绪、等待和挂起等状态。
+                        不同系统的状态名称和状态转换规则可能存在差异。
+                    </p>
+
+                    <p>典型任务状态包括：</p>
+
+                    <ul>
+                        <li><strong>Running：</strong>当前正在执行的任务。</li>
+                        <li><strong>Ready：</strong>已经具备运行条件，等待调度的任务。</li>
+                        <li><strong>Blocked：</strong>正在等待某个事件或条件的任务。</li>
+                        <li><strong>Suspended：</strong>被主动暂停或暂时禁止参与调度的任务。</li>
+                    </ul>
+
+                    <p>
+                        例如，一个任务调用延时接口后，
+                        内核可以将其置于等待状态。
+                        当对应时间条件满足时，任务重新获得参与调度的资格。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../architecture/task-model.html">任务模型</a>、
+                        <a href="../kernel/task-management.html">任务管理</a>。
+                    </p>
+
+                    <h2 id="task-switching">7. Task Switching（任务切换）</h2>
+
+                    <p>
+                        Task Switching 是任务切换，
+                        指处理器从执行一个任务转换为执行另一个任务的过程。
+                    </p>
+
+                    <p>
+                        在典型的 RTOS 中，任务切换需要保存当前任务的执行环境，
+                        并恢复目标任务之前保存的执行环境。
+                        这一过程通常由上下文切换机制完成。
+                    </p>
+
+                    <p>任务切换涉及的内容可能包括：</p>
+
+                    <ul>
+                        <li>程序执行位置。</li>
+                        <li>处理器寄存器状态。</li>
+                        <li>堆栈指针。</li>
+                        <li>必要的处理器状态信息。</li>
+                        <li>编译器和处理器架构相关的执行环境。</li>
+                    </ul>
+
+                    <p>
+                        8051 的寄存器结构和堆栈机制具有自身特点，
+                        因此任务切换的具体实现需要结合处理器架构、
+                        编译器调用约定和内核设计进行处理。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/context-switch.html">上下文切换</a>、
+                        <a href="../performance/context-switch-measurement.html">上下文切换测量</a>。
+                    </p>
+
+                    <h2 id="tick">8. Tick（系统时钟节拍）</h2>
+
+                    <p>
+                        Tick 通常指 RTOS 使用的系统时钟节拍，
+                        是操作系统进行时间管理的重要基础。
+                    </p>
+
+                    <p>
+                        在采用周期性时钟中断的系统中，
+                        硬件定时器按照设定周期产生中断，
+                        内核利用中断更新系统时间或处理与时间有关的事件。
+                    </p>
+
+                    <p>
+                        例如，系统可以利用时钟节拍实现任务延时、
+                        超时判断和周期性调度等功能。
+                    </p>
+
+                    <p>系统 Tick 的设计需要关注：</p>
+
+                    <ul>
+                        <li>时钟节拍周期。</li>
+                        <li>定时器时钟源和计数配置。</li>
+                        <li>中断处理开销。</li>
+                        <li>时间分辨率。</li>
+                        <li>计数范围及溢出处理。</li>
+                    </ul>
+
+                    <p>
+                        Tick 周期越短，系统能够使用的时间分辨率通常越高，
+                        但周期性中断所带来的处理开销也可能增加。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/time-tick.html">系统时钟节拍</a>、
+                        <a href="../kernel/time-management.html">时间管理</a>。
+                    </p>
+
+                    <h2 id="timer">9. Timer（定时器）</h2>
+
+                    <p>
+                        Timer 是定时器，
+                        在嵌入式系统中通常指用于计时、计数或产生周期性事件的硬件外设。
+                    </p>
+
+                    <p>
+                        8051 系列微控制器通常提供定时器/计数器资源，
+                        可以用于生成周期性中断、测量时间间隔、
+                        实现串口波特率以及控制外部设备。
+                    </p>
+
+                    <p>
+                        对于 RTOS，硬件定时器可以为系统时间管理提供基础时钟源。
+                        内核通过定时器中断维护系统时基，
+                        并执行相应的时间管理操作。
+                    </p>
+
+                    <p>使用定时器时需要关注：</p>
+
+                    <ul>
+                        <li>定时器工作模式。</li>
+                        <li>时钟源和分频配置。</li>
+                        <li>计数初值与溢出周期。</li>
+                        <li>中断使能和中断优先级。</li>
+                        <li>定时器资源与应用外设之间的冲突。</li>
+                    </ul>
+
+                    <p>
+                        在使用 HRTOS 时，应结合具体芯片的定时器配置
+                        以及系统时基要求进行硬件资源规划。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../kernel/time-management.html">时间管理</a>、
+                        <a href="../interrupt/interrupt-basics.html">中断基础</a>。
+                    </p>
+
+                    <h2 id="time-slice">10. Time Slice（时间片）</h2>
+
+                    <p>
+                        Time Slice 是时间片，
+                        通常指调度器为某个任务分配的有限处理器执行时间。
+                        在时间片轮转调度中，多个任务可以按照一定顺序轮流获得执行机会。
+                    </p>
+
+                    <p>
+                        时间片机制常见于同优先级任务之间的轮转调度，
+                        通过限制单次连续执行时间，
+                        避免某个任务长期占用处理器而使其他任务得不到执行机会。
+                    </p>
+
+                    <p>时间片调度需要考虑：</p>
+
+                    <ul>
+                        <li>时间片长度。</li>
+                        <li>任务之间的优先级关系。</li>
+                        <li>时钟节拍精度。</li>
+                        <li>任务切换所需的处理器开销。</li>
+                        <li>应用任务的实际执行时间。</li>
+                    </ul>
+
+                    <div class="callout callout-info">
+                        <strong>概念区别：</strong>
+                        时间片轮转是一种调度策略，并非所有 RTOS 都采用该机制。
+                        优先级抢占式调度也不意味着系统一定具有时间片轮转功能。
+                    </div>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/priority-scheduling.html">优先级调度</a>、
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>。
+                    </p>
+
+                    <h2 id="timeout">11. Timeout（超时）</h2>
+
+                    <p>
+                        Timeout 是超时，
+                        指某项操作在规定时间内未能满足预期条件，
+                        或者等待过程达到预设的时间限制。
+                    </p>
+
+                    <p>
+                        在 RTOS 中，超时机制通常用于任务等待、
+                        事件同步、通信操作和外设交互等场景。
+                    </p>
+
+                    <p>例如：</p>
+
+                    <ul>
+                        <li>任务等待消息时设置最大等待时间。</li>
+                        <li>设备响应超过预期时间后返回错误。</li>
+                        <li>通信接收过程中判断数据是否超时。</li>
+                        <li>等待某个事件时限制任务阻塞时间。</li>
+                    </ul>
+
+                    <p>
+                        超时机制可以避免任务无限期等待，
+                        有助于提高系统异常处理能力和应用程序的可控性。
+                    </p>
+
+                    <p>
+                        设计超时功能时，应明确时间单位、计时精度、
+                        计数溢出行为以及超时后的任务状态处理方式。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../kernel/time-management.html">时间管理</a>、
+                        <a href="../kernel/event.html">事件机制</a>。
+                    </p>
+
+                    <h2 id="timing-determinism">12. Timing Determinism（时间确定性）</h2>
+
+                    <p>
+                        Timing Determinism 是时间确定性，
+                        指系统在给定条件下执行某项操作时，
+                        其时间行为能够被分析、预测或限定的特性。
+                    </p>
+
+                    <p>
+                        对于实时系统而言，除了功能正确性之外，
+                        还需要关注操作完成的时间是否满足应用要求。
+                        因此，任务调度、中断响应、上下文切换和资源访问等路径
+                        都可能影响系统的时间确定性。
+                    </p>
+
+                    <p>影响时间确定性的因素包括：</p>
+
+                    <ul>
+                        <li>任务调度策略。</li>
+                        <li>任务执行时间及其变化范围。</li>
+                        <li>中断响应和中断处理时间。</li>
+                        <li>临界区及关中断时间。</li>
+                        <li>共享资源竞争。</li>
+                        <li>硬件时钟和定时器精度。</li>
+                    </ul>
+
+                    <p>
+                        时间确定性并不等于所有任务都具有固定执行时间，
+                        而是强调在明确的系统条件和约束下，
+                        关键时间行为能够得到合理分析和验证。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../scheduling/scheduling-determinism.html">调度确定性</a>、
+                        <a href="../performance/real-time-performance.html">实时性能</a>。
+                    </p>
+
+                    <h2 id="thread">13. Thread（线程）</h2>
+
+                    <p>
+                        Thread 是线程，
+                        通常指进程或系统中的一个独立执行流。
+                        在嵌入式实时操作系统中，线程和任务在很多场景下具有相近的含义。
+                    </p>
+
+                    <p>
+                        不同操作系统对 Task 和 Thread 的定义可能有所区别。
+                        有些系统使用任务描述调度对象，
+                        有些系统则使用线程作为主要的执行单位。
+                    </p>
+
+                    <p>
+                        对于面向单片机的 RTOS，
+                        应优先使用具体操作系统文档中定义的术语，
+                        不宜直接将不同操作系统的任务模型视为完全相同。
+                    </p>
+
+                    <p>
+                        在 HRTOS 的文档体系中，Task 是描述任务执行单位的主要术语。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../architecture/task-model.html">任务模型</a>、
+                        <a href="../kernel/task-management.html">任务管理</a>。
+                    </p>
+
+                    <h2 id="troubleshooting">14. Timing-Related Troubleshooting（时间问题排查）</h2>
+
+                    <p>
+                        在嵌入式系统开发过程中，
+                        时间相关问题通常表现为任务延时不准确、
+                        周期任务漂移、通信超时或外部事件响应异常等现象。
+                    </p>
+
+                    <p>常见排查方向包括：</p>
+
+                    <ul>
+                        <li>检查系统时钟频率和实际晶振配置。</li>
+                        <li>检查定时器工作模式及计数初值。</li>
+                        <li>检查时钟中断是否正常产生。</li>
+                        <li>检查中断处理函数的执行时间。</li>
+                        <li>检查任务是否存在长时间阻塞。</li>
+                        <li>检查任务优先级和调度行为。</li>
+                        <li>通过 GPIO 翻转或逻辑分析仪测量实际时间。</li>
+                    </ul>
+
+                    <p>
+                        对于 8051 系统，编译器设置、芯片运行模式、
+                        定时器配置和实际时钟频率都可能影响最终时间结果。
+                    </p>
+
+                    <p>
+                        相关内容：
+                        <a href="../engineering/debugging.html">系统调试</a>、
+                        <a href="../performance/benchmark.html">性能基准测试</a>、
+                        <a href="../performance/stress-testing.html">压力测试</a>。
+                    </p>
+
+                    <h2 id="summary">15. 小结</h2>
+
+                    <p>
+                        T 类术语主要围绕任务管理与时间管理展开。
+                        Task、Task State、Task Priority 和 Task Scheduling
+                        描述了多任务系统的执行组织方式；
+                        Tick、Timer、Time Slice 和 Timeout
+                        则涉及系统时间基准、定时控制和任务等待机制。
+                    </p>
+
+                    <p>
+                        对于 8051 实时操作系统，
+                        理解这些术语有助于建立任务运行、
+                        调度行为和时间管理之间的完整认识。
+                    </p>
+
+                    <p>
+                        在阅读 HRTOS 文档时，
+                        建议结合任务模型、调度机制、内核时间管理和性能测试等专题，
+                        理解这些概念在实际系统中的具体应用。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">术语表：HRTOS 专业术语索引</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型：任务的组织与状态管理</a></li>
+                        <li><a href="../kernel/task-management.html">任务管理：任务创建与运行控制</a></li>
+                        <li><a href="../scheduling/index.html">任务调度：调度策略与执行权分配</a></li>
+                        <li><a href="../scheduling/time-tick.html">系统时钟节拍：RTOS 时间基准</a></li>
+                        <li><a href="../kernel/time-management.html">时间管理：延时与超时机制</a></li>
+                        <li><a href="../interrupt/index.html">中断机制：中断响应与任务协作</a></li>
+                        <li><a href="../performance/index.html">性能分析：实时性能与测试方法</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的术语表知识分类，
+                        用于解释实时操作系统及 8051 嵌入式开发中的专业术语。
+                    </p>
+                    <p>
+                        <a href="index.html">返回术语表</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. T 类术语概述</a>
+                        <a href="#task">2. Task（任务）</a>
+                        <a href="#tcb">3. Task Control Block</a>
+                        <a href="#task-priority">4. Task Priority</a>
+                        <a href="#task-scheduling">5. Task Scheduling</a>
+                        <a href="#task-state">6. Task State</a>
+                        <a href="#task-switching">7. Task Switching</a>
+                        <a href="#tick">8. Tick</a>
+                        <a href="#timer">9. Timer</a>
+                        <a href="#time-slice">10. Time Slice</a>
+                        <a href="#timeout">11. Timeout</a>
+                        <a href="#timing-determinism">12. Timing Determinism</a>
+                        <a href="#thread">13. Thread</a>
+                        <a href="#troubleshooting">14. 时间问题排查</a>
+                        <a href="#summary">15. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../architecture/task-model.html">任务模型</a></li>
+                        <li><a href="../kernel/task-management.html">任务管理</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../kernel/time-management.html">时间管理</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                        <li><a href="../performance/index.html">性能分析</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">术语表</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

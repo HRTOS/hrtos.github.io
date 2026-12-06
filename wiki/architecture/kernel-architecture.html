@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>内核架构 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 8051 实时操作系统 HRTOS 的内核架构，包括任务管理、调度管理、时间管理、通信机制和资源管理等核心模块。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 内核架构, RTOS Kernel, 任务管理, 调度器, 时间管理, 资源管理">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="index.html" class="active">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">系统架构</a>
+            <span>/</span>
+            <span>内核架构</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">系统架构 · Architecture</div>
+
+                    <h1 class="article-title">内核架构</h1>
+
+                    <p class="article-description">
+                        理解 HRTOS 内核的核心组成、功能模块及其协作关系，
+                        从整体结构认识一个面向 8051 微控制器的实时操作系统。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Architecture</span>
+                        <span>·</span>
+                        <span>Kernel Architecture</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 内核架构概述</h2>
+
+                    <p>
+                        操作系统内核（Kernel）是整个操作系统的核心部分，
+                        负责管理处理器执行权、任务运行状态、系统时间以及任务之间的协作关系。
+                    </p>
+
+                    <p>
+                        对于资源受限的 8051 微控制器，内核设计不仅需要考虑功能完整性，
+                        还需要充分考虑 RAM、程序存储空间、处理器寄存器和执行效率等限制。
+                    </p>
+
+                    <p>
+                        HRTOS 面向 8051 / MCS-51 系列微控制器构建，
+                        通过内核机制将应用程序组织为多个任务，并提供任务调度、
+                        时间管理、通信和资源管理等操作系统能力。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        内核架构描述操作系统内部功能模块的组织方式及其依赖关系。
+                        它不仅包括调度器，还包括围绕任务运行所需的各种管理机制。
+                    </div>
+
+                    <h2 id="architecture-overview">2. 内核总体结构</h2>
+
+                    <p>
+                        从功能角度看，一个具备多任务管理能力的 RTOS 内核，
+                        通常由任务管理、调度管理、时间管理、通信机制和资源管理等部分组成。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────────────┐
+│              应用程序层               │
+│                                      │
+│    Task A       Task B       Task C   │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│                HRTOS                 │
+│                                      │
+│  ┌────────────┐   ┌───────────────┐   │
+│  │ 任务管理    │   │   调度管理     │   │
+│  │ Task       │   │  Scheduler    │   │
+│  └────────────┘   └───────────────┘   │
+│                                      │
+│  ┌────────────┐   ┌───────────────┐   │
+│  │ 时间管理    │   │   事件与通信   │   │
+│  │ Time       │   │  IPC / Event  │   │
+│  └────────────┘   └───────────────┘   │
+│                                      │
+│  ┌────────────┐   ┌───────────────┐   │
+│  │ 资源管理    │   │   内核基础机制 │   │
+│  │ Resource   │   │  Kernel Core  │   │
+│  └────────────┘   └───────────────┘   │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│              硬件抽象层               │
+│                                      │
+│   定时器       中断       CPU / RAM   │
+└──────────────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：RTOS 内核功能模块关系示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图是用于理解内核职责的逻辑划分，并不代表 HRTOS 源码中的实际文件组织、
+                        函数调用关系或模块边界。具体实现应以对应版本的内核代码和 API 文档为准。
+                    </p>
+
+                    <h2 id="task-management">3. 任务管理模块</h2>
+
+                    <p>
+                        任务管理负责维护系统中的任务信息，是多任务操作系统的基础。
+                        内核需要记录每个任务的运行状态及其执行环境，
+                        并根据任务状态变化更新相应的管理信息。
+                    </p>
+
+                    <p>任务管理通常涉及以下内容：</p>
+
+                    <ul>
+                        <li>任务创建与初始化。</li>
+                        <li>任务入口和任务属性管理。</li>
+                        <li>任务优先级管理。</li>
+                        <li>任务运行状态维护。</li>
+                        <li>任务等待、恢复及相关控制操作。</li>
+                        <li>任务上下文的保存与恢复。</li>
+                    </ul>
+
+                    <p>
+                        任务管理与调度管理密切相关。
+                        当任务状态发生变化时，调度器需要根据最新的任务信息判断
+                        是否需要重新安排处理器执行权。
+                    </p>
+
+                    <p>
+                        关于任务状态、任务属性和任务组织方式，可以进一步阅读
+                        <a href="task-model.html">任务模型</a>。
+                    </p>
+
+                    <h2 id="scheduler">4. 调度管理模块</h2>
+
+                    <p>
+                        调度管理负责确定处理器下一步应该执行哪个任务。
+                        它根据内核维护的任务状态、优先级和调度规则，
+                        从符合运行条件的任务中选择执行对象。
+                    </p>
+
+                    <p>调度管理涉及的典型问题包括：</p>
+
+                    <ul>
+                        <li>如何识别当前可运行的任务。</li>
+                        <li>如何根据优先级选择任务。</li>
+                        <li>任务状态变化后是否需要重新调度。</li>
+                        <li>如何处理任务主动等待和任务唤醒。</li>
+                        <li>如何与中断处理流程协调。</li>
+                    </ul>
+
+                    <p>
+                        调度器与上下文切换机制共同完成任务执行权的转移。
+                        调度器决定目标任务，上下文切换机制负责保存当前执行环境并恢复目标任务环境。
+                    </p>
+
+                    <p>
+                        调度策略的具体分类与实现方式，可参阅
+                        <a href="../scheduling/index.html">任务调度</a>。
+                    </p>
+
+                    <h2 id="time-management">5. 时间管理模块</h2>
+
+                    <p>
+                        时间管理为 RTOS 提供统一的时间基准，使内核能够处理任务延时、
+                        周期性运行以及与时间相关的调度事件。
+                    </p>
+
+                    <p>
+                        在典型的 8051 RTOS 中，定时器可以产生周期性中断，
+                        内核利用这一时间基准维护系统时钟或时间计数，
+                        并根据任务的等待条件更新任务状态。
+                    </p>
+
+                    <p>时间管理通常需要考虑：</p>
+
+                    <ul>
+                        <li>系统时基的建立。</li>
+                        <li>定时器及其相关中断配置。</li>
+                        <li>任务延时与超时处理。</li>
+                        <li>周期性任务的时间控制。</li>
+                        <li>时间精度与处理器开销之间的平衡。</li>
+                    </ul>
+
+                    <p>
+                        时间管理不仅影响任务的延时行为，也会影响系统对外部事件的响应能力。
+                        对于实时系统，需要结合实际时钟频率、定时器配置和调度开销进行评估。
+                    </p>
+
+                    <h2 id="communication">6. 事件与通信机制</h2>
+
+                    <p>
+                        多任务系统中的任务通常需要交换信息、通知事件或协调执行顺序。
+                        内核通过事件和进程间通信机制（IPC）为任务之间提供协作手段。
+                    </p>
+
+                    <p>常见的内核通信与同步机制包括：</p>
+
+                    <ul>
+                        <li><strong>事件：</strong>用于通知任务某个条件或事件已经发生。</li>
+                        <li><strong>信号量：</strong>用于任务同步或对共享资源进行访问控制。</li>
+                        <li><strong>消息队列：</strong>用于在任务之间传递有序消息。</li>
+                        <li><strong>邮箱：</strong>用于任务之间进行消息传递。</li>
+                        <li><strong>互斥机制：</strong>用于协调对共享资源的访问。</li>
+                    </ul>
+
+                    <p>
+                        不同机制具有不同的语义和适用场景。
+                        选择通信方式时，需要考虑数据传递需求、同步关系、资源占用和实时响应要求。
+                    </p>
+
+                    <p>
+                        具体机制可参阅
+                        <a href="../kernel/index.html">内核机制</a>。
+                    </p>
+
+                    <h2 id="resource-management">7. 资源管理模块</h2>
+
+                    <p>
+                        嵌入式操作系统需要管理有限的系统资源。
+                        对于 8051 微控制器，RAM 尤其宝贵，任务堆栈、内核控制结构、
+                        消息缓冲区和其他数据对象都需要合理规划。
+                    </p>
+
+                    <p>资源管理需要关注：</p>
+
+                    <ul>
+                        <li>内核数据结构所占用的存储空间。</li>
+                        <li>任务堆栈的分配与使用。</li>
+                        <li>通信对象和缓冲区的容量。</li>
+                        <li>共享资源的访问关系。</li>
+                        <li>资源数量限制与系统配置。</li>
+                        <li>资源不足时的错误处理。</li>
+                    </ul>
+
+                    <p>
+                        资源管理不仅是内存分配问题，还涉及系统运行期间各种对象的生命周期、
+                        使用边界以及并发访问关系。
+                    </p>
+
+                    <p>
+                        8051 存储空间的组织方式可参阅
+                        <a href="memory-model.html">内存模型</a>；
+                        系统资源的整体规划可参阅
+                        <a href="system-resources.html">系统资源</a>。
+                    </p>
+
+                    <h2 id="hardware-interface">8. 内核与硬件的关系</h2>
+
+                    <p>
+                        RTOS 内核运行在具体的微控制器硬件之上。
+                        内核的任务切换、时间管理和中断处理都需要与处理器架构及外设资源协同工作。
+                    </p>
+
+                    <p>
+                        对于 8051 平台，相关硬件因素包括：
+                    </p>
+
+                    <ul>
+                        <li>CPU 寄存器及寄存器组。</li>
+                        <li>内部 RAM、外部数据存储器和程序存储器。</li>
+                        <li>硬件堆栈及堆栈指针。</li>
+                        <li>定时器与计数器。</li>
+                        <li>中断控制器和中断优先级。</li>
+                        <li>具体芯片提供的扩展外设。</li>
+                    </ul>
+
+                    <p>
+                        不同 8051 兼容芯片在指令执行速度、存储器配置、
+                        定时器资源和中断能力方面可能存在差异。
+                        因此，内核的移植和适配需要结合具体芯片进行验证。
+                    </p>
+
+                    <h2 id="module-cooperation">9. 内核模块之间的协作</h2>
+
+                    <p>
+                        内核模块并不是彼此独立运行的。
+                        任务管理维护任务状态，调度管理根据任务状态选择执行对象，
+                        时间管理和通信机制则通过改变任务的等待条件或运行状态，
+                        影响后续调度行为。
+                    </p>
+
+                    <p>例如，一个典型的任务等待与唤醒过程可以概括为：</p>
+
+                    <ol>
+                        <li>任务运行期间调用等待接口。</li>
+                        <li>内核根据等待条件更新任务状态。</li>
+                        <li>调度管理选择其他可运行任务。</li>
+                        <li>定时事件或通信事件发生。</li>
+                        <li>相关内核机制更新等待任务的状态。</li>
+                        <li>调度器在适当时机重新选择可运行任务。</li>
+                    </ol>
+
+                    <p>
+                        这一过程体现了任务管理、调度管理、时间管理和通信机制之间的联系。
+                        各模块共同构成内核的运行基础。
+                    </p>
+
+                    <h2 id="design-considerations">10. 8051 内核设计特点</h2>
+
+                    <p>
+                        与资源充足的处理器平台相比，8051 的资源约束更加明显。
+                        因此，面向 8051 的 RTOS 内核需要在功能、资源消耗和执行效率之间进行平衡。
+                    </p>
+
+                    <h3>10.1 存储空间约束</h3>
+
+                    <p>
+                        8051 系列芯片的内部 RAM 通常较为有限。
+                        内核需要控制任务控制信息、堆栈和通信缓冲区等数据结构的空间开销。
+                    </p>
+
+                    <h3>10.2 处理器架构约束</h3>
+
+                    <p>
+                        8051 的寄存器和堆栈机制与现代 32 位处理器存在明显差异。
+                        上下文保存与恢复必须结合实际指令集和编译器环境设计。
+                    </p>
+
+                    <h3>10.3 中断响应要求</h3>
+
+                    <p>
+                        中断处理是实时系统响应外部事件的重要组成部分。
+                        内核需要合理安排中断处理和任务调度之间的关系，
+                        避免不必要的处理开销影响关键事件响应。
+                    </p>
+
+                    <h3>10.4 配置与资源边界</h3>
+
+                    <p>
+                        任务数量、通信对象数量、堆栈空间和内核资源通常需要结合具体应用进行配置。
+                        明确资源边界有助于分析系统容量，并降低运行期间资源不足的风险。
+                    </p>
+
+                    <h2 id="summary">11. 小结</h2>
+
+                    <p>
+                        内核架构是理解 RTOS 内部运行机制的基础。
+                        任务管理、调度管理、时间管理、通信机制和资源管理等功能相互协作，
+                        共同支撑多任务系统运行。
+                    </p>
+
+                    <p>
+                        对于 8051 平台，内核架构还必须充分考虑处理器指令集、
+                        存储器组织、堆栈机制和中断资源等硬件特点。
+                    </p>
+
+                    <p>
+                        理解内核架构之后，可以进一步从任务模型、系统分层、
+                        内存模型和系统资源等角度深入认识 HRTOS 的整体设计。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="task-model.html">任务模型：任务的组织与状态管理</a></li>
+                        <li><a href="execution-model.html">执行模型：系统运行与任务切换过程</a></li>
+                        <li><a href="system-layers.html">系统分层：操作系统的层次结构</a></li>
+                        <li><a href="memory-model.html">内存模型：8051 存储空间组织</a></li>
+                        <li><a href="system-resources.html">系统资源：内核资源及其规划</a></li>
+                        <li><a href="../scheduling/index.html">任务调度：任务选择与调度策略</a></li>
+                        <li><a href="../interrupt/index.html">中断机制：中断响应与任务协作</a></li>
+                        <li><a href="../kernel/index.html">内核机制：常见 RTOS 内核服务</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的系统架构知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回系统架构</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 内核架构概述</a>
+                        <a href="#architecture-overview">2. 内核总体结构</a>
+                        <a href="#task-management">3. 任务管理模块</a>
+                        <a href="#scheduler">4. 调度管理模块</a>
+                        <a href="#time-management">5. 时间管理模块</a>
+                        <a href="#communication">6. 事件与通信机制</a>
+                        <a href="#resource-management">7. 资源管理模块</a>
+                        <a href="#hardware-interface">8. 内核与硬件的关系</a>
+                        <a href="#module-cooperation">9. 内核模块之间的协作</a>
+                        <a href="#design-considerations">10. 8051 内核设计特点</a>
+                        <a href="#summary">11. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="task-model.html">任务模型</a></li>
+                        <li><a href="execution-model.html">执行模型</a></li>
+                        <li><a href="system-layers.html">系统分层</a></li>
+                        <li><a href="memory-model.html">内存模型</a></li>
+                        <li><a href="system-resources.html">系统资源</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">系统架构</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

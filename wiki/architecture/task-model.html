@@ -1,0 +1,733 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="介绍嵌入式实时操作系统的任务模型，包括任务定义、任务状态、任务栈、任务优先级、任务调度以及HRTOS任务组织方式。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 任务模型, RTOS任务, 任务管理, 任务调度, 快速任务">
+    <title>任务模型 | HRTOS Encyclopedia</title>
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+<header class="header">
+    <div class="container header-inner">
+        <a class="brand" href="../index.html">
+            <span class="brand-mark">H</span>
+            <span>HRTOS Encyclopedia</span>
+        </a>
+
+        <nav class="nav">
+            <a href="../index.html">首页</a>
+            <a href="../introduction/index.html">基础概念</a>
+            <a href="index.html">系统架构</a>
+            <a href="../kernel/index.html">内核机制</a>
+            <a href="../engineering/index.html">工程实践</a>
+            <a href="https://hrtos.com/download/index.html">下载中心</a>
+        </nav>
+    </div>
+</header>
+
+<main class="article-container">
+
+    <div class="article-layout">
+
+        <article class="article-main">
+
+            <div class="article-breadcrumb">
+                <a href="../index.html">首页</a>
+                <span>/</span>
+                <a href="index.html">系统架构</a>
+                <span>/</span>
+                <span>任务模型</span>
+            </div>
+
+            <header class="article-header">
+                <div class="article-category">ARCHITECTURE / TASK MODEL</div>
+
+                <h1 class="article-title">任务模型</h1>
+
+                <p class="article-description">
+                    理解实时操作系统如何组织独立执行单元，
+                    掌握任务状态、任务栈、任务优先级和任务调度之间的关系，
+                    以及 HRTOS 在 8051 平台上的任务组织方式。
+                </p>
+
+                <div class="article-meta">
+                    <span>HRTOS Encyclopedia</span>
+                    <span>系统架构</span>
+                    <span>8051 / MCS-51</span>
+                </div>
+            </header>
+
+            <div class="article-content">
+
+                <h2 id="overview">一、任务模型概述</h2>
+
+                <p>
+                    任务（Task）是实时操作系统组织应用程序执行逻辑的基本单位。
+                    与传统前后台程序不同，RTOS 可以将一个复杂应用划分为多个任务，
+                    每个任务负责相对独立的功能，并由操作系统统一管理执行。
+                </p>
+
+                <p>
+                    例如，一个嵌入式设备可以将按键扫描、传感器采集、
+                    串口通信和数据处理分别设计为不同任务。
+                    各任务按照自身的运行条件执行，通过调度机制共享 CPU，
+                    并通过消息、事件或共享资源完成协作。
+                </p>
+
+                <p>
+                    任务模型定义了任务如何被描述、创建、管理和调度。
+                    它不仅决定应用程序的组织方式，也直接影响系统的内存占用、
+                    调度开销和实时响应能力。
+                </p>
+
+                <div class="article-callout">
+                    <strong>核心概念：</strong>
+                    任务是一个具有执行入口、运行上下文和管理属性的逻辑执行单元。
+                    RTOS 通过任务管理和调度机制，协调多个任务对处理器的使用。
+                </div>
+
+                <h2 id="task-vs-function">二、任务与普通函数的区别</h2>
+
+                <p>
+                    普通函数通常由调用者主动调用，函数执行结束后返回调用位置。
+                    而 RTOS 任务通常具有独立的执行上下文，
+                    由调度器根据任务状态和优先级决定何时获得 CPU。
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>比较项目</th>
+                            <th>普通函数</th>
+                            <th>RTOS 任务</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>执行方式</td>
+                            <td>由调用关系驱动</td>
+                            <td>由调度机制管理</td>
+                        </tr>
+                        <tr>
+                            <td>执行上下文</td>
+                            <td>通常使用当前调用栈</td>
+                            <td>具有任务运行上下文</td>
+                        </tr>
+                        <tr>
+                            <td>执行时机</td>
+                            <td>调用时执行</td>
+                            <td>满足调度条件时执行</td>
+                        </tr>
+                        <tr>
+                            <td>运行状态</td>
+                            <td>通常由调用流程体现</td>
+                            <td>由任务状态进行管理</td>
+                        </tr>
+                        <tr>
+                            <td>任务间协作</td>
+                            <td>通常通过函数调用和数据传递</td>
+                            <td>可通过内核通信与同步机制</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    需要注意，任务的具体实现形式与 RTOS 内核有关。
+                    在不同系统中，任务入口函数、任务控制结构和上下文保存方式
+                    可能存在差异。
+                </p>
+
+                <h2 id="task-structure">三、任务的基本组成</h2>
+
+                <p>
+                    一个任务通常由执行入口、运行上下文和任务管理信息共同构成。
+                    这些信息使操作系统能够识别任务、保存任务状态并进行调度。
+                </p>
+
+                <div class="article-diagram">
+                    <div class="diagram-title">任务基本组成示意图</div>
+
+                    <div class="diagram-layer">
+                        <strong>任务入口</strong>
+                        <span>任务执行函数 · 业务逻辑</span>
+                    </div>
+
+                    <div class="diagram-arrow">↓</div>
+
+                    <div class="diagram-layer">
+                        <strong>任务运行上下文</strong>
+                        <span>程序执行位置 · 寄存器状态 · 栈信息</span>
+                    </div>
+
+                    <div class="diagram-arrow">↓</div>
+
+                    <div class="diagram-layer">
+                        <strong>任务管理信息</strong>
+                        <span>任务标识 · 优先级 · 状态 · 调度管理数据</span>
+                    </div>
+                </div>
+
+                <h3 id="entry-function">3.1 任务入口</h3>
+
+                <p>
+                    任务入口是任务开始执行的位置，通常由一个专门的函数承担。
+                    任务入口负责执行该任务对应的业务逻辑。
+                </p>
+
+                <p>
+                    例如，传感器采集任务可以负责读取传感器数据，
+                    通信任务可以负责处理串口接收和发送，
+                    控制任务则可以根据采集结果执行控制算法。
+                </p>
+
+                <h3 id="task-context">3.2 任务上下文</h3>
+
+                <p>
+                    任务上下文用于描述任务暂停时需要保留的执行状态。
+                    当 CPU 从一个任务切换到另一个任务时，
+                    操作系统需要按照自身的上下文管理机制保存和恢复必要信息。
+                </p>
+
+                <p>
+                    在 8051 平台上，上下文管理需要结合处理器寄存器结构、
+                    编译器调用约定和内核实现进行设计。
+                    具体保存哪些寄存器、如何组织栈帧，
+                    应以对应 RTOS 的实现为准。
+                </p>
+
+                <h3 id="task-control">3.3 任务控制信息</h3>
+
+                <p>
+                    任务控制信息用于保存操作系统管理任务所需要的数据。
+                    常见内容包括任务标识、任务状态、优先级、
+                    栈相关信息以及调度管理字段。
+                </p>
+
+                <p>
+                    这些信息可以集中存储在任务控制块中，
+                    也可以根据具体内核设计采用其他组织方式。
+                    任务控制块（TCB）是 RTOS 中常见的任务管理结构。
+                </p>
+
+                <h2 id="task-states">四、任务状态模型</h2>
+
+                <p>
+                    任务在运行过程中会经历不同状态。
+                    操作系统根据任务是否具备执行条件，
+                    管理任务在这些状态之间的转换。
+                </p>
+
+                <h3>4.1 常见任务状态</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>状态</th>
+                            <th>含义</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>就绪（Ready）</td>
+                            <td>任务具备执行条件，等待获得 CPU。</td>
+                        </tr>
+                        <tr>
+                            <td>运行（Running）</td>
+                            <td>任务当前正在使用 CPU 执行。</td>
+                        </tr>
+                        <tr>
+                            <td>阻塞（Blocked）</td>
+                            <td>任务正在等待时间、事件或其他条件。</td>
+                        </tr>
+                        <tr>
+                            <td>挂起（Suspended）</td>
+                            <td>任务被显式暂停，暂时不参与正常调度。</td>
+                        </tr>
+                        <tr>
+                            <td>终止（Terminated）</td>
+                            <td>任务已经结束，不再继续执行。</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    不同 RTOS 对任务状态的划分并不完全相同。
+                    某些内核不会将挂起、终止等状态作为独立状态实现，
+                    因此上述内容是通用任务状态模型。
+                </p>
+
+                <h3>4.2 任务状态转换</h3>
+
+                <div class="article-diagram">
+                    <div class="diagram-title">通用任务状态转换示意图</div>
+
+                    <div class="diagram-layer">
+                        <strong>就绪 Ready</strong>
+                        <span>任务已经具备运行条件</span>
+                    </div>
+
+                    <div class="diagram-arrow">↓ 获得 CPU</div>
+
+                    <div class="diagram-layer">
+                        <strong>运行 Running</strong>
+                        <span>任务正在执行</span>
+                    </div>
+
+                    <div class="diagram-arrow">↓ 等待事件或时间</div>
+
+                    <div class="diagram-layer">
+                        <strong>阻塞 Blocked</strong>
+                        <span>等待条件满足</span>
+                    </div>
+
+                    <div class="diagram-arrow">↓ 等待条件满足</div>
+
+                    <div class="diagram-layer">
+                        <strong>就绪 Ready</strong>
+                        <span>重新参与调度</span>
+                    </div>
+                </div>
+
+                <p>
+                    任务还可能因为更高优先级任务就绪、
+                    主动让出 CPU 或其他调度条件而离开运行状态。
+                    具体转换规则由 RTOS 的调度策略决定。
+                </p>
+
+                <h3>4.3 阻塞与就绪的区别</h3>
+
+                <p>
+                    阻塞状态表示任务尚不具备继续执行的条件，
+                    例如正在等待一个事件或延时期限。
+                    就绪状态则表示任务已经具备运行条件，
+                    只是暂时没有获得 CPU。
+                </p>
+
+                <p>
+                    这一区别对于理解任务调度非常重要：
+                    一个就绪任务可以等待调度器分配 CPU，
+                    而一个阻塞任务需要先满足等待条件才能重新参与调度。
+                </p>
+
+                <h2 id="task-stack">五、任务栈</h2>
+
+                <p>
+                    任务栈是任务运行过程中保存调用现场和临时数据的重要资源。
+                    在支持多任务切换的 RTOS 中，
+                    任务栈设计与上下文切换机制密切相关。
+                </p>
+
+                <h3>5.1 任务栈的作用</h3>
+
+                <ul>
+                    <li>保存函数调用过程中的返回地址。</li>
+                    <li>保存局部变量和临时数据。</li>
+                    <li>保存任务切换所需的上下文信息。</li>
+                    <li>支持任务内部的函数调用层级。</li>
+                </ul>
+
+                <h3>5.2 8051 平台的栈资源特点</h3>
+
+                <p>
+                    8051 的硬件栈通过片内 RAM 中的栈区域实现，
+                    栈指针用于标识当前栈顶位置。
+                    由于片内 RAM 容量有限，栈空间规划是 8051 RTOS
+                    工程设计中的重要问题。
+                </p>
+
+                <p>
+                    与具有较大 RAM 的处理器相比，
+                    8051 系统通常需要更加谨慎地控制函数调用深度、
+                    中断嵌套和任务栈占用。
+                </p>
+
+                <h3>5.3 栈空间规划</h3>
+
+                <p>
+                    任务栈容量需要结合实际执行路径进行评估，
+                    不能仅按照任务函数中局部变量的大小进行估算。
+                    函数调用深度、编译器生成代码和中断上下文保存方式
+                    都可能影响最终栈占用。
+                </p>
+
+                <ul>
+                    <li>检查任务函数的调用层级。</li>
+                    <li>分析局部变量和函数参数占用。</li>
+                    <li>考虑中断服务程序的栈使用。</li>
+                    <li>避免递归调用造成不可控的栈增长。</li>
+                    <li>结合编译结果和压力测试验证栈空间。</li>
+                </ul>
+
+                <p>
+                    更多内容请参阅：
+                    <a href="../engineering/stack-design.html">栈设计</a>。
+                </p>
+
+                <h2 id="task-priority">六、任务优先级</h2>
+
+                <p>
+                    任务优先级用于表达任务执行的相对紧迫程度。
+                    在基于优先级的调度系统中，
+                    调度器根据任务优先级和任务状态决定执行顺序。
+                </p>
+
+                <h3>6.1 优先级的基本含义</h3>
+
+                <p>
+                    当多个任务同时处于就绪状态时，
+                    调度器通常优先选择优先级更高的任务执行。
+                    具体的优先级数值方向、同优先级任务处理方式
+                    和抢占规则由内核定义。
+                </p>
+
+                <h3>6.2 优先级规划</h3>
+
+                <p>
+                    优先级分配应结合任务的实时需求，
+                    而不是简单按照任务的重要程度排列。
+                    设计时可以重点考虑：
+                </p>
+
+                <ul>
+                    <li>任务的响应时间要求。</li>
+                    <li>任务的执行周期和截止时间。</li>
+                    <li>任务最坏情况下的执行时间。</li>
+                    <li>任务是否会等待共享资源。</li>
+                    <li>任务之间是否存在数据依赖。</li>
+                </ul>
+
+                <h3>6.3 优先级配置不合理的影响</h3>
+
+                <p>
+                    如果高优先级任务长期占用 CPU，
+                    低优先级任务可能得不到足够的执行时间。
+                    如果任务优先级与实际实时需求不匹配，
+                    也可能导致关键任务响应不及时。
+                </p>
+
+                <p>
+                    更多内容请参阅：
+                    <a href="../scheduling/task-priority.html">任务优先级</a>、
+                    <a href="../scheduling/priority-scheduling.html">优先级调度</a>。
+                </p>
+
+                <h2 id="task-scheduling">七、任务与调度器</h2>
+
+                <p>
+                    任务模型描述任务本身的属性和状态，
+                    调度器则负责根据调度规则选择下一个执行任务。
+                    两者共同构成 RTOS 的任务执行机制。
+                </p>
+
+                <h3>7.1 就绪任务集合</h3>
+
+                <p>
+                    就绪任务是已经满足运行条件、等待 CPU 的任务。
+                    调度器需要根据内核采用的数据结构和调度策略，
+                    从就绪任务中选择适合执行的任务。
+                </p>
+
+                <h3>7.2 任务切换</h3>
+
+                <p>
+                    当系统需要从当前任务切换到另一个任务时，
+                    内核需要完成必要的上下文保存、任务选择和上下文恢复。
+                    这类操作通常称为上下文切换。
+                </p>
+
+                <h3>7.3 任务主动等待</h3>
+
+                <p>
+                    任务可以通过延时、事件等待或其他内核服务，
+                    暂时放弃 CPU 并等待指定条件。
+                    这种方式可以避免任务持续轮询，
+                    提高处理器在多任务环境下的使用效率。
+                </p>
+
+                <h3>7.4 抢占与协作</h3>
+
+                <p>
+                    抢占式调度允许满足条件的高优先级任务打断当前任务；
+                    协作式调度则通常要求任务主动让出执行权。
+                    不同调度方式在响应速度、任务设计和系统开销方面
+                    存在不同特点。
+                </p>
+
+                <p>
+                    更多内容请参阅：
+                    <a href="../scheduling/context-switch.html">上下文切换</a>、
+                    <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>。
+                </p>
+
+                <h2 id="hrtos-task-model">八、HRTOS 任务模型</h2>
+
+                <p>
+                    HRTOS 面向 8051 / MCS-51 平台，
+                    通过普通任务和快速任务组织应用程序的执行逻辑，
+                    并结合优先级和调度级别管理不同执行路径。
+                </p>
+
+                <h3>8.1 普通任务</h3>
+
+                <p>
+                    普通任务是 HRTOS 应用程序中常规的任务执行单元。
+                    应用可以按照功能划分任务，
+                    将通信、数据采集、状态处理和控制逻辑组织为相对独立的执行模块。
+                </p>
+
+                <p>
+                    在当前配置示例中，普通任务的 ID 范围为 0–15，
+                    对应 <code>OS_PROCESS_MAX=16</code>。
+                </p>
+
+                <h3>8.2 快速任务</h3>
+
+                <p>
+                    快速任务是 HRTOS 提供的另一类任务执行单元，
+                    用于组织对响应速度有特殊要求的任务逻辑。
+                    它与普通任务具有不同的任务标识和调度级别。
+                </p>
+
+                <p>
+                    当前配置示例中，快速任务数量上限为 2，
+                    对应 <code>OS_FAST_TASK_MAX=2</code>，
+                    任务 ID 范围为 16–17。
+                </p>
+
+                <p>
+                    快速任务并不意味着可以忽略执行时间和资源约束。
+                    设计时仍应控制任务执行长度，
+                    并结合实际调度规则分析其对其他任务的影响。
+                </p>
+
+                <h3>8.3 HRTOS 任务标识与优先级示例</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>类别</th>
+                            <th>任务 ID</th>
+                            <th>优先级或级别</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>普通任务</td>
+                            <td>0–15</td>
+                            <td>1–7</td>
+                            <td>常规任务执行单元</td>
+                        </tr>
+                        <tr>
+                            <td>快速任务</td>
+                            <td>16–17</td>
+                            <td>8</td>
+                            <td>快速任务执行单元</td>
+                        </tr>
+                        <tr>
+                            <td>IDLE</td>
+                            <td>依内核实现</td>
+                            <td>0</td>
+                            <td>空闲级别</td>
+                        </tr>
+                        <tr>
+                            <td>ISR</td>
+                            <td>依中断实现</td>
+                            <td>9</td>
+                            <td>中断相关调度级别</td>
+                        </tr>
+                        <tr>
+                            <td>Nested ISR</td>
+                            <td>依中断实现</td>
+                            <td>10</td>
+                            <td>嵌套中断相关级别</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    上表反映当前 HRTOS 配置资料中的任务标识与调度级别组织方式。
+                    ISR 和 Nested ISR 的级别不应理解为普通应用任务 ID。
+                </p>
+
+                <h3>8.4 HRTOS 任务设计注意事项</h3>
+
+                <ul>
+                    <li>根据业务职责划分普通任务，避免任务职责过度耦合。</li>
+                    <li>只有在确实需要特殊响应能力时才使用快速任务。</li>
+                    <li>结合任务优先级分析任务间的执行关系。</li>
+                    <li>合理规划任务栈和共享数据。</li>
+                    <li>避免在任务中执行过长且不可控的阻塞操作。</li>
+                    <li>遵循内核对中断上下文操作的限制。</li>
+                </ul>
+
+                <div class="article-callout">
+                    <strong>中断约束：</strong>
+                    HRTOS 的嵌套 ISR 不应执行调度或唤醒操作。
+                    中断上下文与普通任务上下文具有不同的执行约束，
+                    具体操作应遵循对应版本的内核接口规范。
+                </div>
+
+                <h2 id="task-design">九、任务划分与工程设计</h2>
+
+                <p>
+                    合理的任务划分能够让应用程序结构更加清晰，
+                    也便于进行实时性分析和故障定位。
+                    但任务数量并非越多越好，
+                    任务划分需要在功能独立性和资源开销之间取得平衡。
+                </p>
+
+                <h3>9.1 按功能划分</h3>
+
+                <p>
+                    可以将不同业务功能组织为不同任务。
+                    例如，一个具有串口通信和传感器采集功能的设备，
+                    可以将通信处理和数据采集分别组织为独立任务。
+                </p>
+
+                <pre><code>应用程序
+    ├── 通信任务
+    │     ├── 数据接收
+    │     └── 数据发送
+    │
+    ├── 采集任务
+    │     ├── 传感器读取
+    │     └── 数据更新
+    │
+    └── 控制任务
+          ├── 状态判断
+          └── 控制输出</code></pre>
+
+                <p>
+                    该结构仅用于说明任务划分思路，
+                    并不代表 HRTOS 必须采用固定的任务组织形式。
+                </p>
+
+                <h3>9.2 避免任务过度拆分</h3>
+
+                <p>
+                    如果一个简单功能被拆分为大量细小任务，
+                    可能增加任务控制信息、栈空间和通信同步开销。
+                    对资源有限的 8051 系统而言，
+                    应优先保证任务职责清晰，而不是追求任务数量。
+                </p>
+
+                <h3>9.3 控制任务执行时间</h3>
+
+                <p>
+                    每个任务都应当有明确的执行边界。
+                    对实时性要求较高的任务，
+                    应尽量避免长时间占用 CPU，
+                    并通过适当的等待或通信机制与其他任务协作。
+                </p>
+
+                <h3>9.4 减少共享状态</h3>
+
+                <p>
+                    多个任务直接修改同一组全局变量，
+                    容易造成数据竞争和状态不一致。
+                    应明确共享数据的所有权，
+                    并使用适当的同步和数据传递机制。
+                </p>
+
+                <p>
+                    更多内容请参阅：
+                    <a href="../engineering/task-design.html">任务设计</a>、
+                    <a href="../engineering/system-integration.html">系统集成</a>。
+                </p>
+
+                <h2 id="summary">十、总结</h2>
+
+                <p>
+                    任务模型是 RTOS 系统架构的重要组成部分。
+                    它通过任务入口、运行上下文、任务管理信息和任务状态，
+                    将复杂应用组织为多个可管理的执行单元。
+                </p>
+
+                <p>
+                    在 8051 平台上，任务设计还必须考虑片内 RAM、
+                    栈空间、上下文切换开销和中断执行约束。
+                    合理的任务数量、优先级和任务划分方式，
+                    是实现稳定实时系统的重要基础。
+                </p>
+
+                <p>
+                    HRTOS 通过普通任务与快速任务的组织方式，
+                    为 8051 应用提供不同的任务执行路径。
+                    工程开发中应结合实际配置和 API 文档，
+                    正确使用任务资源并遵循内核的调度规则。
+                </p>
+
+                <div class="article-footer">
+                    <div class="article-related">
+                        <h3>延伸阅读</h3>
+                        <ul>
+                            <li><a href="system-resources.html">系统资源模型</a></li>
+                            <li><a href="execution-model.html">系统执行模型</a></li>
+                            <li><a href="kernel-architecture.html">内核架构</a></li>
+                            <li><a href="../kernel/task-management.html">任务管理</a></li>
+                            <li><a href="../scheduling/task-priority.html">任务优先级</a></li>
+                            <li><a href="../scheduling/context-switch.html">上下文切换</a></li>
+                            <li><a href="../engineering/task-design.html">任务设计</a></li>
+                            <li><a href="../engineering/stack-design.html">栈设计</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="article-navigation">
+                        <a href="system-resources.html">上一篇：系统资源模型</a>
+                        <a href="index.html">返回：系统架构</a>
+                    </div>
+                </div>
+
+            </div>
+        </article>
+
+        <aside class="article-sidebar">
+            <div class="article-toc">
+                <h3>目录</h3>
+                <nav>
+                    <a href="#overview">一、任务模型概述</a>
+                    <a href="#task-vs-function">二、任务与普通函数</a>
+                    <a href="#task-structure">三、任务的基本组成</a>
+                    <a href="#task-states">四、任务状态模型</a>
+                    <a href="#task-stack">五、任务栈</a>
+                    <a href="#task-priority">六、任务优先级</a>
+                    <a href="#task-scheduling">七、任务与调度器</a>
+                    <a href="#hrtos-task-model">八、HRTOS 任务模型</a>
+                    <a href="#task-design">九、任务划分与工程设计</a>
+                    <a href="#summary">十、总结</a>
+                </nav>
+            </div>
+        </aside>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>HRTOS Encyclopedia</strong>
+            <p>面向 8051 / MCS-51 嵌入式实时系统的专业知识库。</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="../index.html">百科首页</a>
+            <a href="https://hrtos.com/">HRTOS 官网</a>
+            <a href="https://hrtos.com/download/index.html">下载中心</a>
+            <a href="https://en.hrtos.com/">English</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../assets/js/navigation.js"></script>
+
+</body>
+</html>

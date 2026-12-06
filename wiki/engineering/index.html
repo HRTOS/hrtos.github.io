@@ -1,0 +1,675 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>工程实践 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="HRTOS Encyclopedia 工程实践专题，介绍 8051 实时操作系统项目结构、任务设计、资源规划、栈设计、系统调试与系统集成等嵌入式工程开发知识。">
+
+    <meta name="keywords"
+          content="HRTOS,8051 RTOS,工程实践,嵌入式开发,项目结构,任务设计,资源规划,栈设计,系统调试,系统集成">
+
+    <link rel="canonical"
+          href="https://hrtos.com/wiki/engineering/">
+
+    <link rel="stylesheet"
+          href="../assets/css/wiki.css">
+
+</head>
+
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="container header-inner">
+
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">H</span>
+            <span>
+                HRTOS
+                <small>ENCYCLOPEDIA</small>
+            </span>
+        </a>
+
+        <nav class="nav">
+            <a href="../index.html">百科首页</a>
+            <a href="../index.html#topics">知识分类</a>
+            <a href="https://hrtos.com/" target="_blank" rel="noopener">
+                官方网站
+            </a>
+            <a href="https://hrtos.com/download/index.html"
+               target="_blank" rel="noopener">
+                下载中心
+            </a>
+        </nav>
+
+    </div>
+</header>
+
+
+<!-- Category Header -->
+<section class="category-header">
+    <div class="container">
+
+        <div class="breadcrumb">
+            <a href="../index.html">百科首页</a>
+            <span class="separator">/</span>
+            <span>工程实践</span>
+        </div>
+
+        <div class="category-label">
+            EMBEDDED ENGINEERING PRACTICE
+        </div>
+
+        <h1>工程实践</h1>
+
+        <p>
+            从项目组织、任务设计、内存与资源规划，
+            到程序调试和系统集成，
+            掌握 8051 实时操作系统在实际嵌入式项目中的
+            工程设计方法与开发实践。
+        </p>
+
+        <div style="margin-top:18px;">
+            <span class="tag">8051 / MCS-51</span>
+            <span class="tag">Embedded Engineering</span>
+            <span class="tag">Project Development</span>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- Main Content -->
+<main class="page-container">
+
+    <!-- Introduction -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>专题概述</h2>
+                <p>Overview</p>
+            </div>
+        </div>
+
+        <div class="about-panel">
+
+            <h2>从系统设计走向工程实现</h2>
+
+            <p>
+                嵌入式实时操作系统的工程应用，
+                不仅涉及操作系统内核的使用，
+                还包括项目结构组织、任务划分、
+                资源分配、栈空间设计、程序调试
+                以及各个软件模块之间的协同工作。
+            </p>
+
+            <p style="margin-top:12px;">
+                对于 8051 / MCS-51 微控制器，
+                有限的内部 RAM、外部 XDATA、
+                程序存储空间以及处理器执行能力，
+                对工程设计提出了更高要求。
+                开发者需要在功能需求、实时性能、
+                存储资源与系统稳定性之间进行合理权衡。
+            </p>
+
+            <p style="margin-top:12px;">
+                本专题围绕实际工程开发过程，
+                介绍如何组织项目代码、
+                设计任务与运行栈、规划系统资源、
+                定位运行问题以及完成完整的系统集成。
+            </p>
+
+            <div class="divider"></div>
+
+            <div class="about-links">
+                <a href="../architecture/index.html">系统架构 →</a>
+                <a href="../ecosystem/index.html">系统生态 →</a>
+                <a href="../performance/index.html">性能分析 →</a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Project Organization -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>项目组织与结构设计</h2>
+                <p>Project Organization</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="project-structure.html"
+               class="category-card">
+
+                <div class="category-number">01 / PROJECT STRUCTURE</div>
+
+                <h3>嵌入式项目结构</h3>
+
+                <p>
+                    介绍嵌入式软件项目的目录组织、
+                    源代码划分、头文件管理、
+                    工程文件配置以及模块化开发方式。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Task Design -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>任务设计</h2>
+                <p>Task Design</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="task-design.html"
+               class="category-card">
+
+                <div class="category-number">02 / TASK DESIGN</div>
+
+                <h3>实时任务设计方法</h3>
+
+                <p>
+                    介绍如何根据应用功能进行任务划分，
+                    设计任务优先级、执行周期、
+                    任务间通信以及任务之间的协作关系。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Resource Planning -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>资源规划</h2>
+                <p>Resource Planning</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="resource-planning.html"
+               class="category-card">
+
+                <div class="category-number">03 / RESOURCE PLANNING</div>
+
+                <h3>系统资源规划</h3>
+
+                <p>
+                    介绍 8051 系统的 RAM、XDATA、
+                    CODE 等存储资源规划，
+                    以及任务数量、内核资源和应用资源的分配方法。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Stack Design -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>栈空间设计</h2>
+                <p>Stack Design</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="stack-design.html"
+               class="category-card">
+
+                <div class="category-number">04 / STACK DESIGN</div>
+
+                <h3>任务栈与系统栈设计</h3>
+
+                <p>
+                    了解 8051 堆栈机制、
+                    函数调用与中断对栈空间的影响，
+                    掌握任务栈容量规划及栈溢出风险控制。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Debugging -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>系统调试与问题定位</h2>
+                <p>System Debugging</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="debugging.html"
+               class="category-card">
+
+                <div class="category-number">05 / DEBUGGING</div>
+
+                <h3>嵌入式系统调试</h3>
+
+                <p>
+                    介绍实时操作系统的调试方法、
+                    运行状态观察、任务问题定位、
+                    中断异常分析以及常见故障排查。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- System Integration -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>系统集成</h2>
+                <p>System Integration</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="system-integration.html"
+               class="category-card">
+
+                <div class="category-number">06 / SYSTEM INTEGRATION</div>
+
+                <h3>嵌入式系统集成</h3>
+
+                <p>
+                    介绍操作系统内核、设备驱动、
+                    应用组件与业务程序之间的集成方法，
+                    理解从独立模块到完整应用系统的构建过程。
+                </p>
+
+                <div class="category-more">
+                    阅读专题 →
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Engineering Workflow -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>嵌入式工程开发流程</h2>
+                <p>Embedded Development Workflow</p>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <p>
+                一个完整的 8051 实时操作系统应用项目，
+                通常需要经过需求分析、系统设计、
+                资源规划、程序开发、调试验证和系统集成等阶段。
+            </p>
+
+            <div class="popular-list"
+                 style="margin-top:18px;">
+
+                <div class="popular-item">
+                    <strong>01. 需求分析</strong>
+                    <span>明确功能与实时性要求</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>02. 项目组织</strong>
+                    <span>建立代码目录与软件模块</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>03. 任务设计</strong>
+                    <span>划分任务与确定优先级</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>04. 资源规划</strong>
+                    <span>分配 RAM、XDATA 与栈空间</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>05. 软件开发</strong>
+                    <span>实现驱动、组件与应用逻辑</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>06. 系统调试</strong>
+                    <span>定位异常并验证运行状态</span>
+                </div>
+
+                <div class="popular-item">
+                    <strong>07. 系统集成</strong>
+                    <span>完成模块整合与整体验证</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Learning Path -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>推荐阅读顺序</h2>
+                <p>Recommended Reading Path</p>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <p>
+                如果你正在开发基于 8051 实时操作系统的项目，
+                建议按照以下顺序学习工程实践知识，
+                从项目组织逐步深入到系统集成。
+            </p>
+
+            <div class="popular-list"
+                 style="margin-top:18px;">
+
+                <a href="project-structure.html"
+                   class="popular-item">
+                    <strong>01. 嵌入式项目结构</strong>
+                    <span>组织工程</span>
+                </a>
+
+                <a href="task-design.html"
+                   class="popular-item">
+                    <strong>02. 实时任务设计方法</strong>
+                    <span>划分任务</span>
+                </a>
+
+                <a href="resource-planning.html"
+                   class="popular-item">
+                    <strong>03. 系统资源规划</strong>
+                    <span>分配资源</span>
+                </a>
+
+                <a href="stack-design.html"
+                   class="popular-item">
+                    <strong>04. 任务栈与系统栈设计</strong>
+                    <span>规划栈空间</span>
+                </a>
+
+                <a href="debugging.html"
+                   class="popular-item">
+                    <strong>05. 嵌入式系统调试</strong>
+                    <span>定位问题</span>
+                </a>
+
+                <a href="system-integration.html"
+                   class="popular-item">
+                    <strong>06. 嵌入式系统集成</strong>
+                    <span>完成工程</span>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Related Topics -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h2>相关知识领域</h2>
+                <p>Related Knowledge Areas</p>
+            </div>
+        </div>
+
+        <div class="article-list">
+
+            <a href="../introduction/index.html"
+               class="article-list-item">
+
+                <h3>实时操作系统基础</h3>
+
+                <p>
+                    了解 RTOS 基本概念、
+                    实时系统原理与 8051 操作系统。
+                </p>
+
+            </a>
+
+
+            <a href="../architecture/index.html"
+               class="article-list-item">
+
+                <h3>系统架构</h3>
+
+                <p>
+                    了解内核组成、任务模型、
+                    执行机制与内存组织方式。
+                </p>
+
+            </a>
+
+
+            <a href="../kernel/index.html"
+               class="article-list-item">
+
+                <h3>内核功能</h3>
+
+                <p>
+                    学习任务管理、时间管理、
+                    消息队列、信号量与资源管理。
+                </p>
+
+            </a>
+
+
+            <a href="../ecosystem/index.html"
+               class="article-list-item">
+
+                <h3>系统生态与组件</h3>
+
+                <p>
+                    了解设备驱动、传感器驱动、
+                    应用组件、Shell 与 Modbus RTU。
+                </p>
+
+            </a>
+
+
+            <a href="../hardware/index.html"
+               class="article-list-item">
+
+                <h3>硬件基础</h3>
+
+                <p>
+                    了解 MCS-51 架构、
+                    存储空间与 Keil C51 开发环境。
+                </p>
+
+            </a>
+
+
+            <a href="../performance/index.html"
+               class="article-list-item">
+
+                <h3>性能分析</h3>
+
+                <p>
+                    通过基准测试、压力测试和实际测量，
+                    分析系统性能与运行稳定性。
+                </p>
+
+            </a>
+
+
+            <a href="../interrupt/index.html"
+               class="article-list-item">
+
+                <h3>中断管理</h3>
+
+                <p>
+                    了解中断响应、中断优先级、
+                    中断嵌套与中断调度机制。
+                </p>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- About -->
+    <section class="section">
+
+        <div class="about-panel">
+
+            <h2>关于 HRTOS Encyclopedia</h2>
+
+            <p>
+                HRTOS Encyclopedia 是面向 8051 / MCS-51
+                嵌入式实时操作系统领域的专业知识库，
+                涵盖操作系统基础、内核架构、调度机制、
+                中断管理、系统生态、工程实践与性能分析等内容。
+            </p>
+
+            <p style="margin-top:12px;">
+                工程实践专题关注实时操作系统在实际项目中的
+                设计、开发、调试和集成，
+                帮助开发者将操作系统理论知识转化为
+                可维护、可验证的工程实现。
+            </p>
+
+            <div class="about-links">
+
+                <a href="../index.html">
+                    返回百科首页 →
+                </a>
+
+                <a href="https://hrtos.com/"
+                   target="_blank" rel="noopener">
+                    HRTOS 官方网站 →
+                </a>
+
+                <a href="https://hrtos.com/download/index.html"
+                   target="_blank" rel="noopener">
+                    下载中心 →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- Footer -->
+<footer class="footer">
+
+    <div class="container footer-inner">
+
+        <div>
+            <strong>HRTOS Encyclopedia</strong>
+            <p>
+                8051 / MCS-51 Embedded Real-Time Operating System
+                Knowledge Base
+            </p>
+            <p>
+                Copyright © HRTOS. All Rights Reserved.
+            </p>
+        </div>
+
+        <div class="footer-links">
+
+            <a href="../index.html">百科首页</a>
+
+            <a href="https://hrtos.com/"
+               target="_blank" rel="noopener">
+                官方网站
+            </a>
+
+            <a href="https://hrtos.com/download/index.html"
+               target="_blank" rel="noopener">
+                下载中心
+            </a>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

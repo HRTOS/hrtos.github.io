@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>S 类术语 | HRTOS Encyclopedia</title>
+    <meta name="description" content="HRTOS Encyclopedia S 类嵌入式系统术语表，介绍 Scheduler、Scheduling、Semaphore、Stack、Synchronization、System Tick、Static Allocation 等实时操作系统核心概念。">
+    <meta name="keywords" content="HRTOS, 8051, Glossary, Scheduler, Scheduling, Semaphore, Stack, Synchronization, System Tick, System Resource, Static Allocation">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">术语表</a>
+            <span>/</span>
+            <span>S 类术语</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">术语表 · Glossary</div>
+
+                    <h1 class="article-title">S 类术语</h1>
+
+                    <p class="article-description">
+                        汇总以字母 S 开头的嵌入式系统、8051 微控制器和实时操作系统专业术语，
+                        重点介绍任务调度、信号量、堆栈、系统时基及资源管理等核心概念。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Glossary</span>
+                        <span>·</span>
+                        <span>Letter S</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. S 类术语概述</h2>
+
+                    <p>
+                        S 类术语涵盖实时操作系统中的多个重要技术领域，
+                        尤其集中在任务调度、同步机制、系统资源和处理器执行环境等方面。
+                    </p>
+
+                    <p>
+                        在 8051 实时操作系统中，
+                        调度器负责管理任务执行顺序，
+                        信号量和其他同步机制用于协调任务之间的执行关系，
+                        堆栈则为程序调用、中断处理和任务执行提供必要的存储空间。
+                    </p>
+
+                    <p>
+                        对于 HRTOS，理解这些术语有助于认识多任务系统的运行方式，
+                        以及有限硬件资源下的任务组织和系统工程设计。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>术语说明：</strong>
+                        本页面按照英文术语字母顺序组织。
+                        部分术语属于通用 RTOS 概念，具体机制和 API 行为应以 HRTOS 对应版本的文档为准。
+                    </div>
+
+                    <h2 id="scheduler">2. Scheduler（调度器）</h2>
+
+                    <p>
+                        Scheduler 是实时操作系统中的核心组成部分，
+                        中文通常称为调度器。
+                        它负责根据系统调度规则，从符合运行条件的任务中选择下一个执行对象。
+                    </p>
+
+                    <p>
+                        在多任务系统中，多个任务可能同时处于可运行状态，
+                        但单核处理器在同一时刻通常只能执行一个任务。
+                        调度器需要根据任务优先级、任务状态和调度策略决定处理器执行权的分配。
+                    </p>
+
+                    <p>调度器通常需要处理以下工作：</p>
+
+                    <ul>
+                        <li>识别当前可运行的任务。</li>
+                        <li>根据优先级选择执行任务。</li>
+                        <li>处理任务等待与唤醒后的状态变化。</li>
+                        <li>协调任务主动让出处理器执行权。</li>
+                        <li>在满足调度条件时触发任务切换。</li>
+                        <li>与中断处理和时间管理机制协同工作。</li>
+                    </ul>
+
+                    <p>
+                        对于 HRTOS，调度器是任务管理机制的重要组成部分。
+                        任务状态变化、时间事件和通信事件都可能影响后续调度结果。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../scheduling/index.html">任务调度</a>、
+                        <a href="../architecture/kernel-architecture.html">内核架构</a>。
+                    </p>
+
+                    <h2 id="scheduling">3. Scheduling（任务调度）</h2>
+
+                    <p>
+                        Scheduling 是指操作系统按照既定规则分配处理器执行权的过程，
+                        中文通常称为任务调度。
+                    </p>
+
+                    <p>
+                        在 RTOS 中，任务调度的目标不仅是安排任务执行顺序，
+                        还需要满足任务的优先级要求和实时性需求。
+                        不同调度策略会影响任务响应时间、处理器利用率和系统执行行为。
+                    </p>
+
+                    <p>常见的调度策略包括：</p>
+
+                    <ul>
+                        <li><strong>优先级调度：</strong>根据任务优先级决定执行顺序。</li>
+                        <li><strong>抢占式调度：</strong>允许符合条件的高优先级任务打断当前任务。</li>
+                        <li><strong>协作式调度：</strong>任务在适当时机主动让出处理器。</li>
+                        <li><strong>时间片调度：</strong>按照分配的时间片组织任务执行。</li>
+                    </ul>
+
+                    <p>
+                        不同 RTOS 对上述策略的支持程度和实现方式可能不同。
+                        选择调度策略时，需要考虑应用任务的执行特征、优先级关系和实时响应要求。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>、
+                        <a href="../scheduling/priority-scheduling.html">优先级调度</a>、
+                        <a href="../scheduling/scheduling-determinism.html">调度确定性</a>。
+                    </p>
+
+                    <h2 id="semaphore">4. Semaphore（信号量）</h2>
+
+                    <p>
+                        Semaphore 是一种常见的任务同步机制，
+                        中文称为信号量。
+                        它通常用于任务之间的同步、事件通知以及共享资源访问控制。
+                    </p>
+
+                    <p>
+                        信号量通过维护一个计数值或状态，
+                        使任务能够根据特定条件等待或继续执行。
+                        当相关事件发生或资源状态发生变化时，
+                        其他任务可以通过信号量获得通知。
+                    </p>
+
+                    <p>信号量常见的使用场景包括：</p>
+
+                    <ul>
+                        <li>通知任务某个外部事件已经发生。</li>
+                        <li>协调生产者与消费者之间的执行关系。</li>
+                        <li>实现多个任务之间的执行同步。</li>
+                        <li>控制有限数量资源的并发使用。</li>
+                        <li>协调中断处理与任务上下文之间的工作。</li>
+                    </ul>
+
+                    <p>
+                        需要注意，信号量与互斥锁并不完全相同。
+                        信号量主要用于同步和资源计数，
+                        互斥锁则更强调共享资源的互斥访问以及所有权管理。
+                    </p>
+
+                    <p>
+                        在 8051 系统中，信号量的设计还需要考虑 RAM 占用、
+                        等待任务数量和内核调度开销。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../kernel/semaphore.html">信号量机制</a>、
+                        <a href="../kernel/mutex.html">互斥机制</a>。
+                    </p>
+
+                    <h2 id="stack">5. Stack（堆栈）</h2>
+
+                    <p>
+                        Stack 是一种后进先出（LIFO，Last In First Out）的数据结构，
+                        中文通常称为堆栈。
+                        在微控制器系统中，堆栈用于保存函数调用信息、
+                        返回地址、局部执行状态以及部分寄存器内容。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器，硬件堆栈通过堆栈指针 SP 管理，
+                        数据通常存放在内部 RAM 中。
+                        PUSH 和 POP 指令用于向堆栈压入和取出数据。
+                    </p>
+
+                    <p>堆栈在嵌入式系统中主要承担以下作用：</p>
+
+                    <ul>
+                        <li>保存函数调用的返回地址。</li>
+                        <li>支持函数调用和嵌套调用。</li>
+                        <li>保存中断处理过程中的执行信息。</li>
+                        <li>为局部变量和临时数据提供存储空间。</li>
+                        <li>支持操作系统任务执行环境的管理。</li>
+                    </ul>
+
+                    <p>
+                        在 RTOS 中，任务堆栈是任务执行环境的重要组成部分。
+                        当发生任务切换时，系统需要按照具体实现保存和恢复必要的执行状态。
+                    </p>
+
+                    <p>
+                        堆栈容量不足可能导致堆栈溢出，
+                        进而破坏其他数据或程序执行状态。
+                        因此，嵌入式工程需要根据任务调用深度、
+                        中断嵌套和局部变量使用情况合理规划堆栈。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../engineering/stack-design.html">堆栈设计</a>、
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>。
+                    </p>
+
+                    <h2 id="stack-overflow">6. Stack Overflow（堆栈溢出）</h2>
+
+                    <p>
+                        Stack Overflow 是指程序执行过程中，
+                        堆栈使用量超过预先分配或硬件允许的容量，
+                        导致堆栈数据越界的现象。
+                    </p>
+
+                    <p>
+                        在资源受限的 8051 微控制器中，
+                        堆栈溢出是需要重点防范的系统稳定性问题。
+                        由于硬件堆栈与内部 RAM 存储空间密切相关，
+                        堆栈越界可能破坏其他变量或关键控制数据。
+                    </p>
+
+                    <p>常见原因包括：</p>
+
+                    <ul>
+                        <li>函数调用层次过深。</li>
+                        <li>递归调用导致堆栈持续增长。</li>
+                        <li>中断嵌套层数过多。</li>
+                        <li>中断服务程序保存了较多寄存器。</li>
+                        <li>任务堆栈分配不足。</li>
+                        <li>局部变量和临时数据占用过大。</li>
+                    </ul>
+
+                    <p>
+                        对于 RTOS 工程，需要区分硬件堆栈与任务执行环境中的其他栈空间，
+                        具体分配和使用方式取决于内核架构与编译器实现。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../engineering/stack-design.html">堆栈设计</a>、
+                        <a href="../engineering/debugging.html">系统调试</a>。
+                    </p>
+
+                    <h2 id="static-allocation">7. Static Allocation（静态分配）</h2>
+
+                    <p>
+                        Static Allocation 是指在程序编译或系统初始化阶段，
+                        预先确定对象所需存储空间和资源容量的分配方式，
+                        中文通常称为静态分配。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，静态分配通常用于任务控制结构、
+                        通信缓冲区、全局变量和固定容量的数据对象。
+                        这种方式能够减少运行期间动态内存管理带来的不确定性。
+                    </p>
+
+                    <p>静态分配具有以下特点：</p>
+
+                    <ul>
+                        <li>资源容量通常在设计或配置阶段确定。</li>
+                        <li>运行期间不需要为每次对象创建执行动态内存分配。</li>
+                        <li>存储空间占用相对容易分析。</li>
+                        <li>有利于建立明确的资源使用边界。</li>
+                        <li>灵活性受到预先分配容量的限制。</li>
+                    </ul>
+
+                    <p>
+                        对于 RAM 资源有限的 8051 系统，
+                        静态分配可以帮助开发者提前规划任务数量、
+                        消息队列容量和其他内核对象所需空间。
+                    </p>
+
+                    <p>
+                        但静态分配并不意味着系统完全不存在运行期间的资源管理，
+                        对象状态变化、资源占用和访问关系仍然需要内核进行维护。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../engineering/resource-planning.html">资源规划</a>、
+                        <a href="../kernel/memory-management.html">内存管理</a>。
+                    </p>
+
+                    <h2 id="synchronization">8. Synchronization（同步）</h2>
+
+                    <p>
+                        Synchronization 是指多个任务或执行单元之间，
+                        按照一定规则协调执行顺序和访问关系的过程，
+                        中文称为同步。
+                    </p>
+
+                    <p>
+                        在多任务系统中，不同任务可能需要等待某个事件发生，
+                        或者必须按照特定顺序访问共享数据。
+                        同步机制可以避免执行顺序混乱和共享资源访问冲突。
+                    </p>
+
+                    <p>常见的同步方式包括：</p>
+
+                    <ul>
+                        <li>信号量同步。</li>
+                        <li>事件通知。</li>
+                        <li>互斥锁或互斥机制。</li>
+                        <li>消息传递。</li>
+                        <li>任务等待与唤醒。</li>
+                    </ul>
+
+                    <p>
+                        例如，在传感器数据采集系统中，
+                        一个任务负责采集数据，另一个任务负责处理数据。
+                        采集任务完成一次数据更新后，
+                        可以通过同步机制通知处理任务开始工作。
+                    </p>
+
+                    <p>
+                        良好的同步设计可以减少任务之间的耦合，
+                        但过度同步也可能增加系统开销和任务等待时间。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../kernel/event.html">事件机制</a>、
+                        <a href="../kernel/semaphore.html">信号量</a>、
+                        <a href="../kernel/mutex.html">互斥机制</a>。
+                    </p>
+
+                    <h2 id="system-tick">9. System Tick（系统时钟节拍）</h2>
+
+                    <p>
+                        System Tick 是 RTOS 用于建立系统时间基准的周期性时钟事件，
+                        中文通常称为系统时钟节拍。
+                    </p>
+
+                    <p>
+                        在典型的基于定时器的 RTOS 中，
+                        硬件定时器按照预设周期产生中断，
+                        内核通过该中断维护系统时间计数，
+                        并处理任务延时、超时和周期性调度等相关事件。
+                    </p>
+
+                    <p>
+                        系统节拍周期会影响时间管理精度和内核运行开销。
+                        较短的节拍周期能够提供更细的时间粒度，
+                        但也会增加定时器中断频率和处理器开销。
+                    </p>
+
+                    <p>设计系统时钟节拍时需要考虑：</p>
+
+                    <ul>
+                        <li>处理器主频和定时器时钟来源。</li>
+                        <li>定时器重载值和实际节拍周期。</li>
+                        <li>任务延时所需的时间分辨率。</li>
+                        <li>时钟中断处理开销。</li>
+                        <li>系统长时间运行时的计数范围。</li>
+                        <li>时间精度与处理器负载之间的平衡。</li>
+                    </ul>
+
+                    <p>
+                        对于 HRTOS，系统时间基准与任务延时机制密切相关。
+                        具体时间配置和行为应以对应版本的配置定义和 API 文档为准。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../scheduling/time-tick.html">系统时钟节拍</a>、
+                        <a href="../kernel/time-management.html">时间管理</a>。
+                    </p>
+
+                    <h2 id="system-resource">10. System Resource（系统资源）</h2>
+
+                    <p>
+                        System Resource 是指系统运行过程中可供内核和应用程序使用的各种资源，
+                        中文称为系统资源。
+                    </p>
+
+                    <p>
+                        在嵌入式实时操作系统中，
+                        系统资源不仅包括 RAM 和程序存储空间，
+                        还包括任务控制对象、通信对象、硬件定时器、
+                        中断源和其他外设资源。
+                    </p>
+
+                    <p>常见的系统资源包括：</p>
+
+                    <ul>
+                        <li>内部 RAM 和外部数据存储器。</li>
+                        <li>程序存储器 CODE。</li>
+                        <li>任务控制结构及任务堆栈。</li>
+                        <li>事件、信号量和消息队列。</li>
+                        <li>定时器和系统时钟资源。</li>
+                        <li>串口、GPIO 和其他外设。</li>
+                        <li>中断向量和中断控制资源。</li>
+                    </ul>
+
+                    <p>
+                        8051 微控制器的存储空间通常较为有限，
+                        系统资源规划需要综合考虑内核自身开销和应用程序需求。
+                    </p>
+
+                    <p>
+                        如果任务数量、消息队列容量或其他资源配置超过系统允许范围，
+                        可能导致对象创建失败或系统无法正常运行。
+                        因此，明确资源上限是嵌入式工程设计的重要环节。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../architecture/system-resources.html">系统资源</a>、
+                        <a href="../engineering/resource-planning.html">资源规划</a>。
+                    </p>
+
+                    <h2 id="software-interrupt">11. Software Interrupt（软件中断）</h2>
+
+                    <p>
+                        Software Interrupt 是由软件指令或程序执行机制主动产生的中断事件，
+                        中文通常称为软件中断。
+                    </p>
+
+                    <p>
+                        软件中断与由外部引脚、定时器或外设产生的硬件中断有所不同。
+                        软件中断通常由程序执行特定操作触发，
+                        可以用于实现系统调用、异常处理或特定的控制转移机制。
+                    </p>
+
+                    <p>
+                        需要注意，经典 8051 架构并不像某些处理器架构那样，
+                        提供统一的通用软件中断指令。
+                        在 8051 系统中，实现类似功能通常需要结合具体芯片能力、
+                        编译器机制或软件约定进行设计。
+                    </p>
+
+                    <p>
+                        因此，在讨论 8051 软件中断时，
+                        应明确区分硬件中断、软件模拟的事件通知以及普通函数调用，
+                        避免将不同执行机制混为一谈。
+                    </p>
+
+                    <h2 id="system-integration">12. System Integration（系统集成）</h2>
+
+                    <p>
+                        System Integration 是指将操作系统内核、硬件驱动、
+                        应用任务、通信协议和其他软件组件组合起来，
+                        形成完整可运行系统的过程，中文称为系统集成。
+                    </p>
+
+                    <p>
+                        在 8051 RTOS 项目中，
+                        系统集成需要将 HRTOS 内核与目标 MCU 的硬件资源、
+                        Keil C51 工程环境和具体应用功能进行协调。
+                    </p>
+
+                    <p>系统集成通常涉及：</p>
+
+                    <ul>
+                        <li>确定目标芯片和编译器配置。</li>
+                        <li>配置内核参数和系统资源。</li>
+                        <li>组织任务及任务间通信关系。</li>
+                        <li>集成定时器和中断服务程序。</li>
+                        <li>接入 UART、GPIO 和传感器驱动。</li>
+                        <li>验证任务调度和实时响应行为。</li>
+                        <li>进行系统测试和长期稳定性验证。</li>
+                    </ul>
+
+                    <p>
+                        系统集成不仅是代码合并，
+                        还需要验证各个模块之间的接口、资源使用和执行关系。
+                        只有在目标硬件上完成必要测试，
+                        才能确认整个系统是否满足应用需求。
+                    </p>
+
+                    <p>
+                        进一步阅读：
+                        <a href="../engineering/system-integration.html">系统集成</a>、
+                        <a href="../engineering/project-structure.html">项目结构</a>。
+                    </p>
+
+                    <h2 id="summary">13. 小结</h2>
+
+                    <p>
+                        S 类术语覆盖了实时操作系统中非常重要的一组基础概念。
+                        Scheduler 和 Scheduling 描述任务执行权的管理方式，
+                        Semaphore 和 Synchronization 描述任务之间的协调机制，
+                        Stack 则关系到处理器和任务执行环境的存储管理。
+                    </p>
+
+                    <p>
+                        System Tick 为操作系统提供时间基准，
+                        System Resource 则描述系统运行所依赖的有限资源。
+                        Static Allocation 和 System Integration
+                        分别涉及资源规划和完整工程的构建过程。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 开发者而言，
+                        理解这些术语能够帮助建立从处理器硬件、
+                        内核机制到应用工程的完整知识体系。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="../scheduling/index.html">任务调度：实时操作系统的任务执行管理</a></li>
+                        <li><a href="../scheduling/priority-scheduling.html">优先级调度：基于任务优先级的执行选择</a></li>
+                        <li><a href="../scheduling/context-switch.html">上下文切换：任务执行环境的保存与恢复</a></li>
+                        <li><a href="../kernel/semaphore.html">信号量：任务同步与资源协调</a></li>
+                        <li><a href="../kernel/mutex.html">互斥机制：共享资源访问控制</a></li>
+                        <li><a href="../kernel/time-management.html">时间管理：系统时间与任务延时</a></li>
+                        <li><a href="../engineering/stack-design.html">堆栈设计：8051 系统堆栈规划</a></li>
+                        <li><a href="../engineering/resource-planning.html">资源规划：有限硬件资源的合理分配</a></li>
+                        <li><a href="../engineering/system-integration.html">系统集成：从内核到完整应用</a></li>
+                        <li><a href="../performance/index.html">性能分析：实时系统性能评估</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的嵌入式系统术语分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回术语表</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. S 类术语概述</a>
+                        <a href="#scheduler">2. Scheduler</a>
+                        <a href="#scheduling">3. Scheduling</a>
+                        <a href="#semaphore">4. Semaphore</a>
+                        <a href="#stack">5. Stack</a>
+                        <a href="#stack-overflow">6. Stack Overflow</a>
+                        <a href="#static-allocation">7. Static Allocation</a>
+                        <a href="#synchronization">8. Synchronization</a>
+                        <a href="#system-tick">9. System Tick</a>
+                        <a href="#system-resource">10. System Resource</a>
+                        <a href="#software-interrupt">11. Software Interrupt</a>
+                        <a href="#system-integration">12. System Integration</a>
+                        <a href="#summary">13. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../kernel/index.html">内核机制</a></li>
+                        <li><a href="../architecture/system-resources.html">系统资源</a></li>
+                        <li><a href="../engineering/stack-design.html">堆栈设计</a></li>
+                        <li><a href="../engineering/resource-planning.html">资源规划</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">术语表</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,801 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>任务设计 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 8051 实时操作系统中的任务设计方法，包括任务划分、职责分配、优先级设置、执行周期、任务通信、阻塞等待和堆栈规划等工程实践。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 任务设计, RTOS Task Design, 任务划分, 任务优先级, 实时任务, 嵌入式系统">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="index.html" class="active">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">工程实践</a>
+            <span>/</span>
+            <span>任务设计</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">工程实践 · Engineering</div>
+
+                    <h1 class="article-title">任务设计</h1>
+
+                    <p class="article-description">
+                        介绍如何将嵌入式应用组织为多个具有明确职责的实时任务，
+                        从任务划分、执行周期和优先级设置，到任务间通信与资源规划，
+                        建立清晰、可靠且易于维护的 8051 多任务应用结构。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Engineering</span>
+                        <span>·</span>
+                        <span>Task Design</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 任务设计概述</h2>
+
+                    <p>
+                        任务设计（Task Design）是嵌入式实时操作系统应用开发中的基础工作。
+                        它决定应用程序如何划分功能、如何组织执行流程，以及不同功能之间
+                        如何进行协作。
+                    </p>
+
+                    <p>
+                        在传统裸机程序中，应用通常通过主循环和中断服务程序完成各种功能。
+                        随着应用复杂度增加，主循环中会出现大量条件判断、状态变量和功能分支，
+                        不同功能之间的执行关系也会逐渐变得复杂。
+                    </p>
+
+                    <p>
+                        引入 RTOS 后，可以将应用拆分为多个相对独立的任务。
+                        每个任务负责一项或一组相关功能，由操作系统统一管理任务状态、
+                        执行优先级和处理器使用权。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        良好的任务设计不是简单地将程序拆分成更多任务，
+                        而是根据功能职责、实时性要求和资源约束，
+                        建立合理的任务边界与协作关系。
+                    </div>
+
+                    <h2 id="task-concept">2. 任务的基本概念</h2>
+
+                    <p>
+                        任务（Task）是 RTOS 对应用执行流程进行组织和管理的基本单位。
+                        从应用程序角度看，任务通常对应一个具有明确入口的执行函数，
+                        由内核按照任务状态和调度规则安排运行。
+                    </p>
+
+                    <p>
+                        一个任务通常具有以下特征：
+                    </p>
+
+                    <ul>
+                        <li><strong>独立职责：</strong>负责特定的应用功能。</li>
+                        <li><strong>执行入口：</strong>具有明确的任务入口函数。</li>
+                        <li><strong>运行状态：</strong>可能处于运行、就绪或等待等状态。</li>
+                        <li><strong>优先级：</strong>用于表达任务在调度中的相对重要程度。</li>
+                        <li><strong>执行上下文：</strong>具有任务运行所需的处理器执行环境。</li>
+                        <li><strong>资源需求：</strong>需要使用一定的 RAM、堆栈和外设资源。</li>
+                    </ul>
+
+                    <p>
+                        在 HRTOS 中，任务是应用程序组织多任务执行的基础。
+                        通过任务管理和调度机制，可以将不同功能组织为相对独立的执行单元。
+                    </p>
+
+                    <p>
+                        关于任务的属性、状态和组织方式，可以参阅
+                        <a href="../architecture/task-model.html">任务模型</a>。
+                    </p>
+
+                    <h2 id="task-decomposition">3. 任务划分方法</h2>
+
+                    <p>
+                        任务划分是任务设计中最重要的步骤之一。
+                        划分是否合理，直接影响程序结构、任务间依赖关系、
+                        系统资源消耗和后续维护难度。
+                    </p>
+
+                    <p>
+                        对于典型的 8051 控制系统，可以根据功能职责、
+                        执行周期和事件来源进行任务划分。
+                    </p>
+
+                    <h3>3.1 按功能职责划分</h3>
+
+                    <p>
+                        按功能职责划分，是将不同业务功能分别组织为独立任务。
+                        例如，一个带有显示、按键、传感器和通信功能的控制系统，
+                        可以采用以下组织方式：
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌────────────────────────────────────┐
+│             应用程序               │
+└────────────────────────────────────┘
+                  │
+                  ▼
+┌────────────────────────────────────┐
+│               HRTOS                │
+├────────────────────────────────────┤
+│                                    │
+│  ┌────────────┐  ┌──────────────┐  │
+│  │ 采集任务   │  │ 按键处理任务 │  │
+│  │ Sensor     │  │ Key          │  │
+│  └────────────┘  └──────────────┘  │
+│                                    │
+│  ┌────────────┐  ┌──────────────┐  │
+│  │ 显示任务   │  │ 通信任务     │  │
+│  │ Display    │  │ Communication│  │
+│  └────────────┘  └──────────────┘  │
+│                                    │
+│  ┌──────────────────────────────┐  │
+│  │         控制任务             │  │
+│  │         Control              │  │
+│  └──────────────────────────────┘  │
+│                                    │
+└────────────────────────────────────┘
+                  │
+                  ▼
+┌────────────────────────────────────┐
+│              硬件层                │
+│                                    │
+│  GPIO   ADC   UART   Timer   LCD   │
+└────────────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：典型嵌入式应用的任务划分示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图仅用于说明任务职责的划分方式，并不代表每个应用都需要创建
+                        五个独立任务。实际任务数量应根据功能复杂度和资源条件确定。
+                    </p>
+
+                    <h3>3.2 按执行周期划分</h3>
+
+                    <p>
+                        对于具有周期性运行需求的功能，可以按照执行周期进行组织。
+                        例如，传感器采集可能需要定期执行，显示刷新可以采用较低频率，
+                        而通信处理则可能需要根据数据到达情况及时响应。
+                    </p>
+
+                    <p>
+                        采用这种方式时，需要明确每个任务的执行周期、
+                        单次执行时间和允许的响应延迟。
+                    </p>
+
+                    <h3>3.3 按事件来源划分</h3>
+
+                    <p>
+                        一些功能并不需要持续运行，而是在特定事件发生后执行。
+                        例如，按键事件、通信数据接收和外部状态变化等。
+                    </p>
+
+                    <p>
+                        这类功能可以通过事件通知、消息队列或其他同步机制
+                        触发任务处理，减少无意义的重复轮询。
+                    </p>
+
+                    <h2 id="task-responsibility">4. 明确任务职责</h2>
+
+                    <p>
+                        每个任务应具有相对明确的功能边界。
+                        一个任务承担过多不相关职责，会使任务内部逻辑复杂，
+                        增加代码耦合程度，也会使后续修改更加困难。
+                    </p>
+
+                    <p>
+                        例如，可以将传感器采集、数据计算和数据显示分别组织，
+                        形成相对清晰的数据处理流程。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">      传感器硬件
+           │
+           ▼
+    ┌──────────────┐
+    │   采集任务   │
+    │ Sensor Task  │
+    └──────┬───────┘
+           │
+           │ 采集数据
+           ▼
+    ┌──────────────┐
+    │   控制任务   │
+    │ Control Task │
+    └──────┬───────┘
+           │
+           │ 处理结果
+           ▼
+    ┌──────────────┐
+    │   显示任务   │
+    │ Display Task │
+    └──────────────┘</pre>
+                        <figcaption>
+                            图 2：基于功能职责的数据处理任务关系
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        这种组织方式可以使不同功能之间的依赖关系更加明确。
+                        例如，采集任务只负责获取数据，控制任务负责业务逻辑，
+                        显示任务负责界面更新。
+                    </p>
+
+                    <p>
+                        需要注意的是，任务之间的调用和数据交换方式
+                        应结合系统提供的通信机制进行设计，
+                        避免多个任务随意修改同一份共享数据。
+                    </p>
+
+                    <h2 id="priority-design">5. 任务优先级设计</h2>
+
+                    <p>
+                        任务优先级用于表达不同任务在调度过程中的相对重要程度。
+                        对于采用优先级调度的 RTOS，优先级设置会直接影响
+                        任务获得处理器执行权的顺序。
+                    </p>
+
+                    <p>
+                        设计任务优先级时，应结合功能的实时性要求、
+                        响应时间要求和任务执行特点进行分析。
+                    </p>
+
+                    <p>通常需要考虑以下因素：</p>
+
+                    <ul>
+                        <li>任务是否承担关键控制功能。</li>
+                        <li>任务对外部事件的响应要求。</li>
+                        <li>任务是否具有严格的执行时限。</li>
+                        <li>任务的执行时间和运行频率。</li>
+                        <li>任务是否会长时间占用处理器。</li>
+                        <li>任务与其他任务之间的依赖关系。</li>
+                    </ul>
+
+                    <p>
+                        一个常见的设计原则是：
+                        对响应时间要求较高的任务分配较高优先级，
+                        对执行周期较长或实时性要求较低的任务分配较低优先级。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>设计注意：</strong>
+                        高优先级并不意味着任务可以无限制地占用处理器。
+                        如果高优先级任务持续运行且没有适当等待或让出执行权，
+                        可能导致低优先级任务长期得不到运行机会。
+                    </div>
+
+                    <p>
+                        HRTOS 的任务优先级和调度规则可进一步参阅
+                        <a href="../scheduling/task-priority.html">任务优先级</a>
+                        和
+                        <a href="../scheduling/priority-scheduling.html">优先级调度</a>。
+                    </p>
+
+                    <h2 id="execution-cycle">6. 任务执行周期与运行方式</h2>
+
+                    <p>
+                        任务的运行方式应与其功能特点相匹配。
+                        常见的任务执行方式包括周期性执行、事件驱动执行
+                        和持续处理型执行。
+                    </p>
+
+                    <h3>6.1 周期性任务</h3>
+
+                    <p>
+                        周期性任务按照预定时间间隔执行。
+                        例如，定期读取传感器、刷新显示和检查系统状态。
+                    </p>
+
+                    <p>一个简单的周期性任务结构如下：</p>
+
+                    <figure>
+                        <pre class="code-block">void SensorTask(void)
+{
+    while (1)
+    {
+        Sensor_Read();
+
+        Sensor_Process();
+
+        os_delay(100);
+    }
+}</pre>
+                        <figcaption>
+                            图 3：周期性任务的结构示意代码
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上述代码为说明任务组织方式的示意代码，
+                        os_delay() 的参数单位、接口形式和具体行为
+                        应以实际使用的 HRTOS 版本 API 文档为准。
+                    </p>
+
+                    <h3>6.2 事件驱动任务</h3>
+
+                    <p>
+                        事件驱动任务在接收到通知后执行相应处理。
+                        例如，通信任务可以在收到数据通知后进行协议解析，
+                        而不必始终执行高频率的数据检查。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">void CommunicationTask(void)
+{
+    while (1)
+    {
+        /* 等待通信事件 */
+        Wait_Communication_Event();
+
+        /* 处理接收到的数据 */
+        Communication_Process();
+    }
+}</pre>
+                        <figcaption>
+                            图 4：事件驱动任务的结构示意代码
+                        </figcaption>
+                    </figure>
+
+                    <h3>6.3 持续处理型任务</h3>
+
+                    <p>
+                        一些任务需要持续处理业务逻辑，但仍然需要合理控制
+                        单次执行时间和任务让出处理器的时机。
+                    </p>
+
+                    <p>
+                        对于这类任务，应避免在没有等待机制的情况下
+                        长时间执行无休止的循环。
+                    </p>
+
+                    <h2 id="blocking-waiting">7. 阻塞与等待机制</h2>
+
+                    <p>
+                        阻塞与等待是 RTOS 任务设计中的重要概念。
+                        当任务暂时没有工作需要处理时，可以通过内核提供的等待机制
+                        进入相应等待状态。
+                    </p>
+
+                    <p>
+                        任务进入等待状态后，调度器可以选择其他符合运行条件的任务，
+                        从而提高处理器资源的利用效率。
+                    </p>
+
+                    <p>常见的等待场景包括：</p>
+
+                    <ul>
+                        <li>等待一定时间后继续运行。</li>
+                        <li>等待某个事件发生。</li>
+                        <li>等待消息到达。</li>
+                        <li>等待资源可用。</li>
+                        <li>等待其他任务完成某项操作。</li>
+                    </ul>
+
+                    <p>
+                        合理使用等待机制，可以避免任务通过持续轮询占用处理器，
+                        也有助于建立更加清晰的任务运行流程。
+                    </p>
+
+                    <p>
+                        关于任务等待和时间控制，可以进一步阅读
+                        <a href="../kernel/time-management.html">时间管理</a>、
+                        <a href="../kernel/event.html">事件机制</a>
+                        和
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>。
+                    </p>
+
+                    <h2 id="task-communication">8. 任务间通信与协作</h2>
+
+                    <p>
+                        当应用被拆分为多个任务后，不同任务之间通常需要交换数据、
+                        传递事件或协调执行顺序。
+                    </p>
+
+                    <p>
+                        任务间通信（Inter-Task Communication）用于建立任务之间
+                        的信息传递关系，是多任务应用设计的重要组成部分。
+                    </p>
+
+                    <p>常见的通信和同步方式包括：</p>
+
+                    <ul>
+                        <li><strong>事件：</strong>通知任务某个条件已经满足。</li>
+                        <li><strong>消息队列：</strong>按照队列顺序传递消息。</li>
+                        <li><strong>邮箱：</strong>通过消息对象实现任务间传递。</li>
+                        <li><strong>信号量：</strong>协调任务执行和资源访问。</li>
+                        <li><strong>互斥机制：</strong>保护共享资源，避免并发访问冲突。</li>
+                    </ul>
+
+                    <p>
+                        在设计任务通信时，需要明确数据的生产者和消费者，
+                        并确定消息格式、数据生命周期以及通信对象的容量。
+                    </p>
+
+                    <p>
+                        例如，传感器任务负责产生数据，控制任务负责消费数据。
+                        两者可以通过消息队列或其他适合的通信方式进行协作。
+                    </p>
+
+                    <p>
+                        具体通信机制可参阅
+                        <a href="../kernel/message-queue.html">消息队列</a>、
+                        <a href="../kernel/mailbox.html">邮箱</a>、
+                        <a href="../kernel/semaphore.html">信号量</a>
+                        和
+                        <a href="../kernel/mutex.html">互斥机制</a>。
+                    </p>
+
+                    <h2 id="stack-design">9. 任务堆栈设计</h2>
+
+                    <p>
+                        每个任务运行时都需要一定的执行环境。
+                        在采用独立任务上下文的 RTOS 中，堆栈用于保存函数调用、
+                        局部变量以及任务切换过程中需要保留的执行信息。
+                    </p>
+
+                    <p>
+                        8051 平台的 RAM 资源相对有限，
+                        因此任务堆栈设计需要特别谨慎。
+                        堆栈空间过小可能导致数据覆盖或程序运行异常，
+                        而分配过大则会增加系统 RAM 占用。
+                    </p>
+
+                    <p>任务堆栈规划需要考虑：</p>
+
+                    <ul>
+                        <li>任务函数的调用层级。</li>
+                        <li>局部变量和临时数据的使用情况。</li>
+                        <li>函数调用过程中产生的堆栈开销。</li>
+                        <li>中断嵌套及中断执行环境的影响。</li>
+                        <li>编译器生成代码和上下文保存机制。</li>
+                        <li>系统运行时的最大堆栈使用量。</li>
+                    </ul>
+
+                    <div class="callout callout-warning">
+                        <strong>重要提示：</strong>
+                        不应仅凭任务代码的长度估算堆栈需求。
+                        应结合编译器生成结果、函数调用关系和实际运行测试，
+                        对堆栈使用情况进行分析。
+                    </div>
+
+                    <p>
+                        关于 8051 任务堆栈规划的详细内容，
+                        可参阅
+                        <a href="stack-design.html">堆栈设计</a>。
+                    </p>
+
+                    <h2 id="resource-planning">10. 任务资源规划</h2>
+
+                    <p>
+                        任务数量并不是越多越好。
+                        每增加一个任务，都可能增加任务控制信息、
+                        执行上下文和相关资源开销。
+                    </p>
+
+                    <p>
+                        在 8051 平台中，RAM 空间通常是重要的设计约束。
+                        因此，应在任务划分阶段同步考虑系统的资源容量。
+                    </p>
+
+                    <p>资源规划主要包括：</p>
+
+                    <ul>
+                        <li>系统任务总数。</li>
+                        <li>任务控制结构的存储开销。</li>
+                        <li>任务堆栈和局部数据需求。</li>
+                        <li>消息队列及其缓冲区容量。</li>
+                        <li>事件、信号量和互斥对象数量。</li>
+                        <li>共享数据和通信缓冲区的空间。</li>
+                    </ul>
+
+                    <p>
+                        任务设计需要与系统资源配置相互配合。
+                        在确定任务数量之前，应先分析各项功能是否确实需要独立调度，
+                        避免因为过度拆分而产生不必要的资源消耗。
+                    </p>
+
+                    <p>
+                        关于资源容量与规划方法，可参阅
+                        <a href="resource-planning.html">资源规划</a>
+                        和
+                        <a href="../architecture/system-resources.html">系统资源</a>。
+                    </p>
+
+                    <h2 id="common-problems">11. 常见任务设计问题</h2>
+
+                    <h3>11.1 任务划分过细</h3>
+
+                    <p>
+                        如果将大量简单操作都设计为独立任务，
+                        可能导致任务数量增加、通信关系复杂和系统资源消耗上升。
+                        应根据功能边界和实时性需求决定是否需要独立任务。
+                    </p>
+
+                    <h3>11.2 单个任务承担过多功能</h3>
+
+                    <p>
+                        将采集、通信、显示和控制等不同功能全部放在一个任务中，
+                        容易形成复杂的执行流程，使各功能之间产生较强耦合。
+                    </p>
+
+                    <h3>11.3 任务长时间不阻塞</h3>
+
+                    <p>
+                        如果任务持续执行且没有适当等待或让出处理器，
+                        可能影响其他任务的运行机会。
+                        应合理安排任务执行流程，控制单次运行时间。
+                    </p>
+
+                    <h3>11.4 优先级设置不合理</h3>
+
+                    <p>
+                        优先级设置过高或过低，都可能影响系统的实际响应行为。
+                        应结合任务截止时间、执行频率和依赖关系进行分析，
+                        而不是简单地按照功能重要程度排序。
+                    </p>
+
+                    <h3>11.5 共享数据缺少保护</h3>
+
+                    <p>
+                        多个任务访问同一数据对象时，如果缺少合理的同步机制，
+                        可能产生数据竞争或数据不一致问题。
+                        应明确数据所有权，并在必要时使用适当的同步机制。
+                    </p>
+
+                    <h3>11.6 忽略堆栈和资源边界</h3>
+
+                    <p>
+                        即使任务逻辑本身正确，如果堆栈不足、
+                        通信对象容量不够或系统资源超出配置范围，
+                        仍然可能造成运行异常。
+                    </p>
+
+                    <h2 id="design-workflow">12. 任务设计流程</h2>
+
+                    <p>
+                        一个相对完整的任务设计过程，
+                        可以按照以下步骤进行。
+                    </p>
+
+                    <ol>
+                        <li><strong>分析应用需求：</strong>明确系统需要完成的全部功能。</li>
+                        <li><strong>识别实时性要求：</strong>确定关键功能的响应时间和执行周期。</li>
+                        <li><strong>划分任务职责：</strong>根据功能边界确定任务组织方式。</li>
+                        <li><strong>设置任务优先级：</strong>结合实时性和执行特点分配优先级。</li>
+                        <li><strong>设计任务协作：</strong>确定事件通知、消息传递和共享数据关系。</li>
+                        <li><strong>规划系统资源：</strong>评估任务数量、堆栈和通信对象容量。</li>
+                        <li><strong>实现任务代码：</strong>按照设计方案编写任务入口和业务逻辑。</li>
+                        <li><strong>进行系统测试：</strong>验证任务调度、响应时间和资源使用情况。</li>
+                    </ol>
+
+                    <figure>
+                        <pre class="code-block">       应用需求分析
+              │
+              ▼
+       实时性要求分析
+              │
+              ▼
+         任务划分
+              │
+              ▼
+        优先级设计
+              │
+              ▼
+        通信机制设计
+              │
+              ▼
+         资源规划
+              │
+              ▼
+         任务实现
+              │
+              ▼
+         系统测试
+              │
+              ▼
+         工程验证</pre>
+                        <figcaption>
+                            图 5：嵌入式 RTOS 任务设计流程
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上述流程并非严格的一次性线性过程。
+                        在工程开发中，测试结果可能促使开发者重新调整任务划分、
+                        优先级、执行周期或资源配置。
+                    </p>
+
+                    <h2 id="hrtos-practice">13. HRTOS 应用中的任务设计实践</h2>
+
+                    <p>
+                        在 HRTOS 应用开发中，任务设计需要结合 8051 平台的资源特点
+                        和实际内核配置进行。
+                    </p>
+
+                    <p>
+                        HRTOS 提供任务管理、优先级调度、时间管理和任务间协作等能力，
+                        应用程序可以根据不同功能的实时性要求组织多个任务。
+                    </p>
+
+                    <p>在实际项目中，建议重点关注以下方面：</p>
+
+                    <ul>
+                        <li>根据实际业务功能确定任务数量，而不是盲目增加任务。</li>
+                        <li>明确每个任务的职责和数据访问范围。</li>
+                        <li>根据响应要求设置合理的任务优先级。</li>
+                        <li>对周期性任务合理设置执行间隔。</li>
+                        <li>使用适当的等待机制减少无效轮询。</li>
+                        <li>通过内核通信机制协调任务之间的数据交换。</li>
+                        <li>结合实际配置检查任务数量和资源使用边界。</li>
+                        <li>通过压力测试验证系统长期运行的稳定性。</li>
+                    </ul>
+
+                    <p>
+                        对于具有通信、传感器采集和控制功能的应用，
+                        可以将设备驱动、任务业务逻辑和系统管理分别组织，
+                        形成相对清晰的软件结构。
+                    </p>
+
+                    <p>
+                        关于完整的应用程序组织方式，
+                        可以进一步阅读
+                        <a href="project-structure.html">项目结构</a>
+                        和
+                        <a href="system-integration.html">系统集成</a>。
+                    </p>
+
+                    <h2 id="summary">14. 小结</h2>
+
+                    <p>
+                        任务设计决定了 RTOS 应用程序的基本组织方式。
+                        合理的任务划分可以降低功能之间的耦合程度，
+                        使系统执行流程更加清晰，并提高软件的可维护性。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器，任务设计还需要充分考虑 RAM 容量、
+                        任务堆栈、上下文切换开销和内核资源限制。
+                        不能简单地将大型处理器平台上的任务组织方式直接照搬到 8051。
+                    </p>
+
+                    <p>
+                        一个优秀的任务设计方案，应当在功能独立性、
+                        实时响应能力、资源消耗和工程可维护性之间取得平衡。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="../architecture/task-model.html">任务模型：任务的组织与状态管理</a></li>
+                        <li><a href="../architecture/execution-model.html">执行模型：任务运行与执行权转移</a></li>
+                        <li><a href="../scheduling/index.html">任务调度：任务选择与调度策略</a></li>
+                        <li><a href="../scheduling/task-priority.html">任务优先级：任务优先级的设置与管理</a></li>
+                        <li><a href="../kernel/time-management.html">时间管理：任务延时与系统时基</a></li>
+                        <li><a href="../kernel/message-queue.html">消息队列：任务间数据传递</a></li>
+                        <li><a href="stack-design.html">堆栈设计：任务堆栈规划与使用</a></li>
+                        <li><a href="resource-planning.html">资源规划：8051 系统资源配置</a></li>
+                        <li><a href="project-structure.html">项目结构：嵌入式软件工程组织</a></li>
+                        <li><a href="../performance/stress-testing.html">压力测试：系统稳定性验证</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的工程实践知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回工程实践</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 任务设计概述</a>
+                        <a href="#task-concept">2. 任务的基本概念</a>
+                        <a href="#task-decomposition">3. 任务划分方法</a>
+                        <a href="#task-responsibility">4. 明确任务职责</a>
+                        <a href="#priority-design">5. 任务优先级设计</a>
+                        <a href="#execution-cycle">6. 任务执行周期与运行方式</a>
+                        <a href="#blocking-waiting">7. 阻塞与等待机制</a>
+                        <a href="#task-communication">8. 任务间通信与协作</a>
+                        <a href="#stack-design">9. 任务堆栈设计</a>
+                        <a href="#resource-planning">10. 任务资源规划</a>
+                        <a href="#common-problems">11. 常见任务设计问题</a>
+                        <a href="#design-workflow">12. 任务设计流程</a>
+                        <a href="#hrtos-practice">13. HRTOS 应用中的任务设计实践</a>
+                        <a href="#summary">14. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../architecture/task-model.html">任务模型</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../scheduling/task-priority.html">任务优先级</a></li>
+                        <li><a href="stack-design.html">堆栈设计</a></li>
+                        <li><a href="resource-planning.html">资源规划</a></li>
+                        <li><a href="project-structure.html">项目结构</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">工程实践</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

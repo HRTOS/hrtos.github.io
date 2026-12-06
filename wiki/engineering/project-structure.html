@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>项目结构与目录组织 | HRTOS Encyclopedia</title>
+
+    <meta name="description"
+          content="介绍 8051 嵌入式实时操作系统项目的目录结构、源码组织、应用层与驱动层划分，以及 HRTOS 工程文件的组织和维护方法。">
+
+    <meta name="keywords"
+          content="HRTOS, 8051, 项目结构, 工程目录, Keil C51, 嵌入式软件架构, 源码组织">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="index.html" class="active">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">工程实践</a>
+            <span>/</span>
+            <span>项目结构与目录组织</span>
+        </div>
+
+        <div class="article-layout">
+
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">工程实践 · 项目组织</div>
+
+                    <h1 class="article-title">项目结构与目录组织</h1>
+
+                    <p class="article-description">
+                        通过清晰的目录规划和模块划分，建立可维护、可扩展的
+                        8051 嵌入式软件工程结构。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>8051 / MCS-51</span>
+                        <span>·</span>
+                        <span>工程实践</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">一、项目结构概述</h2>
+
+                    <p>
+                        嵌入式项目不仅包含应用程序代码，还涉及操作系统内核、
+                        硬件驱动、公共组件、配置文件、编译工程和测试程序。
+                        随着功能不断增加，如果所有文件都放在同一个目录中，
+                        项目会逐渐变得难以理解和维护。
+                    </p>
+
+                    <p>
+                        合理的项目结构应当明确不同模块的职责，使开发人员能够快速
+                        找到对应代码，并降低模块之间不必要的耦合。
+                    </p>
+
+                    <div class="callout callout-info">
+                        项目目录结构并不存在唯一标准。应根据芯片资源、操作系统规模、
+                        开发工具链和项目复杂度进行规划。
+                    </div>
+
+                    <h2 id="design-principles">二、目录组织原则</h2>
+
+                    <h3>1. 按职责划分</h3>
+
+                    <p>
+                        将内核、驱动、应用、配置和测试文件分别组织，
+                        避免不同层次的代码混杂在一起。
+                    </p>
+
+                    <h3>2. 明确模块边界</h3>
+
+                    <p>
+                        每个模块应具有相对明确的功能范围和接口。
+                        应用程序通过模块接口使用底层功能，而不是随意访问
+                        其他模块的内部实现。
+                    </p>
+
+                    <h3>3. 区分公共代码与项目代码</h3>
+
+                    <p>
+                        可以被多个项目复用的驱动和组件，应与具体应用逻辑分离。
+                        项目专用代码则放在应用目录中，减少公共模块对特定业务的依赖。
+                    </p>
+
+                    <h3>4. 控制工程文件数量</h3>
+
+                    <p>
+                        编译器生成的临时文件、调试文件和最终交付文件应当有明确的
+                        存放位置，避免与源代码混在一起。
+                    </p>
+
+                    <h2 id="reference-structure">三、参考目录结构</h2>
+
+                    <p>
+                        对于采用 Keil C51 开发的 8051 项目，可以参考下面的组织方式。
+                        这是一种工程组织示例，并非 HRTOS 固定要求。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">Project/
+├── Application/
+│   ├── app_main.c
+│   ├── app_task.c
+│   └── app_config.h
+│
+├── BSP/
+│   ├── bsp_uart.c
+│   ├── bsp_timer.c
+│   └── bsp_gpio.c
+│
+├── Drivers/
+│   ├── drv_sensor.c
+│   ├── drv_display.c
+│   └── drv_storage.c
+│
+├── Components/
+│   ├── shell/
+│   ├── modbus/
+│   └── debug/
+│
+├── HRTOS/
+│   ├── include/
+│   └── lib/
+│
+├── Config/
+│   └── os_config.h
+│
+├── Project/
+│   └── application.uvproj
+│
+├── Docs/
+│   └── README.md
+│
+└── README.md</pre>
+                        <figcaption>
+                            图：一种面向 8051 嵌入式项目的参考目录组织方式。
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上述目录名称可以根据项目实际情况调整。
+                        如果项目规模较小，也可以合并部分目录，
+                        不必为了追求层次而增加不必要的文件夹。
+                    </p>
+
+                    <h2 id="application">四、应用层组织</h2>
+
+                    <p>
+                        应用层负责实现具体产品功能，是项目业务逻辑的主要承载位置。
+                        在多任务系统中，可以根据任务职责拆分应用代码。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">Application/
+├── app_main.c
+├── app_task.c
+├── app_sensor.c
+├── app_control.c
+├── app_display.c
+└── app_config.h</pre>
+                        <figcaption>应用层文件组织示例。</figcaption>
+                    </figure>
+
+                    <p>
+                        常见的组织方式包括：
+                    </p>
+
+                    <ul>
+                        <li><strong>app_main.c：</strong>系统启动后的应用初始化入口。</li>
+                        <li><strong>app_task.c：</strong>应用任务的创建和任务逻辑。</li>
+                        <li><strong>app_sensor.c：</strong>传感器数据采集与应用处理。</li>
+                        <li><strong>app_control.c：</strong>控制逻辑与状态管理。</li>
+                        <li><strong>app_display.c：</strong>显示和人机交互逻辑。</li>
+                        <li><strong>app_config.h：</strong>应用层配置定义。</li>
+                    </ul>
+
+                    <p>
+                        对于较小的 8051 项目，可以将多个相关功能合并到少量源文件中。
+                        文件拆分应服务于代码可读性，而不是单纯追求文件数量。
+                    </p>
+
+                    <h2 id="bsp-drivers">五、BSP 与设备驱动</h2>
+
+                    <p>
+                        BSP（Board Support Package）通常用于封装具体硬件平台的基础操作，
+                        例如 GPIO、定时器和串口等。
+                        设备驱动则在这些基础能力之上实现具体外设的访问和控制。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">BSP/
+├── bsp_gpio.c
+├── bsp_uart.c
+└── bsp_timer.c
+
+Drivers/
+├── drv_temperature.c
+├── drv_infrared.c
+└── drv_eeprom.c</pre>
+                        <figcaption>BSP 与设备驱动的目录划分示例。</figcaption>
+                    </figure>
+
+                    <p>
+                        对于 HRTOS 项目，可以将硬件相关实现与操作系统调度机制分离。
+                        这样既便于替换底层硬件实现，也能够让应用代码更多地关注业务逻辑。
+                    </p>
+
+                    <p>
+                        驱动模块应明确其初始化方式、接口定义、资源占用和调用约束。
+                        对于依赖中断的驱动，还应明确中断服务程序与任务上下文之间的职责边界。
+                    </p>
+
+                    <h2 id="components">六、公共组件组织</h2>
+
+                    <p>
+                        公共组件用于承载具有独立功能、能够被多个应用复用的软件模块。
+                        例如命令行交互、通信协议、数据校验和调试辅助功能。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">Components/
+├── shell/
+│   ├── shell.c
+│   └── shell.h
+│
+├── modbus/
+│   ├── modbus_rtu.c
+│   └── modbus_rtu.h
+│
+└── debug/
+    ├── debug.c
+    └── debug.h</pre>
+                        <figcaption>公共组件目录示例。</figcaption>
+                    </figure>
+
+                    <p>
+                        公共组件应尽量通过清晰的接口与应用层交互。
+                        对于依赖 HRTOS API 的组件，应在文档中说明依赖关系、
+                        初始化要求和资源使用情况。
+                    </p>
+
+                    <h2 id="hrtos-integration">七、HRTOS 工程组织</h2>
+
+                    <p>
+                        在使用 HRTOS 的 8051 项目中，应根据实际交付包组织操作系统相关文件。
+                        典型集成内容包括库文件、头文件、配置定义和应用程序。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">HRTOS/
+├── include/
+│   ├── os.h
+│   └── ...
+│
+└── lib/
+    └── HRTOS_HAL.LIB</pre>
+                        <figcaption>HRTOS 集成文件的示意结构，具体文件以实际发行包为准。</figcaption>
+                    </figure>
+
+                    <p>
+                        使用预编译库时，应将库文件加入 Keil 工程，
+                        并正确配置头文件搜索路径和相关编译选项。
+                        头文件用于提供接口声明，具体 API 行为应以对应版本的 API 文档为准。
+                    </p>
+
+                    <p>
+                        操作系统配置应集中管理，避免同一配置项在多个源文件中重复定义。
+                        对于任务数量、调度参数和资源池等配置，应结合目标芯片的存储空间进行规划。
+                    </p>
+
+                    <h2 id="keil-project">八、Keil C51 工程文件</h2>
+
+                    <p>
+                        Keil C51 工程通常包含工程配置文件、源文件列表、
+                        头文件搜索路径、目标芯片设置和编译选项。
+                    </p>
+
+                    <p>
+                        建议将工程文件放在独立目录中，并确保项目所需的源文件、
+                        库文件和头文件路径清晰可追踪。
+                    </p>
+
+                    <ul>
+                        <li>明确目标 MCU 型号和对应设备支持配置。</li>
+                        <li>检查代码存储空间和内部、外部数据存储空间设置。</li>
+                        <li>统一头文件搜索路径，避免依赖开发环境中的偶然路径。</li>
+                        <li>检查库文件与目标工程的工具链和配置是否匹配。</li>
+                        <li>区分正式工程文件与编译器生成的临时文件。</li>
+                    </ul>
+
+                    <div class="callout callout-info">
+                        工程能够在开发者本机编译通过，并不代表它具备可移植性。
+                        交付前应检查工程是否依赖本机的绝对路径或未纳入版本管理的文件。
+                    </div>
+
+                    <h2 id="documentation">九、文档与版本管理</h2>
+
+                    <p>
+                        项目目录不仅需要组织源代码，也应当包含必要的工程说明。
+                        README 文件可以介绍项目用途、硬件平台、开发环境、
+                        编译方法和目录说明。
+                    </p>
+
+                    <p>
+                        对于多人协作或长期维护的项目，建议使用版本管理工具记录代码变化。
+                        将源代码、配置文件和必要的工程文件纳入版本管理，
+                        同时根据实际需要排除编译产物和临时文件。
+                    </p>
+
+                    <p>
+                        建议为重要版本保留对应的发布说明，
+                        记录功能变化、兼容性调整和已知问题。
+                    </p>
+
+                    <h2 id="common-problems">十、常见组织问题</h2>
+
+                    <h3>1. 所有代码集中在一个文件</h3>
+                    <p>
+                        初期开发可能比较方便，但随着功能增加，
+                        文件会变得难以阅读，模块之间也更难独立维护。
+                    </p>
+
+                    <h3>2. 驱动与业务逻辑混合</h3>
+                    <p>
+                        当应用代码直接操作大量底层寄存器时，
+                        硬件变化可能导致多个应用模块同时修改。
+                        适当封装驱动接口可以降低这种影响。
+                    </p>
+
+                    <h3>3. 配置分散且重复</h3>
+                    <p>
+                        配置项分散在多个文件中，容易出现定义不一致的问题。
+                        应根据模块职责集中管理配置，并明确配置项的作用范围。
+                    </p>
+
+                    <h3>4. 目录层次过于复杂</h3>
+                    <p>
+                        目录并非越深越好。对于资源有限、功能相对集中的 8051 项目，
+                        过度拆分反而会增加查找和维护成本。
+                    </p>
+
+                    <h3>5. 工程依赖不完整</h3>
+                    <p>
+                        如果工程依赖未提交的文件或开发者本机路径，
+                        其他环境可能无法正常编译。
+                        应定期在干净环境中验证项目完整性。
+                    </p>
+
+                    <h2 id="summary">十一、小结</h2>
+
+                    <p>
+                        合理的项目结构是嵌入式软件工程化的重要基础。
+                        对于 8051 项目，应结合芯片资源、工具链特点和应用规模，
+                        明确应用层、驱动层、公共组件和操作系统之间的边界。
+                    </p>
+
+                    <p>
+                        在 HRTOS 工程中，保持操作系统集成文件、应用代码和硬件驱动
+                        的职责清晰，有助于提升项目的可读性、可维护性和交付质量。
+                    </p>
+
+                </div>
+
+                <footer class="article-footer">
+                    <div class="article-footer-nav">
+                        <a href="index.html">返回工程实践</a>
+                        <a href="../ecosystem/device-driver.html">下一主题：设备驱动</a>
+                    </div>
+                </footer>
+
+            </article>
+
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">一、项目结构概述</a>
+                        <a href="#design-principles">二、目录组织原则</a>
+                        <a href="#reference-structure">三、参考目录结构</a>
+                        <a href="#application">四、应用层组织</a>
+                        <a href="#bsp-drivers">五、BSP 与设备驱动</a>
+                        <a href="#components">六、公共组件组织</a>
+                        <a href="#hrtos-integration">七、HRTOS 工程组织</a>
+                        <a href="#keil-project">八、Keil C51 工程文件</a>
+                        <a href="#documentation">九、文档与版本管理</a>
+                        <a href="#common-problems">十、常见组织问题</a>
+                        <a href="#summary">十一、小结</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../architecture/index.html">系统架构</a></li>
+                        <li><a href="../architecture/system-layers.html">系统分层结构</a></li>
+                        <li><a href="../architecture/memory-model.html">内存模型</a></li>
+                        <li><a href="../ecosystem/index.html">HRTOS 生态系统</a></li>
+                        <li><a href="../ecosystem/device-driver.html">设备驱动</a></li>
+                        <li><a href="debugging.html">嵌入式系统调试</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">工程实践</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,750 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务优先级 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 HRTOS 8051 实时操作系统的任务优先级体系，包括普通任务、快速任务、中断优先级、优先级分配原则及调度行为。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, 任务优先级, Task Priority, 快速任务, 普通任务, 中断优先级, 优先级调度">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">任务调度</a>
+            <span>/</span>
+            <span>任务优先级</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">任务调度 · Scheduling</div>
+                    <h1 class="article-title">任务优先级</h1>
+                    <p class="article-description">
+                        理解实时操作系统如何通过任务优先级区分任务的重要程度，
+                        以及 HRTOS 普通任务、快速任务和中断执行层级之间的关系。
+                    </p>
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Scheduling</span>
+                        <span>·</span>
+                        <span>Task Priority</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 任务优先级概述</h2>
+
+                    <p>
+                        任务优先级（Task Priority）是实时操作系统调度机制的重要组成部分，
+                        用于表示不同任务在处理器执行权分配中的相对重要程度。
+                        当多个任务同时具备运行条件时，调度器可以依据优先级规则选择任务。
+                    </p>
+
+                    <p>
+                        在多任务系统中，不同任务承担的功能通常具有不同的实时性要求。
+                        例如，外部信号采集、通信数据处理和后台状态显示等任务，
+                        对响应时间和执行时机的要求并不相同。
+                    </p>
+
+                    <p>
+                        通过合理设置任务优先级，可以使关键任务在满足运行条件时
+                        优先获得处理器执行机会，同时让非关键任务利用剩余处理能力。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        任务优先级用于表达任务的调度优先程度。
+                        优先级越高，通常意味着任务在调度竞争中越容易优先获得执行机会，
+                        但并不意味着任务始终占用处理器。
+                    </div>
+
+                    <h2 id="priority-principle">2. 优先级的基本原理</h2>
+
+                    <p>
+                        实时操作系统通常为任务分配一个优先级属性。
+                        调度器根据任务是否处于可运行状态以及相应的优先级规则，
+                        决定下一个执行的任务。
+                    </p>
+
+                    <p>
+                        假设系统中存在三个任务：
+                    </p>
+
+                    <ul>
+                        <li>Task A：负责关键传感器数据处理。</li>
+                        <li>Task B：负责串口通信处理。</li>
+                        <li>Task C：负责周期性状态显示。</li>
+                    </ul>
+
+                    <p>
+                        如果 Task A 的优先级高于 Task B，
+                        Task B 又高于 Task C，那么当三个任务同时满足运行条件时，
+                        调度器将按照系统规定的优先级规则安排执行顺序。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">          任务调度竞争
+
+       ┌───────────────┐
+       │    Task A     │
+       │   优先级：高   │
+       └───────┬───────┘
+               │
+       ┌───────▼───────┐
+       │    Task B     │
+       │   优先级：中   │
+       └───────┬───────┘
+               │
+       ┌───────▼───────┐
+       │    Task C     │
+       │   优先级：低   │
+       └───────────────┘
+
+    优先级越高，调度竞争中的优先程度越高</pre>
+                        <figcaption>
+                            图 1：任务优先级关系示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        需要注意，优先级本身并不代表任务当前是否能够运行。
+                        一个高优先级任务如果正在等待事件或处于延时状态，
+                        仍然可能由其他低优先级的可运行任务获得处理器。
+                    </p>
+
+                    <h2 id="priority-level">3. HRTOS 优先级体系</h2>
+
+                    <p>
+                        HRTOS 为任务和系统执行过程定义了分层的优先级体系，
+                        用于区分普通任务、快速任务以及中断相关的执行层级。
+                    </p>
+
+                    <p>
+                        在当前 HRTOS 配置体系中，优先级可以概括为以下层次：
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">        HRTOS 优先级体系
+
+        优先级 10
+        ┌────────────────────┐
+        │     嵌套中断层      │
+        └────────────────────┘
+
+        优先级 9
+        ┌────────────────────┐
+        │       中断层        │
+        └────────────────────┘
+
+        优先级 8
+        ┌────────────────────┐
+        │     快速任务层      │
+        └────────────────────┘
+
+        优先级 7 ~ 1
+        ┌────────────────────┐
+        │     普通任务层      │
+        └────────────────────┘
+
+        优先级 0
+        ┌────────────────────┐
+        │       空闲层        │
+        └────────────────────┘</pre>
+                        <figcaption>
+                            图 2：HRTOS 优先级层级示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上述层级反映 HRTOS 的优先级定义，
+                        不应简单理解为所有层级都是普通任务调度器中的同类任务。
+                        中断执行和嵌套中断属于不同的处理器执行上下文，
+                        与普通任务、快速任务的调度行为有所区别。
+                    </p>
+
+                    <h3>3.1 普通任务优先级</h3>
+
+                    <p>
+                        普通任务使用优先级 1 至 7。
+                        这类任务适合承担应用程序中的常规工作，
+                        例如数据采集、协议处理、状态管理和周期性控制等。
+                    </p>
+
+                    <p>
+                        开发者可以根据任务的实时性要求和系统功能关系，
+                        为不同任务安排合适的优先级。
+                    </p>
+
+                    <h3>3.2 快速任务优先级</h3>
+
+                    <p>
+                        快速任务使用优先级 8，
+                        用于需要更高调度响应能力的任务场景。
+                        与普通任务相比，快速任务处于更高的优先级层级。
+                    </p>
+
+                    <p>
+                        快速任务适合处理对响应时间要求较高、
+                        但仍然需要在任务上下文中执行的工作。
+                    </p>
+
+                    <p>
+                        例如，某些需要快速处理的数据更新或控制逻辑，
+                        可以根据具体系统设计考虑使用快速任务。
+                    </p>
+
+                    <h3>3.3 中断优先级</h3>
+
+                    <p>
+                        HRTOS 将中断执行层级与任务优先级体系进行区分，
+                        其中中断层对应优先级 9。
+                    </p>
+
+                    <p>
+                        中断服务程序用于处理需要及时响应的硬件事件。
+                        中断处理与任务调度并不是同一种执行方式，
+                        中断服务程序也不应被简单视为普通任务。
+                    </p>
+
+                    <h3>3.4 嵌套中断层级</h3>
+
+                    <p>
+                        嵌套中断对应优先级 10，
+                        用于表示嵌套中断相关的更高执行层级。
+                    </p>
+
+                    <p>
+                        嵌套中断执行期间需要特别注意处理器上下文、
+                        中断嵌套关系和共享数据访问。
+                        根据 HRTOS 的设计约束，嵌套中断中不应执行任务调度或任务唤醒操作。
+                    </p>
+
+                    <h3>3.5 空闲优先级</h3>
+
+                    <p>
+                        空闲任务对应优先级 0，
+                        处于普通任务优先级范围的最低层级。
+                    </p>
+
+                    <p>
+                        当系统中没有其他适合执行的任务时，
+                        空闲任务可以获得处理器执行机会。
+                        它通常用于系统空闲期间的基础处理。
+                    </p>
+
+                    <h2 id="priority-table">4. HRTOS 优先级分配表</h2>
+
+                    <p>
+                        根据 HRTOS 的优先级定义，
+                        各层级的对应关系如下：
+                    </p>
+
+                    <figure>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>优先级</th>
+                                    <th>执行层级</th>
+                                    <th>类型</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>10</td>
+                                    <td>嵌套中断</td>
+                                    <td>中断执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>9</td>
+                                    <td>中断</td>
+                                    <td>中断执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>8</td>
+                                    <td>快速任务</td>
+                                    <td>任务执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>普通任务</td>
+                                    <td>任务执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>6</td>
+                                    <td>普通任务</td>
+                                    <td>任务执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>普通任务</td>
+                                    <td>任务执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>普通任务</td>
+                                    <td>任务执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>普通任务</td>
+                                    <td>任务执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>普通任务</td>
+                                    <td>任务执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>普通任务</td>
+                                    <td>任务执行层</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>空闲任务</td>
+                                    <td>空闲执行层</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <figcaption>
+                            表 1：HRTOS 优先级层级对应关系
+                        </figcaption>
+                    </figure>
+
+                    <div class="callout callout-info">
+                        <strong>配置说明：</strong>
+                        HRTOS 当前配置中，普通任务数量上限为 16，
+                        快速任务数量上限为 2。
+                        普通任务 ID 范围为 0～15，快速任务 ID 范围为 16～17。
+                        任务 ID 与优先级是不同的概念，不应混淆。
+                    </div>
+
+                    <h2 id="priority-vs-id">5. 任务 ID 与任务优先级</h2>
+
+                    <p>
+                        任务 ID（Task ID）和任务优先级（Task Priority）
+                        是任务管理中的两个不同属性。
+                    </p>
+
+                    <p>
+                        任务 ID 用于标识系统中的任务对象，
+                        而任务优先级用于表示任务在调度竞争中的优先程度。
+                    </p>
+
+                    <p>
+                        在 HRTOS 中，普通任务和快速任务具有各自的 ID 范围。
+                        ID 的数值不能直接作为任务优先级使用。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">       HRTOS 任务标识与优先级
+
+       普通任务
+       ┌──────────────────────────┐
+       │ ID：0 ~ 15               │
+       │                          │
+       │ 优先级：1 ~ 7            │
+       └──────────────────────────┘
+
+       快速任务
+       ┌──────────────────────────┐
+       │ ID：16 ~ 17              │
+       │                          │
+       │ 优先级：8                │
+       └──────────────────────────┘
+
+       注意：
+       任务 ID 不等于任务优先级</pre>
+                        <figcaption>
+                            图 3：任务 ID 与优先级的区别
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        在工程开发中，应通过对应的任务配置和 API 接口
+                        管理任务属性，而不是根据任务 ID 推断任务的调度优先级。
+                    </p>
+
+                    <h2 id="scheduling-behavior">6. 优先级与任务调度行为</h2>
+
+                    <p>
+                        优先级需要与任务运行状态结合才能体现实际意义。
+                        调度器不仅需要判断任务的优先级，
+                        还需要判断任务当前是否满足运行条件。
+                    </p>
+
+                    <p>例如，系统中存在以下任务：</p>
+
+                    <ul>
+                        <li>Task A：高优先级，处于等待状态。</li>
+                        <li>Task B：中优先级，处于就绪状态。</li>
+                        <li>Task C：低优先级，处于就绪状态。</li>
+                    </ul>
+
+                    <p>
+                        此时 Task A 虽然拥有更高优先级，
+                        但由于其处于等待状态，并不具备立即运行的条件。
+                        调度器需要从当前可运行的任务中进行选择。
+                    </p>
+
+                    <p>
+                        当 Task A 等待的事件发生并且任务恢复为可运行状态后，
+                        调度器再根据系统调度规则处理任务执行权的分配。
+                    </p>
+
+                    <h3>6.1 高优先级任务就绪</h3>
+
+                    <p>
+                        当高优先级任务满足运行条件时，
+                        它可能影响当前正在运行的低优先级任务。
+                        具体是否立即发生任务切换，
+                        取决于系统的调度策略和当前执行上下文。
+                    </p>
+
+                    <h3>6.2 高优先级任务等待</h3>
+
+                    <p>
+                        高优先级任务调用等待或延时操作后，
+                        可能暂时退出可运行任务集合。
+                        此时其他满足运行条件的任务可以继续执行。
+                    </p>
+
+                    <h3>6.3 任务优先级与上下文切换</h3>
+
+                    <p>
+                        当调度结果发生变化时，
+                        系统可能需要进行上下文切换。
+                        调度器负责确定目标任务，
+                        上下文切换机制负责保存当前执行环境并恢复目标任务环境。
+                    </p>
+
+                    <p>
+                        关于任务切换的详细过程，可以参阅
+                        <a href="context-switch.html">上下文切换</a>。
+                    </p>
+
+                    <h2 id="priority-design">7. 任务优先级设计原则</h2>
+
+                    <p>
+                        任务优先级设计需要结合实际业务需求，
+                        而不能简单地将所有重要任务都设置为最高优先级。
+                        不合理的优先级分配可能造成低优先级任务长期得不到执行机会。
+                    </p>
+
+                    <h3>7.1 根据实时性要求分配</h3>
+
+                    <p>
+                        对外部事件响应时间要求较高的任务，
+                        通常应获得相对较高的优先级。
+                        对响应时间要求较低的后台任务，
+                        可以安排在较低优先级层级。
+                    </p>
+
+                    <h3>7.2 根据任务职责划分</h3>
+
+                    <p>
+                        应尽量让每个任务承担相对明确的功能职责。
+                        例如，将传感器采集、通信处理和状态显示等功能
+                        根据执行周期和实时性要求进行合理划分。
+                    </p>
+
+                    <h3>7.3 避免优先级过度集中</h3>
+
+                    <p>
+                        如果大量任务都使用相同的最高优先级，
+                        优先级划分就难以体现任务之间的实际重要程度。
+                        应根据任务之间的相对实时性要求进行分层。
+                    </p>
+
+                    <h3>7.4 控制高优先级任务执行时间</h3>
+
+                    <p>
+                        高优先级任务如果长时间连续占用处理器，
+                        可能影响其他任务的响应时间。
+                        因此，应尽量控制高优先级任务的执行时间，
+                        避免在任务中进行不必要的长时间等待或阻塞操作。
+                    </p>
+
+                    <h3>7.5 合理使用快速任务</h3>
+
+                    <p>
+                        快速任务适合处理需要更高响应能力的工作，
+                        但不应将所有普通任务都提升为快速任务。
+                        应结合系统任务数量、执行频率和处理器负载进行规划。
+                    </p>
+
+                    <h2 id="priority-inversion">8. 优先级反转问题</h2>
+
+                    <p>
+                        优先级反转（Priority Inversion）是实时操作系统中
+                        需要关注的一类并发问题。
+                    </p>
+
+                    <p>
+                        当低优先级任务持有某个共享资源，
+                        而高优先级任务又需要访问该资源时，
+                        高优先级任务可能因为资源被占用而无法继续执行。
+                    </p>
+
+                    <p>
+                        如果此时中优先级任务持续运行，
+                        低优先级任务就可能无法及时释放资源，
+                        从而进一步延迟高优先级任务的执行。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">       优先级反转示意
+
+       任务优先级：
+
+       High Task    ───── 等待共享资源
+                         ▲
+                         │
+       Medium Task  ───── 持续运行
+                         ▲
+                         │
+       Low Task     ───── 持有共享资源
+                         │
+                         └── 无法及时释放资源
+
+       结果：
+       高优先级任务可能受到低优先级任务的间接影响</pre>
+                        <figcaption>
+                            图 4：优先级反转问题示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        在嵌入式系统中，共享数据结构、外设接口和通信资源
+                        都可能成为任务之间的竞争对象。
+                        因此，设计任务之间的资源访问关系时，
+                        应充分考虑潜在的优先级反转问题。
+                    </p>
+
+                    <p>
+                        常见的处理思路包括缩短资源占用时间、
+                        减少共享资源竞争以及采用适当的互斥与同步机制。
+                        具体机制是否提供优先级继承等能力，
+                        应以操作系统实际实现和 API 文档为准。
+                    </p>
+
+                    <h2 id="8051-considerations">9. 8051 平台的优先级设计特点</h2>
+
+                    <p>
+                        8051 微控制器的处理能力和存储资源相对有限，
+                        任务优先级设计不仅影响任务执行顺序，
+                        也会影响系统整体的实时性能和资源使用效率。
+                    </p>
+
+                    <h3>9.1 任务数量限制</h3>
+
+                    <p>
+                        任务数量需要结合内核配置和实际存储资源进行规划。
+                        HRTOS 当前配置体系支持普通任务和快速任务的独立数量限制，
+                        应避免创建超过系统配置能力的任务对象。
+                    </p>
+
+                    <h3>9.2 堆栈资源</h3>
+
+                    <p>
+                        不同任务都需要考虑执行过程中的堆栈使用情况。
+                        高优先级任务的响应要求不能替代对堆栈容量的合理规划。
+                    </p>
+
+                    <h3>9.3 中断与任务分工</h3>
+
+                    <p>
+                        对于响应时间要求严格的硬件事件，
+                        应合理利用中断机制。
+                        对于需要较多计算或数据处理的工作，
+                        则可以根据系统设计交由任务上下文完成。
+                    </p>
+
+                    <h3>9.4 系统负载</h3>
+
+                    <p>
+                        当高优先级任务执行频率过高或执行时间过长时，
+                        低优先级任务可获得的处理器时间可能减少。
+                        因此，需要结合实际运行负载评估任务优先级配置。
+                    </p>
+
+                    <h2 id="configuration">10. HRTOS 优先级配置与工程实践</h2>
+
+                    <p>
+                        在 HRTOS 工程中，优先级相关配置需要结合系统版本、
+                        任务数量和应用需求进行设置。
+                    </p>
+
+                    <p>当前配置体系中涉及以下参数：</p>
+
+                    <ul>
+                        <li><strong>OS_PROCESS_MAX：</strong>普通任务数量上限，当前配置值为 16。</li>
+                        <li><strong>OS_FAST_TASK_MAX：</strong>快速任务数量上限，当前配置值为 2。</li>
+                        <li><strong>OS_SCHED_LEVEL_MAX：</strong>调度优先级层级配置，当前配置值为 10。</li>
+                    </ul>
+
+                    <p>
+                        这些参数分别涉及任务数量和调度层级配置，
+                        不应将它们直接理解为某个应用任务的优先级设置值。
+                    </p>
+
+                    <p>
+                        在实际项目中，建议先根据功能划分任务，
+                        再分析各任务的执行周期、响应要求和资源依赖关系，
+                        最后制定优先级分配方案。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>工程建议：</strong>
+                        任务优先级设计应与任务模型、任务状态、
+                        中断响应和共享资源管理结合起来分析。
+                        不应只根据任务名称或功能重要程度进行简单排序。
+                    </div>
+
+                    <h2 id="summary">11. 小结</h2>
+
+                    <p>
+                        任务优先级是实时操作系统实现多任务调度的重要基础。
+                        通过合理划分任务优先级，
+                        可以让不同实时性要求的任务获得适当的执行机会。
+                    </p>
+
+                    <p>
+                        HRTOS 的优先级体系包括空闲层、普通任务层、
+                        快速任务层、中断层和嵌套中断层。
+                        其中普通任务优先级为 1～7，
+                        快速任务优先级为 8，
+                        中断及嵌套中断对应更高的执行层级。
+                    </p>
+
+                    <p>
+                        在 8051 嵌入式工程中，
+                        任务优先级需要与任务执行时间、任务等待关系、
+                        堆栈容量、中断处理和系统负载综合考虑。
+                        只有建立合理的任务组织与优先级体系，
+                        才能更好地发挥实时操作系统的调度能力。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">任务调度：任务调度机制与策略</a></li>
+                        <li><a href="priority-scheduling.html">优先级调度：基于优先级的任务选择</a></li>
+                        <li><a href="preemptive-scheduling.html">抢占式调度：高优先级任务的执行权转移</a></li>
+                        <li><a href="fast-task.html">快速任务：HRTOS 快速任务机制</a></li>
+                        <li><a href="context-switch.html">上下文切换：任务执行环境的保存与恢复</a></li>
+                        <li><a href="scheduling-determinism.html">调度确定性：实时调度行为分析</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型：任务属性与状态管理</a></li>
+                        <li><a href="../interrupt/interrupt-priority.html">中断优先级：中断执行层级与响应关系</a></li>
+                        <li><a href="../kernel/mutex.html">互斥机制：共享资源访问控制</a></li>
+                        <li><a href="../engineering/task-design.html">任务设计：嵌入式多任务工程实践</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的任务调度知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回任务调度</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 任务优先级概述</a>
+                        <a href="#priority-principle">2. 优先级的基本原理</a>
+                        <a href="#priority-level">3. HRTOS 优先级体系</a>
+                        <a href="#priority-table">4. HRTOS 优先级分配表</a>
+                        <a href="#priority-vs-id">5. 任务 ID 与任务优先级</a>
+                        <a href="#scheduling-behavior">6. 优先级与任务调度行为</a>
+                        <a href="#priority-design">7. 任务优先级设计原则</a>
+                        <a href="#priority-inversion">8. 优先级反转问题</a>
+                        <a href="#8051-considerations">9. 8051 平台的优先级设计特点</a>
+                        <a href="#configuration">10. HRTOS 优先级配置与工程实践</a>
+                        <a href="#summary">11. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="index.html">任务调度</a></li>
+                        <li><a href="priority-scheduling.html">优先级调度</a></li>
+                        <li><a href="preemptive-scheduling.html">抢占式调度</a></li>
+                        <li><a href="fast-task.html">快速任务</a></li>
+                        <li><a href="context-switch.html">上下文切换</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">任务调度</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

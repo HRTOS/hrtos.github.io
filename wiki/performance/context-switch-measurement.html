@@ -1,0 +1,722 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上下文切换测量 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 HRTOS 在 8051 微控制器上的上下文切换测量方法，包括测试环境、测量原理、任务切换耗时、快速任务切换及测试误差分析。">
+    <meta name="keywords" content="HRTOS, 8051, RTOS, 上下文切换, Context Switch, 性能测试, STC12C5A60S2, 任务调度, 实时性能">
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">性能分析</a>
+            <span>/</span>
+            <span>上下文切换测量</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">性能分析 · Performance</div>
+                    <h1 class="article-title">上下文切换测量</h1>
+                    <p class="article-description">
+                        通过实际测量分析 RTOS 任务上下文切换的执行开销，
+                        了解普通任务切换、快速任务切换及其对系统实时性能的影响。
+                    </p>
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Performance</span>
+                        <span>·</span>
+                        <span>Context Switch Measurement</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 上下文切换测量概述</h2>
+
+                    <p>
+                        上下文切换（Context Switch）是多任务实时操作系统的重要运行机制。
+                        当处理器从一个任务转移到另一个任务时，内核需要保存当前任务的执行环境，
+                        并恢复目标任务之前保存的执行环境，使目标任务能够从正确的位置继续运行。
+                    </p>
+
+                    <p>
+                        上下文切换需要执行寄存器保存、堆栈处理、任务状态更新和执行流程转移等操作。
+                        这些操作会消耗一定的处理器时间，因此上下文切换开销是评价 RTOS 内核运行效率的重要指标。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器而言，处理器资源和存储空间相对有限，
+                        上下文切换的实现方式会直接影响任务调度效率、系统响应能力以及可用于应用程序的处理器时间。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        上下文切换测量用于评估处理器在任务执行权转移过程中所消耗的时间。
+                        测量结果反映的是特定硬件、编译器、内核版本和测试条件下的实际性能。
+                    </div>
+
+                    <h2 id="measurement-purpose">2. 为什么需要测量上下文切换</h2>
+
+                    <p>
+                        仅仅知道操作系统支持多任务调度，并不能说明它在实际应用中具有怎样的执行效率。
+                        通过测量上下文切换时间，可以从量化角度了解内核在任务切换过程中产生的开销。
+                    </p>
+
+                    <p>上下文切换测量主要具有以下用途：</p>
+
+                    <ul>
+                        <li>评估内核任务切换机制的执行效率。</li>
+                        <li>比较普通任务与快速任务的切换开销。</li>
+                        <li>分析任务调度对处理器运行时间的影响。</li>
+                        <li>为任务周期和实时响应时间预算提供参考。</li>
+                        <li>验证内核修改前后的性能变化。</li>
+                        <li>为不同硬件平台上的性能评估提供基础数据。</li>
+                    </ul>
+
+                    <p>
+                        对于实时系统，切换时间并不是唯一重要的性能指标。
+                        还需要结合中断响应时间、任务唤醒延迟、调度延迟以及任务自身执行时间进行综合分析。
+                    </p>
+
+                    <h2 id="test-environment">3. 测试环境</h2>
+
+                    <p>
+                        HRTOS 的上下文切换测试以实际 8051 微控制器为基础，
+                        通过运行测试程序获取任务切换过程中的时间数据。
+                    </p>
+
+                    <p>本文引用的测试环境如下：</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>项目</th>
+                                <th>测试配置</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>操作系统</td>
+                                <td>HRTOS</td>
+                            </tr>
+                            <tr>
+                                <td>处理器平台</td>
+                                <td>STC12C5A60S2</td>
+                            </tr>
+                            <tr>
+                                <td>处理器架构</td>
+                                <td>8051 / MCS-51</td>
+                            </tr>
+                            <tr>
+                                <td>时钟频率</td>
+                                <td>11.0592 MHz</td>
+                            </tr>
+                            <tr>
+                                <td>CPU 模式</td>
+                                <td>1T</td>
+                            </tr>
+                            <tr>
+                                <td>开发环境</td>
+                                <td>Keil C51</td>
+                            </tr>
+                            <tr>
+                                <td>测量对象</td>
+                                <td>任务切换与调度相关路径</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="callout callout-warning">
+                        <strong>测试条件说明：</strong>
+                        测量结果与 MCU 型号、时钟配置、编译器版本、优化选项、
+                        内核配置及测试程序有关。不同平台的数据不能直接视为相同的性能表现。
+                    </div>
+
+                    <h2 id="measurement-principle">4. 测量原理</h2>
+
+                    <p>
+                        测量上下文切换时间，通常需要确定切换过程的起点和终点，
+                        然后计算两者之间经过的时间。
+                    </p>
+
+                    <p>
+                        在实际嵌入式测试中，可以使用定时器计数、硬件计时功能、
+                        GPIO 电平变化配合逻辑分析仪等方式获取时间数据。
+                    </p>
+
+                    <h3>4.1 起点与终点</h3>
+
+                    <p>
+                        对于一次任务切换，可以将当前任务进入切换处理路径的时刻作为测量起点，
+                        将目标任务开始执行的时刻作为测量终点。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">        当前任务 A
+             |
+             |  发起任务切换
+             ▼
+    ┌────────────────────┐
+    │   保存当前上下文    │
+    └─────────┬──────────┘
+              |
+              ▼
+    ┌────────────────────┐
+    │   执行调度处理      │
+    └─────────┬──────────┘
+              |
+              ▼
+    ┌────────────────────┐
+    │   恢复目标上下文    │
+    └─────────┬──────────┘
+              |
+              ▼
+        目标任务 B
+        开始执行
+
+    T_start ────────────── T_end
+              |
+              ▼
+       上下文切换耗时</pre>
+                        <figcaption>
+                            图 1：任务上下文切换的测量区间示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        根据上述定义，上下文切换时间可以表示为：
+                    </p>
+
+                    <pre class="code-block">T_switch = T_end - T_start</pre>
+
+                    <p>
+                        其中，T_start 表示切换测量起点，T_end 表示目标任务开始执行的测量终点。
+                    </p>
+
+                    <h3>4.2 硬件计时方式</h3>
+
+                    <p>
+                        如果 MCU 提供足够精度的定时器，可以在测量区间开始和结束时读取计数值，
+                        通过计数差计算经过的时间。
+                    </p>
+
+                    <p>
+                        如果使用 GPIO 配合逻辑分析仪或示波器，
+                        可以在切换路径的不同位置改变 GPIO 电平，
+                        通过波形边沿之间的时间间隔观察切换过程。
+                    </p>
+
+                    <p>不同测量方式各有特点：</p>
+
+                    <ul>
+                        <li>定时器计数：适合程序内部进行时间统计。</li>
+                        <li>逻辑分析仪：便于观察切换过程中的多个时间节点。</li>
+                        <li>示波器：适合观察 GPIO 电平变化及时间间隔。</li>
+                        <li>芯片硬件计时器：在具备相应功能的平台上，可以获得更细粒度的计时结果。</li>
+                    </ul>
+
+                    <h3>4.3 测量开销</h3>
+
+                    <p>
+                        测量操作本身也会消耗处理器时间。
+                        如果在被测路径中加入过多计时函数、GPIO 操作或数据记录代码，
+                        测量结果可能包含额外的测试开销。
+                    </p>
+
+                    <p>
+                        因此，在比较不同实现方式时，应尽量保持测量方法一致，
+                        并在必要时单独评估测量操作引入的时间误差。
+                    </p>
+
+                    <h2 id="measurement-types">5. 不同切换路径的测量</h2>
+
+                    <p>
+                        RTOS 中的任务切换并不总是通过完全相同的执行路径完成。
+                        不同类型的任务、调度入口和运行状态变化，
+                        可能导致实际切换开销存在差异。
+                    </p>
+
+                    <h3>5.1 普通任务切换</h3>
+
+                    <p>
+                        普通任务切换是多任务系统中常见的上下文切换类型。
+                        当当前任务主动等待、延时或者因其他调度条件失去执行资格时，
+                        内核可能选择另一个符合运行条件的任务执行。
+                    </p>
+
+                    <p>普通任务切换通常涉及：</p>
+
+                    <ul>
+                        <li>保存当前任务的执行上下文。</li>
+                        <li>处理任务运行状态变化。</li>
+                        <li>执行任务选择与调度处理。</li>
+                        <li>恢复目标任务的执行上下文。</li>
+                        <li>将处理器执行流程转移到目标任务。</li>
+                    </ul>
+
+                    <p>
+                        普通任务切换的实际耗时取决于具体内核实现，
+                        不能仅根据处理器主频推算。
+                    </p>
+
+                    <h3>5.2 快速任务切换</h3>
+
+                    <p>
+                        快速任务通常用于具有较高实时响应要求的任务场景。
+                        为减少部分执行路径上的处理开销，
+                        内核可以针对快速任务采用不同于普通任务的执行机制。
+                    </p>
+
+                    <p>
+                        HRTOS 提供快速任务机制，其切换性能与普通任务存在差异。
+                        在相同测试平台下，分别测量两种任务切换路径，
+                        可以了解快速任务机制在实际运行中的性能特点。
+                    </p>
+
+                    <h3>5.3 中断响应与任务切换</h3>
+
+                    <p>
+                        中断响应时间与上下文切换时间是两个不同的指标。
+                        中断响应主要关注外部中断事件发生后，
+                        处理器开始执行相应中断处理程序所需的时间。
+                    </p>
+
+                    <p>
+                        中断处理结束后，如果内核需要安排其他任务运行，
+                        还可能发生任务调度和上下文切换。
+                    </p>
+
+                    <p>
+                        因此，在进行实时性能分析时，
+                        应区分中断响应开销、调度开销和任务上下文切换开销。
+                    </p>
+
+                    <h2 id="test-results">6. HRTOS 实测数据</h2>
+
+                    <p>
+                        在 STC12C5A60S2、11.0592 MHz、1T 模式的测试环境下，
+                        HRTOS 获取了不同运行路径的时间数据。
+                    </p>
+
+                    <p>相关测量结果如下：</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>测试项目</th>
+                                <th>测量结果</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>主程序启动至首个任务运行</td>
+                                <td>11.025 ms</td>
+                            </tr>
+                            <tr>
+                                <td>普通任务切换</td>
+                                <td>394.33 μs</td>
+                            </tr>
+                            <tr>
+                                <td>普通任务切换（另一测试路径）</td>
+                                <td>550.33 μs</td>
+                            </tr>
+                            <tr>
+                                <td>快速任务切换</td>
+                                <td>143.5 μs</td>
+                            </tr>
+                            <tr>
+                                <td>快速任务切换（另一测试路径）</td>
+                                <td>229.5 μs</td>
+                            </tr>
+                            <tr>
+                                <td>中断响应测量</td>
+                                <td>12.167 μs</td>
+                            </tr>
+                            <tr>
+                                <td>事件等待相关测量</td>
+                                <td>720.917 μs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="callout callout-info">
+                        <strong>数据说明：</strong>
+                        上述数据为特定测试环境下记录的实测结果。
+                        普通任务和快速任务各列出两组不同测试路径的数据，
+                        不应将其简单理解为所有任务切换情况下固定不变的耗时。
+                        主程序启动、事件等待和中断响应也不是上下文切换时间的同义指标。
+                    </div>
+
+                    <h3>6.1 普通任务与快速任务比较</h3>
+
+                    <p>
+                        从测试结果可以看出，快速任务切换路径的测量时间低于普通任务切换路径。
+                        这说明 HRTOS 的快速任务机制在相应测试条件下具有较低的切换开销。
+                    </p>
+
+                    <p>
+                        以两组测试路径分别比较：
+                    </p>
+
+                    <ul>
+                        <li>第一组：普通任务 394.33 μs，快速任务 143.5 μs。</li>
+                        <li>第二组：普通任务 550.33 μs，快速任务 229.5 μs。</li>
+                    </ul>
+
+                    <p>
+                        这种差异说明不同任务执行路径的实现成本并不相同。
+                        对于具有较高响应要求的应用，可以结合任务属性和实际业务需求，
+                        合理使用快速任务机制。
+                    </p>
+
+                    <h3>6.2 数据的适用范围</h3>
+
+                    <p>
+                        上述测量数据主要用于展示 HRTOS 在指定 8051 平台上的实际运行表现。
+                        它们不是针对全部 8051 兼容芯片的性能承诺，
+                        也不能直接作为其他编译器、时钟配置或内核版本的测量结果。
+                    </p>
+
+                    <p>
+                        如果需要对不同平台进行性能比较，
+                        应统一测试程序、测量区间、编译配置和统计方法。
+                    </p>
+
+                    <h2 id="result-analysis">7. 测量结果分析</h2>
+
+                    <p>
+                        测量结果不仅可以用于观察切换时间，
+                        还可以用于分析内核运行机制以及不同调度路径之间的性能差异。
+                    </p>
+
+                    <h3>7.1 切换时间与任务执行时间</h3>
+
+                    <p>
+                        对于频繁发生任务切换的应用，
+                        上下文切换会占用一定比例的处理器时间。
+                        如果任务本身的执行时间很短，而切换开销较高，
+                        则系统可能将较多时间用于调度和上下文管理。
+                    </p>
+
+                    <p>
+                        可以使用以下公式估算单位时间内的切换开销：
+                    </p>
+
+                    <pre class="code-block">CPU_switch = N × T_switch</pre>
+
+                    <p>
+                        其中，N 表示统计周期内发生的切换次数，
+                        T_switch 表示单次切换的测量时间。
+                    </p>
+
+                    <p>
+                        如果统计周期为 T_period，
+                        可以进一步估算切换开销占比：
+                    </p>
+
+                    <pre class="code-block">Switch_Ratio = (N × T_switch / T_period) × 100%</pre>
+
+                    <p>
+                        该公式适用于基于明确测量边界的估算。
+                        在实际系统中，应避免重复计算已经包含在其他统计项目中的执行时间。
+                    </p>
+
+                    <h3>7.2 切换频率的影响</h3>
+
+                    <p>
+                        即使单次上下文切换开销较低，
+                        如果系统中任务切换频率过高，累计开销仍然可能变得明显。
+                    </p>
+
+                    <p>常见原因包括：</p>
+
+                    <ul>
+                        <li>任务执行周期设置过短。</li>
+                        <li>多个任务频繁主动让出处理器。</li>
+                        <li>任务之间存在大量同步和通信操作。</li>
+                        <li>任务执行时间过短，调度开销占比增加。</li>
+                        <li>应用程序采用了不合理的任务划分方式。</li>
+                    </ul>
+
+                    <p>
+                        因此，系统设计不仅需要关注单次切换时间，
+                        还需要合理规划任务数量、执行周期和任务间协作方式。
+                    </p>
+
+                    <h3>7.3 与实时响应能力的关系</h3>
+
+                    <p>
+                        上下文切换时间是实时系统响应过程中的一个组成部分，
+                        但不能单独代表系统的整体实时性能。
+                    </p>
+
+                    <p>
+                        一个任务从外部事件发生到实际开始执行，
+                        可能经历中断响应、事件识别、任务状态更新、调度处理和上下文恢复等阶段。
+                    </p>
+
+                    <p>
+                        因此，实际响应时间需要结合完整的执行路径进行测量，
+                        不能直接将上下文切换时间作为端到端响应时间。
+                    </p>
+
+                    <h2 id="measurement-errors">8. 测量误差与注意事项</h2>
+
+                    <p>
+                        上下文切换通常发生在较短的时间范围内，
+                        测量方法和测试环境中的细微变化都可能影响最终结果。
+                    </p>
+
+                    <h3>8.1 计时精度</h3>
+
+                    <p>
+                        定时器计数分辨率决定了测量结果能够区分的最小时间单位。
+                        如果计时器频率较低，短时间测量可能受到量化误差影响。
+                    </p>
+
+                    <h3>8.2 测量代码开销</h3>
+
+                    <p>
+                        计时函数调用、GPIO 操作和数据记录都会产生额外执行时间。
+                        应尽量减少测试代码对被测路径的干扰。
+                    </p>
+
+                    <h3>8.3 中断干扰</h3>
+
+                    <p>
+                        测试期间如果发生其他中断，可能使测量区间包含额外的中断处理时间。
+                        因此需要明确测试时的中断配置，并记录可能产生的干扰。
+                    </p>
+
+                    <h3>8.4 编译器优化</h3>
+
+                    <p>
+                        Keil C51 的优化设置可能改变指令数量和执行路径。
+                        不同优化等级下的测量结果可能存在差异。
+                    </p>
+
+                    <h3>8.5 测量边界的一致性</h3>
+
+                    <p>
+                        如果不同测试采用不同的起点和终点，
+                        即使测量结果都以微秒表示，也不具备直接比较的条件。
+                    </p>
+
+                    <div class="callout callout-warning">
+                        <strong>测试建议：</strong>
+                        在发布性能数据时，应同时说明处理器型号、时钟频率、
+                        编译器配置、内核版本、测试路径和测量边界。
+                        只有测量条件明确，数据才具有可复现和可比较的价值。
+                    </div>
+
+                    <h2 id="repeatability">9. 可重复性测试</h2>
+
+                    <p>
+                        单次测量只能反映某一次执行过程中的时间表现。
+                        为了降低偶然因素的影响，建议在相同条件下重复执行测试，
+                        并记录多次测量结果。
+                    </p>
+
+                    <p>常用的统计指标包括：</p>
+
+                    <ul>
+                        <li><strong>最小值：</strong>多次测量中记录到的最短耗时。</li>
+                        <li><strong>最大值：</strong>多次测量中记录到的最长耗时。</li>
+                        <li><strong>平均值：</strong>多次测量结果的算术平均值。</li>
+                        <li><strong>中位数：</strong>排序后位于中间位置的测量值。</li>
+                        <li><strong>标准差：</strong>用于描述测量结果的离散程度。</li>
+                    </ul>
+
+                    <p>平均值可以表示为：</p>
+
+                    <pre class="code-block">T_average = (T1 + T2 + ... + Tn) / n</pre>
+
+                    <p>
+                        如果系统存在较大的中断干扰或执行路径差异，
+                        仅使用平均值可能掩盖部分较慢的切换情况。
+                        因此，应结合最大值、分布情况和具体测试条件进行分析。
+                    </p>
+
+                    <h2 id="engineering">10. 工程应用中的性能优化</h2>
+
+                    <p>
+                        上下文切换测量的最终目的不是单纯追求更小的数字，
+                        而是帮助开发者了解内核开销，并据此优化系统结构。
+                    </p>
+
+                    <h3>10.1 合理规划任务数量</h3>
+
+                    <p>
+                        并不是所有功能都需要独立创建一个任务。
+                        对于执行关系简单、实时要求相近的功能，
+                        可以根据实际需求合理组织任务，避免不必要的调度活动。
+                    </p>
+
+                    <h3>10.2 减少无效切换</h3>
+
+                    <p>
+                        应避免任务过于频繁地等待、唤醒或主动让出处理器。
+                        对于短时间内可以完成的连续处理工作，
+                        可以考虑在合理范围内合并执行过程。
+                    </p>
+
+                    <h3>10.3 合理使用快速任务</h3>
+
+                    <p>
+                        对于具有较高响应要求的任务，可以评估快速任务机制。
+                        但快速任务不应被无条件用于所有应用功能，
+                        仍然需要考虑任务数量、执行时间、资源使用和系统调度规则。
+                    </p>
+
+                    <h3>10.4 关注完整响应路径</h3>
+
+                    <p>
+                        对于真正影响实时性能的应用，
+                        应当同时测量中断响应、事件等待、任务唤醒和任务切换等关键路径，
+                        而不是只针对某一个局部指标进行优化。
+                    </p>
+
+                    <h2 id="summary">11. 小结</h2>
+
+                    <p>
+                        上下文切换测量是评估 RTOS 内核执行效率的重要方法。
+                        通过明确测量起点和终点，可以量化任务执行权转移过程中的时间开销。
+                    </p>
+
+                    <p>
+                        HRTOS 在 STC12C5A60S2、11.0592 MHz、1T 测试环境下，
+                        对普通任务切换和快速任务切换等路径进行了实际测量。
+                        测试数据展示了不同任务执行机制之间的性能差异。
+                    </p>
+
+                    <p>
+                        对于 8051 实时系统，性能分析还需要结合处理器时钟、
+                        中断响应、任务执行时间、调度频率以及 RAM 使用情况进行综合评估。
+                    </p>
+
+                    <p>
+                        只有在明确测试条件、统一测量边界并保证测试结果可重复的基础上，
+                        上下文切换数据才能真正成为工程设计和性能优化的可靠依据。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">性能分析：HRTOS 性能测试与评估</a></li>
+                        <li><a href="real-time-performance.html">实时性能：实时系统性能评价</a></li>
+                        <li><a href="benchmark.html">性能基准测试：RTOS Benchmark</a></li>
+                        <li><a href="interrupt-response.html">中断响应：中断响应时间测量</a></li>
+                        <li><a href="stress-testing.html">压力测试：系统稳定性与负载验证</a></li>
+                        <li><a href="../scheduling/context-switch.html">上下文切换：任务执行权转移机制</a></li>
+                        <li><a href="../scheduling/fast-task.html">快速任务：高响应任务机制</a></li>
+                        <li><a href="../scheduling/priority-scheduling.html">优先级调度：任务优先级与调度策略</a></li>
+                        <li><a href="../interrupt/interrupt-latency.html">中断延迟：中断响应延迟分析</a></li>
+                        <li><a href="../engineering/task-design.html">任务设计：嵌入式多任务工程实践</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的性能分析知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回性能分析</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 上下文切换测量概述</a>
+                        <a href="#measurement-purpose">2. 为什么需要测量</a>
+                        <a href="#test-environment">3. 测试环境</a>
+                        <a href="#measurement-principle">4. 测量原理</a>
+                        <a href="#measurement-types">5. 不同切换路径的测量</a>
+                        <a href="#test-results">6. HRTOS 实测数据</a>
+                        <a href="#result-analysis">7. 测量结果分析</a>
+                        <a href="#measurement-errors">8. 测量误差与注意事项</a>
+                        <a href="#repeatability">9. 可重复性测试</a>
+                        <a href="#engineering">10. 工程应用中的性能优化</a>
+                        <a href="#summary">11. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="index.html">性能分析</a></li>
+                        <li><a href="real-time-performance.html">实时性能</a></li>
+                        <li><a href="benchmark.html">性能基准测试</a></li>
+                        <li><a href="interrupt-response.html">中断响应</a></li>
+                        <li><a href="stress-testing.html">压力测试</a></li>
+                        <li><a href="../scheduling/context-switch.html">上下文切换</a></li>
+                        <li><a href="../scheduling/fast-task.html">快速任务</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">性能分析</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,755 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>中断与任务调度 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 HRTOS 中断处理与任务调度之间的协作关系，包括 ISR 执行、中断退出、任务唤醒、调度请求和实时响应机制。">
+    <meta name="keywords" content="HRTOS, 8051, 中断调度, Interrupt Scheduling, ISR, 任务调度, 中断唤醒, 实时操作系统, 中断响应">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="index.html" class="active">中断机制</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">中断机制</a>
+            <span>/</span>
+            <span>中断与任务调度</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">中断机制 · Interrupt</div>
+
+                    <h1 class="article-title">中断与任务调度</h1>
+
+                    <p class="article-description">
+                        理解中断服务程序与 RTOS 任务调度器之间的协作方式，
+                        掌握中断事件如何影响任务状态，以及操作系统如何在适当时机
+                        将处理器执行权交给需要运行的任务。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Interrupt</span>
+                        <span>·</span>
+                        <span>Interrupt Scheduling</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 中断与任务调度概述</h2>
+
+                    <p>
+                        中断（Interrupt）和任务调度（Task Scheduling）是嵌入式实时操作系统
+                        中两个密切相关的机制。中断负责响应处理器外部或内部产生的异步事件，
+                        任务调度则负责决定系统接下来应该执行哪个任务。
+                    </p>
+
+                    <p>
+                        在没有操作系统的裸机程序中，开发者通常直接在中断服务程序中完成
+                        外设事件处理。而在 RTOS 环境中，通常会将中断处理与应用逻辑分离：
+                        ISR 负责快速响应硬件事件，任务负责完成后续的数据处理和业务逻辑。
+                    </p>
+
+                    <p>
+                        例如，串口接收到一个数据字节时，中断服务程序可以读取接收寄存器、
+                        保存数据并通知通信任务。通信任务随后在获得处理器执行权后，
+                        完成协议解析和数据处理。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        中断负责及时响应事件，任务负责执行相对复杂的处理工作。
+                        二者通过事件通知、任务状态变化和调度机制形成协作关系。
+                    </div>
+
+                    <h2 id="relationship">2. 中断与任务调度的关系</h2>
+
+                    <p>
+                        中断和任务属于不同的执行上下文。中断服务程序由硬件中断机制触发，
+                        任务则由 RTOS 调度器根据任务状态和优先级安排运行。
+                    </p>
+
+                    <p>
+                        在典型的 RTOS 中，中断可能通过内核提供的接口改变任务状态。
+                        例如，一个正在等待串口接收事件的任务，可以在串口中断发生后
+                        被通知并转变为就绪状态。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">       外部硬件事件
+              │
+              ▼
+       ┌──────────────┐
+       │ 产生硬件中断  │
+       └──────┬───────┘
+              │
+              ▼
+       ┌──────────────┐
+       │ 进入 ISR     │
+       │ 中断服务程序  │
+       └──────┬───────┘
+              │
+              ▼
+       ┌──────────────┐
+       │ 读取与保存数据│
+       │ 发送事件通知  │
+       └──────┬───────┘
+              │
+              ▼
+       ┌──────────────┐
+       │ 更新任务状态  │
+       │ 任务进入就绪态│
+       └──────┬───────┘
+              │
+              ▼
+       ┌──────────────┐
+       │ 中断处理结束  │
+       └──────┬───────┘
+              │
+              ▼
+       ┌──────────────┐
+       │ 调度器选择任务│
+       └──────┬───────┘
+              │
+              ▼
+       ┌──────────────┐
+       │ 恢复目标任务  │
+       │ 执行后续处理  │
+       └──────────────┘</pre>
+                        <figcaption>
+                            图 1：中断事件触发任务调度的典型逻辑流程
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图描述的是一种常见的 RTOS 中断与任务协作模型，
+                        用于说明中断事件如何影响任务调度。不同操作系统的具体实现
+                        可能存在差异，不能将该逻辑流程直接理解为 HRTOS 的全部内部调用过程。
+                    </p>
+
+                    <h2 id="interrupt-context">3. 中断上下文与任务上下文</h2>
+
+                    <p>
+                        理解中断调度，首先需要区分中断上下文（Interrupt Context）
+                        和任务上下文（Task Context）。
+                    </p>
+
+                    <h3>3.1 中断上下文</h3>
+
+                    <p>
+                        中断上下文是处理器响应硬件中断后执行中断服务程序时所处的环境。
+                        此时处理器执行的是 ISR，而不是普通应用任务。
+                    </p>
+
+                    <p>中断上下文通常具有以下特点：</p>
+
+                    <ul>
+                        <li>由硬件中断请求触发。</li>
+                        <li>具有较高的响应时效要求。</li>
+                        <li>执行过程应尽可能简短。</li>
+                        <li>需要遵守中断优先级和嵌套规则。</li>
+                        <li>对内核接口的调用具有一定限制。</li>
+                    </ul>
+
+                    <h3>3.2 任务上下文</h3>
+
+                    <p>
+                        任务上下文是 RTOS 调度器安排某个任务运行时所处的执行环境。
+                        任务可以按照应用需求执行数据处理、协议解析、设备控制和状态管理等工作。
+                    </p>
+
+                    <p>任务上下文通常具有以下特点：</p>
+
+                    <ul>
+                        <li>由操作系统调度器安排运行。</li>
+                        <li>具有独立的任务执行环境。</li>
+                        <li>可以根据内核接口执行等待、延时和通信操作。</li>
+                        <li>可以通过优先级参与调度竞争。</li>
+                        <li>可以执行相对复杂的应用处理逻辑。</li>
+                    </ul>
+
+                    <p>
+                        ISR 和任务上下文并不是完全独立的。
+                        ISR 可以通过受支持的内核机制通知任务，
+                        但任务通常不会在任意中断执行过程中直接运行。
+                    </p>
+
+                    <p>
+                        相关概念可参阅
+                        <a href="isr-and-task.html">ISR 与任务</a>。
+                    </p>
+
+                    <h2 id="event-wakeup">4. 中断事件与任务唤醒</h2>
+
+                    <p>
+                        中断触发任务调度的一个典型场景，是中断事件使等待中的任务
+                        满足运行条件，从而进入就绪状态。
+                    </p>
+
+                    <p>
+                        例如，某个通信任务正在等待串口数据。当串口接收中断发生时，
+                        ISR 读取接收到的数据，并通过适当的事件通知机制告知通信任务。
+                    </p>
+
+                    <p>这一过程可以分为以下几个阶段：</p>
+
+                    <ol>
+                        <li>通信任务进入等待状态，等待串口数据到达。</li>
+                        <li>串口外设接收到数据并产生中断请求。</li>
+                        <li>处理器进入串口中断服务程序。</li>
+                        <li>ISR 读取数据并完成必要的缓冲操作。</li>
+                        <li>ISR 通过允许在中断上下文中使用的机制通知通信任务。</li>
+                        <li>通信任务的等待条件得到满足，任务具备重新运行的资格。</li>
+                        <li>在允许的调度时机，调度器重新选择可运行任务。</li>
+                    </ol>
+
+                    <div class="callout callout-info">
+                        <strong>注意：</strong>
+                        任务被唤醒并不意味着任务一定会立即执行。
+                        任务进入就绪状态后，还需要结合当前执行上下文、
+                        调度规则和中断处理状态确定实际运行时机。
+                    </div>
+
+                    <h2 id="scheduling-timing">5. 中断处理后的调度时机</h2>
+
+                    <p>
+                        中断发生后是否立即进行任务切换，是 RTOS 中断调度设计的重要问题。
+                        任务状态发生变化与处理器执行权发生转移，是两个不同的过程。
+                    </p>
+
+                    <h3>5.1 中断执行期间</h3>
+
+                    <p>
+                        在 ISR 执行期间，处理器正在处理中断服务程序。
+                        即使 ISR 已经使某个高优先级任务进入就绪状态，
+                        也不代表普通任务代码可以直接插入当前 ISR 的执行流程。
+                    </p>
+
+                    <p>
+                        这是因为中断服务程序需要保持自身执行过程的完整性，
+                        并遵守处理器的中断返回规则。
+                    </p>
+
+                    <h3>5.2 中断退出时</h3>
+
+                    <p>
+                        中断退出是操作系统协调中断处理和任务执行的重要节点。
+                        某些 RTOS 会在中断退出路径中检查是否存在调度请求，
+                        并在满足条件时执行任务上下文切换。
+                    </p>
+
+                    <p>
+                        这种设计可以避免在 ISR 的普通执行过程中直接进行复杂的任务切换，
+                        同时让中断事件触发的高优先级任务尽可能及时得到处理。
+                    </p>
+
+                    <h3>5.3 返回原任务或切换任务</h3>
+
+                    <p>
+                        中断退出后，系统可能出现两种典型情况：
+                    </p>
+
+                    <ul>
+                        <li>
+                            <strong>返回原任务：</strong>
+                            没有产生需要改变当前执行对象的调度条件，
+                            处理器继续执行被中断的任务。
+                        </li>
+                        <li>
+                            <strong>切换到其他任务：</strong>
+                            中断处理过程中出现了符合调度条件的任务，
+                            系统在允许的时机选择新的任务并恢复其执行环境。
+                        </li>
+                    </ul>
+
+                    <p>
+                        是否采用中断退出时调度、如何保存上下文以及如何处理调度请求，
+                        取决于具体 RTOS 的内核设计。
+                    </p>
+
+                    <h2 id="priority">6. 中断优先级与任务优先级</h2>
+
+                    <p>
+                        中断优先级和任务优先级是两个不同层次的优先级概念。
+                        前者决定硬件中断请求之间的响应顺序，
+                        后者决定多个可运行任务之间的调度顺序。
+                    </p>
+
+                    <h3>6.1 中断优先级</h3>
+
+                    <p>
+                        8051 处理器通过中断控制机制管理不同中断源。
+                        中断优先级影响多个中断请求同时出现时的响应关系，
+                        也会影响中断嵌套行为。
+                    </p>
+
+                    <h3>6.2 任务优先级</h3>
+
+                    <p>
+                        任务优先级由 RTOS 内核管理，用于确定多个就绪任务之间的
+                        调度选择关系。在支持优先级调度的系统中，
+                        优先级更高的可运行任务通常具有更高的执行权竞争优势。
+                    </p>
+
+                    <h3>6.3 两种优先级的关系</h3>
+
+                    <p>
+                        中断优先级不能直接等同于任务优先级。
+                        一个高优先级硬件中断可以通知一个普通优先级任务，
+                        而任务是否立即获得处理器执行权，还需要由 RTOS 调度规则决定。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">       处理器中断层
+       ┌─────────────────────┐
+       │                     │
+       │  高优先级中断请求    │
+       │          │          │
+       │          ▼          │
+       │      中断服务程序    │
+       │                     │
+       └──────────┬──────────┘
+                  │
+                  │ 事件通知
+                  ▼
+       RTOS 任务调度层
+       ┌─────────────────────┐
+       │                     │
+       │  任务 A：优先级 5    │
+       │  任务 B：优先级 3    │
+       │  任务 C：优先级 1    │
+       │                     │
+       │  根据调度规则选择任务│
+       │                     │
+       └─────────────────────┘</pre>
+                        <figcaption>
+                            图 2：中断优先级与任务优先级属于不同管理层次
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        有关 HRTOS 的任务优先级设计，可进一步阅读
+                        <a href="../scheduling/task-priority.html">任务优先级</a>；
+                        中断优先级机制可参阅
+                        <a href="interrupt-priority.html">中断优先级</a>。
+                    </p>
+
+                    <h2 id="hrtos-model">7. HRTOS 中断与调度机制</h2>
+
+                    <p>
+                        HRTOS 面向 8051 / MCS-51 微控制器构建，
+                        需要结合 8051 的中断机制、处理器上下文和任务调度规则，
+                        协调中断服务程序与多任务执行环境。
+                    </p>
+
+                    <p>
+                        HRTOS 的设计涉及普通任务、快速任务、中断服务程序
+                        以及不同优先级的执行环境。
+                        在理解中断与任务调度的关系时，需要区分这些执行层次，
+                        避免将硬件中断响应和内核任务调度混为一谈。
+                    </p>
+
+                    <h3>7.1 中断与任务的职责划分</h3>
+
+                    <p>
+                        在应用程序设计中，建议将 ISR 主要用于处理硬件相关的即时操作，
+                        将复杂的业务逻辑放在任务中执行。
+                    </p>
+
+                    <ul>
+                        <li>ISR：识别中断来源并完成必要的硬件处理。</li>
+                        <li>ISR：读取或保存需要及时处理的数据。</li>
+                        <li>ISR：在接口允许的范围内通知相关任务。</li>
+                        <li>任务：完成数据解析、业务处理和状态更新。</li>
+                        <li>任务：通过内核提供的机制进行同步与协作。</li>
+                    </ul>
+
+                    <h3>7.2 快速任务与中断响应</h3>
+
+                    <p>
+                        对于具有较高响应时效要求的应用，
+                        可以根据 HRTOS 提供的任务类型和调度机制进行合理设计。
+                        快速任务用于处理具有较高调度优先级要求的任务工作，
+                        但它仍然属于任务执行环境，不应与硬件 ISR 混淆。
+                    </p>
+
+                    <p>
+                        快速任务的调度优先级较高，并不意味着它能够取代硬件中断服务程序。
+                        对于必须立即响应的硬件事件，仍应由相应 ISR 完成必要的处理。
+                    </p>
+
+                    <h3>7.3 中断嵌套与调度限制</h3>
+
+                    <p>
+                        HRTOS 的中断处理需要遵守内核定义的执行规则。
+                        根据 HRTOS 的设计约束，嵌套中断过程中不应执行任务调度，
+                        也不应在嵌套 ISR 中执行任务唤醒操作。
+                    </p>
+
+                    <p>
+                        因此，在涉及中断嵌套的应用中，应特别注意：
+                    </p>
+
+                    <ul>
+                        <li>明确不同中断源的优先级关系。</li>
+                        <li>避免在嵌套 ISR 中执行不允许的内核操作。</li>
+                        <li>控制 ISR 的执行时间。</li>
+                        <li>避免在中断处理期间执行复杂业务逻辑。</li>
+                        <li>根据 HRTOS 对应版本的 API 文档确认接口使用约束。</li>
+                    </ul>
+
+                    <p>
+                        关于中断嵌套的具体限制，可参阅
+                        <a href="nested-interrupt.html">嵌套中断</a>。
+                    </p>
+
+                    <h2 id="design-pattern">8. 典型设计模式：ISR 通知任务</h2>
+
+                    <p>
+                        将中断处理和任务处理分离，是嵌入式 RTOS 中常见的工程设计方法。
+                        这种方法可以减少 ISR 的执行负担，
+                        并使应用程序具有更清晰的模块划分。
+                    </p>
+
+                    <p>
+                        以串口接收为例，可以采用如下逻辑：
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">          串口接收数据
+                │
+                ▼
+         ┌──────────────┐
+         │ UART ISR     │
+         │              │
+         │ 读取数据     │
+         │ 保存到缓冲区 │
+         │ 通知接收任务 │
+         └──────┬───────┘
+                │
+                ▼
+         ┌──────────────┐
+         │ RTOS 调度机制 │
+         │              │
+         │ 更新任务状态 │
+         │ 选择运行任务 │
+         └──────┬───────┘
+                │
+                ▼
+         ┌──────────────┐
+         │ UART Task    │
+         │              │
+         │ 读取缓冲区   │
+         │ 协议解析     │
+         │ 数据处理     │
+         └──────────────┘</pre>
+                        <figcaption>
+                            图 3：串口中断与接收任务分工示意图
+                        </figcaption>
+                    </figure>
+
+                    <h3>8.1 ISR 处理内容</h3>
+
+                    <p>
+                        串口 ISR 应优先完成必要的接收操作，
+                        例如读取硬件接收寄存器、保存数据和处理硬件状态。
+                        对于需要较长时间才能完成的工作，不建议全部放在 ISR 中执行。
+                    </p>
+
+                    <h3>8.2 任务处理内容</h3>
+
+                    <p>
+                        接收任务负责读取缓冲区中的数据，
+                        完成协议帧识别、校验、命令解析和业务逻辑处理。
+                        这样可以将复杂处理放在正常任务上下文中完成。
+                    </p>
+
+                    <h3>8.3 缓冲区与数据一致性</h3>
+
+                    <p>
+                        ISR 与任务可能同时访问同一数据缓冲区。
+                        因此，需要合理设计缓冲区结构和读写关系，
+                        防止数据覆盖、重复读取或访问不一致。
+                    </p>
+
+                    <p>
+                        对于环形缓冲区，需要明确读指针和写指针的更新规则，
+                        并考虑 8051 上相关变量访问的原子性问题。
+                    </p>
+
+                    <h2 id="implementation">9. 中断调度设计中的关键问题</h2>
+
+                    <h3>9.1 避免 ISR 执行时间过长</h3>
+
+                    <p>
+                        ISR 执行时间越长，其他中断和普通任务受到的影响通常越大。
+                        因此，应将非必要的计算、循环等待和复杂协议处理移出 ISR。
+                    </p>
+
+                    <h3>9.2 明确内核接口的调用环境</h3>
+
+                    <p>
+                        RTOS 内核接口可能分别适用于普通任务上下文和中断上下文。
+                        不能因为某个接口能够在任务中调用，
+                        就认为它也可以直接在 ISR 中使用。
+                    </p>
+
+                    <p>
+                        使用 HRTOS 时，应以对应版本的 API 文档和接口约束为依据，
+                        特别关注中断上下文是否允许调用相关接口。
+                    </p>
+
+                    <h3>9.3 防止任务通知丢失</h3>
+
+                    <p>
+                        如果多个中断事件连续到达，简单的单次通知机制可能无法完整表达
+                        所有事件数量。对于需要精确记录事件次数的场景，
+                        应考虑使用计数机制或消息缓冲区。
+                    </p>
+
+                    <h3>9.4 合理设置任务优先级</h3>
+
+                    <p>
+                        负责处理关键中断数据的任务，应结合应用实时要求合理设置优先级。
+                        优先级过低可能导致数据处理延迟，
+                        而过高则可能影响其他任务的执行机会。
+                    </p>
+
+                    <h3>9.5 关注中断与任务之间的共享资源</h3>
+
+                    <p>
+                        当 ISR 和任务共同访问变量、缓冲区或外设资源时，
+                        需要明确访问顺序和保护策略。
+                        尤其需要考虑多字节数据在 8 位处理器上的读写一致性。
+                    </p>
+
+                    <h2 id="performance">10. 中断调度与实时性能</h2>
+
+                    <p>
+                        中断调度机制直接影响系统从硬件事件发生到应用任务开始处理
+                        之间的整体响应时间。
+                    </p>
+
+                    <p>
+                        在分析这一过程时，可以将响应路径拆分为多个阶段：
+                    </p>
+
+                    <ul>
+                        <li>硬件事件产生到处理器接受中断请求。</li>
+                        <li>处理器响应中断并进入 ISR。</li>
+                        <li>ISR 完成必要处理和任务通知。</li>
+                        <li>中断退出及调度判断。</li>
+                        <li>任务上下文恢复。</li>
+                        <li>任务开始执行实际业务处理。</li>
+                    </ul>
+
+                    <p>
+                        可以使用以下概念描述从事件发生到任务开始执行的延迟：
+                    </p>
+
+                    <p>
+                        <strong>事件到任务响应时间：</strong>
+                        从外部事件产生，到负责处理该事件的任务开始执行之间的时间间隔。
+                    </p>
+
+                    <p>
+                        这一时间并不等同于单纯的硬件中断响应时间。
+                        它还受到 ISR 执行时间、调度策略、任务优先级、
+                        上下文切换开销以及系统中其他中断活动的影响。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>性能分析提示：</strong>
+                        评估中断到任务的响应能力时，应分别测量硬件中断响应时间、
+                        ISR 执行时间、调度延迟和任务上下文切换时间，
+                        避免仅用单一的中断延迟指标代表完整的任务响应能力。
+                    </div>
+
+                    <p>
+                        有关性能测量，可进一步阅读
+                        <a href="../performance/interrupt-response.html">中断响应性能</a>
+                        和
+                        <a href="../performance/context-switch-measurement.html">上下文切换测量</a>。
+                    </p>
+
+                    <h2 id="common-mistakes">11. 常见设计误区</h2>
+
+                    <ul>
+                        <li>
+                            <strong>认为任务唤醒等于立即运行：</strong>
+                            任务进入就绪状态后，仍需经过调度机制确定执行时机。
+                        </li>
+                        <li>
+                            <strong>在 ISR 中执行大量业务逻辑：</strong>
+                            可能延长中断占用时间，影响系统响应能力。
+                        </li>
+                        <li>
+                            <strong>混淆中断优先级与任务优先级：</strong>
+                            两者分别属于硬件中断管理和 RTOS 任务调度层。
+                        </li>
+                        <li>
+                            <strong>随意调用内核接口：</strong>
+                            不同接口可能具有不同的上下文调用限制。
+                        </li>
+                        <li>
+                            <strong>忽略中断与任务的数据共享：</strong>
+                            可能引发数据覆盖、竞争条件或不一致问题。
+                        </li>
+                        <li>
+                            <strong>将快速任务等同于 ISR：</strong>
+                            快速任务仍然由操作系统管理，并不属于硬件中断服务程序。
+                        </li>
+                        <li>
+                            <strong>忽略嵌套中断约束：</strong>
+                            嵌套 ISR 中的内核操作必须符合系统规定。
+                        </li>
+                    </ul>
+
+                    <h2 id="summary">12. 小结</h2>
+
+                    <p>
+                        中断与任务调度共同构成嵌入式实时操作系统的重要执行机制。
+                        中断服务程序负责响应硬件事件，任务调度器负责管理任务执行权，
+                        二者通过内核允许的事件通知和任务状态管理机制协同工作。
+                    </p>
+
+                    <p>
+                        对于 HRTOS 这样的 8051 实时操作系统，
+                        还需要结合处理器中断结构、任务优先级、
+                        快速任务机制和中断嵌套规则理解其具体运行行为。
+                    </p>
+
+                    <p>
+                        在工程实践中，合理划分 ISR 和任务的职责，
+                        控制中断执行时间，并正确使用内核接口，
+                        是构建稳定、可预测嵌入式系统的重要基础。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">中断机制：8051 RTOS 中断处理体系</a></li>
+                        <li><a href="interrupt-basics.html">中断基础：8051 中断工作原理</a></li>
+                        <li><a href="interrupt-priority.html">中断优先级：中断请求的优先级管理</a></li>
+                        <li><a href="interrupt-latency.html">中断延迟：从中断请求到 ISR 执行</a></li>
+                        <li><a href="isr-and-task.html">ISR 与任务：两种执行上下文的区别</a></li>
+                        <li><a href="nested-interrupt.html">嵌套中断：中断优先级与嵌套处理</a></li>
+                        <li><a href="../scheduling/index.html">任务调度：任务选择与调度策略</a></li>
+                        <li><a href="../scheduling/fast-task.html">快速任务：高优先级任务机制</a></li>
+                        <li><a href="../scheduling/context-switch.html">上下文切换：任务执行环境的保存与恢复</a></li>
+                        <li><a href="../kernel/event.html">事件机制：任务间事件通知</a></li>
+                        <li><a href="../performance/interrupt-response.html">中断响应性能：实时响应能力分析</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的中断机制知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回中断机制</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 中断与任务调度概述</a>
+                        <a href="#relationship">2. 中断与任务调度的关系</a>
+                        <a href="#interrupt-context">3. 中断上下文与任务上下文</a>
+                        <a href="#event-wakeup">4. 中断事件与任务唤醒</a>
+                        <a href="#scheduling-timing">5. 中断处理后的调度时机</a>
+                        <a href="#priority">6. 中断优先级与任务优先级</a>
+                        <a href="#hrtos-model">7. HRTOS 中断与调度机制</a>
+                        <a href="#design-pattern">8. 典型设计模式：ISR 通知任务</a>
+                        <a href="#implementation">9. 中断调度设计中的关键问题</a>
+                        <a href="#performance">10. 中断调度与实时性能</a>
+                        <a href="#common-mistakes">11. 常见设计误区</a>
+                        <a href="#summary">12. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="interrupt-basics.html">中断基础</a></li>
+                        <li><a href="interrupt-priority.html">中断优先级</a></li>
+                        <li><a href="interrupt-latency.html">中断延迟</a></li>
+                        <li><a href="isr-and-task.html">ISR 与任务</a></li>
+                        <li><a href="nested-interrupt.html">嵌套中断</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../scheduling/fast-task.html">快速任务</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">中断机制</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

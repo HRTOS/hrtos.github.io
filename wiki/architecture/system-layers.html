@@ -1,0 +1,633 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>系统分层 | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 8051 实时操作系统的系统分层架构，包括硬件层、硬件抽象层、RTOS 内核层、系统服务层和应用层，以及各层之间的关系。">
+    <meta name="keywords" content="HRTOS, 8051, MCS-51, 系统分层, RTOS架构, 硬件抽象层, HAL, 内核层, 应用层">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="index.html" class="active">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">系统架构</a>
+            <span>/</span>
+            <span>系统分层</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">系统架构 · Architecture</div>
+
+                    <h1 class="article-title">系统分层</h1>
+
+                    <p class="article-description">
+                        从硬件到应用，理解 8051 实时操作系统的层次结构、
+                        功能边界和模块依赖关系，建立完整的嵌入式软件架构认知。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Architecture</span>
+                        <span>·</span>
+                        <span>System Layers</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 系统分层概述</h2>
+
+                    <p>
+                        系统分层（System Layering）是一种常见的软件架构组织方式。
+                        它将复杂的软件系统按照功能职责划分为多个层次，
+                        每一层负责特定范围内的工作，并通过明确的接口与其他层协作。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，硬件资源、操作系统内核、设备驱动、
+                        通用组件和应用业务逻辑通常具有不同的职责。
+                        如果所有功能直接混合在一起，项目规模扩大后，
+                        代码之间容易形成复杂的依赖关系，增加维护和移植难度。
+                    </p>
+
+                    <p>
+                        通过分层设计，可以将硬件相关操作、内核服务和应用逻辑进行适当隔离，
+                        使系统结构更加清晰，也便于模块开发、调试和功能扩展。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        系统分层强调职责划分和接口边界。
+                        它是一种逻辑架构组织方式，不意味着每一层都必须对应独立的程序文件、
+                        独立的存储区域或独立的处理器执行环境。
+                    </div>
+
+                    <h2 id="architecture">2. 嵌入式系统分层结构</h2>
+
+                    <p>
+                        一个采用 RTOS 的典型嵌入式软件系统，
+                        可以按照功能职责划分为硬件层、硬件抽象层、
+                        操作系统内核层、系统服务层和应用层。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌────────────────────────────────────────┐
+│                应用层                   │
+│                                        │
+│       业务逻辑 / 应用任务 / 状态机       │
+│                                        │
+├────────────────────────────────────────┤
+│              系统服务层                 │
+│                                        │
+│     Shell / Modbus / 协议 / 功能组件     │
+│                                        │
+├────────────────────────────────────────┤
+│              RTOS 内核层                │
+│                                        │
+│     任务管理 / 调度 / 时间 / IPC         │
+│                                        │
+├────────────────────────────────────────┤
+│              硬件抽象层                 │
+│                                        │
+│     HAL / 定时器接口 / 中断接口 / BSP    │
+│                                        │
+├────────────────────────────────────────┤
+│                硬件层                   │
+│                                        │
+│      CPU / RAM / Flash / 外设 / 总线     │
+│                                        │
+└────────────────────────────────────────┘
+
+              自底向上：提供基础能力
+              自顶向下：提出功能需求</pre>
+                        <figcaption>
+                            图 1：典型嵌入式 RTOS 软件分层结构
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上述结构是用于理解嵌入式系统的软件架构模型。
+                        实际项目可以根据处理器能力、系统规模和软件复杂度，
+                        合并或细分其中的层次。
+                    </p>
+
+                    <h2 id="hardware-layer">3. 硬件层</h2>
+
+                    <p>
+                        硬件层是整个嵌入式系统运行的物理基础，
+                        主要由微控制器及其内部和外部硬件资源构成。
+                    </p>
+
+                    <p>
+                        对于 8051 系统，硬件层通常包括：
+                    </p>
+
+                    <ul>
+                        <li><strong>CPU：</strong>执行指令并完成数据处理。</li>
+                        <li><strong>RAM：</strong>保存运行期间的变量和数据结构。</li>
+                        <li><strong>程序存储器：</strong>保存程序代码和常量。</li>
+                        <li><strong>定时器：</strong>提供计时、计数和定时中断能力。</li>
+                        <li><strong>中断控制资源：</strong>支持外部事件和内部事件响应。</li>
+                        <li><strong>GPIO：</strong>提供数字输入和输出接口。</li>
+                        <li><strong>通信外设：</strong>例如 UART、SPI 和 I²C 等。</li>
+                    </ul>
+
+                    <p>
+                        不同 8051 兼容芯片在 RAM 容量、程序存储空间、
+                        定时器数量和外设资源方面可能存在差异。
+                        软件系统需要根据目标芯片的实际硬件能力进行配置。
+                    </p>
+
+                    <p>
+                        硬件层的详细知识可以参阅
+                        <a href="../hardware/index.html">硬件架构</a>。
+                    </p>
+
+                    <h2 id="hal-layer">4. 硬件抽象层</h2>
+
+                    <p>
+                        硬件抽象层（Hardware Abstraction Layer，HAL）
+                        用于封装底层硬件访问细节，为上层软件提供相对统一的接口。
+                    </p>
+
+                    <p>
+                        在嵌入式系统中，不同芯片的定时器、中断控制和外设寄存器配置
+                        可能存在差异。通过硬件抽象，可以减少上层模块对具体寄存器细节的依赖。
+                    </p>
+
+                    <p>硬件抽象层通常涉及：</p>
+
+                    <ul>
+                        <li>定时器初始化和时基配置。</li>
+                        <li>中断相关硬件配置。</li>
+                        <li>串口和 GPIO 等外设接口。</li>
+                        <li>处理器相关操作。</li>
+                        <li>芯片启动和板级初始化。</li>
+                    </ul>
+
+                    <p>
+                        HAL 的目标不是消除所有硬件差异，
+                        而是将与硬件密切相关的操作集中管理，
+                        使上层软件能够通过约定接口使用底层能力。
+                    </p>
+
+                    <h3>4.1 HAL 与 BSP 的区别</h3>
+
+                    <p>
+                        BSP（Board Support Package，板级支持包）
+                        通常用于描述特定开发板或硬件平台的初始化与支持代码。
+                        HAL 更强调对硬件操作的抽象接口，
+                        BSP 则更关注某个具体硬件平台的适配。
+                    </p>
+
+                    <p>
+                        在实际工程中，两者可能存在交叉，
+                        也可能根据项目规模合并组织。
+                        不同 RTOS 和厂商的目录结构并不完全相同。
+                    </p>
+
+                    <h2 id="kernel-layer">5. RTOS 内核层</h2>
+
+                    <p>
+                        RTOS 内核层负责操作系统最核心的运行管理工作，
+                        为应用程序提供多任务运行环境。
+                    </p>
+
+                    <p>
+                        内核通常不直接承担完整的应用业务逻辑，
+                        而是提供任务管理、调度、时间管理以及任务间通信等基础机制。
+                    </p>
+
+                    <p>典型的内核功能包括：</p>
+
+                    <ul>
+                        <li><strong>任务管理：</strong>创建、维护和控制任务。</li>
+                        <li><strong>调度管理：</strong>选择当前应该执行的任务。</li>
+                        <li><strong>时间管理：</strong>提供系统时基和延时控制。</li>
+                        <li><strong>同步机制：</strong>协调任务之间的执行关系。</li>
+                        <li><strong>通信机制：</strong>支持任务之间传递消息和事件。</li>
+                        <li><strong>资源管理：</strong>管理内核所需的运行资源。</li>
+                    </ul>
+
+                    <p>
+                        内核层是系统分层架构的核心。
+                        上层任务可以通过内核提供的接口使用这些服务，
+                        而不需要自行实现任务切换和调度逻辑。
+                    </p>
+
+                    <p>
+                        具体内核组成可参阅
+                        <a href="kernel-architecture.html">内核架构</a>。
+                    </p>
+
+                    <h2 id="service-layer">6. 系统服务层</h2>
+
+                    <p>
+                        系统服务层位于内核和应用程序之间，
+                        用于组织具有一定通用性的功能模块和软件组件。
+                    </p>
+
+                    <p>
+                        这些功能通常不是操作系统内核必须提供的基础机制，
+                        但可以利用内核服务构建更加完整的应用开发环境。
+                    </p>
+
+                    <p>典型的系统服务包括：</p>
+
+                    <ul>
+                        <li><strong>Shell：</strong>提供命令交互和系统调试入口。</li>
+                        <li><strong>通信协议：</strong>例如 Modbus RTU 等协议实现。</li>
+                        <li><strong>设备驱动：</strong>封装具体外设或传感器的操作。</li>
+                        <li><strong>通用组件：</strong>提供可复用的软件功能。</li>
+                        <li><strong>诊断功能：</strong>提供运行状态观察和故障排查能力。</li>
+                    </ul>
+
+                    <p>
+                        系统服务层能够减少应用程序直接处理底层细节的工作量，
+                        并使通用功能在不同项目中重复使用。
+                    </p>
+
+                    <h3>6.1 设备驱动</h3>
+
+                    <p>
+                        设备驱动负责将具体硬件设备的操作封装为软件接口。
+                        例如，UART 驱动可以向上层提供数据发送和接收接口，
+                        传感器驱动可以提供统一的数据读取接口。
+                    </p>
+
+                    <h3>6.2 通信协议</h3>
+
+                    <p>
+                        通信协议模块负责处理数据帧格式、命令解析、数据校验和协议交互。
+                        将协议实现从业务逻辑中分离，可以降低应用程序的复杂度。
+                    </p>
+
+                    <h3>6.3 Shell 与诊断组件</h3>
+
+                    <p>
+                        Shell 可以提供命令行交互入口，
+                        便于开发者查询系统信息、观察任务运行状态和执行调试操作。
+                        诊断组件则可以帮助定位任务、通信和资源使用方面的问题。
+                    </p>
+
+                    <p>
+                        HRTOS 相关服务可以进一步参阅
+                        <a href="../ecosystem/index.html">HRTOS 生态系统</a>。
+                    </p>
+
+                    <h2 id="application-layer">7. 应用层</h2>
+
+                    <p>
+                        应用层是面向具体产品需求的最上层，
+                        负责实现设备的业务逻辑和功能流程。
+                    </p>
+
+                    <p>
+                        应用程序可以将不同业务划分为多个任务，
+                        利用内核提供的调度、同步和通信机制协调运行，
+                        并通过驱动和系统服务访问底层硬件。
+                    </p>
+
+                    <p>应用层通常包括：</p>
+
+                    <ul>
+                        <li>业务任务。</li>
+                        <li>设备工作状态管理。</li>
+                        <li>数据采集与处理。</li>
+                        <li>通信业务逻辑。</li>
+                        <li>控制算法和状态机。</li>
+                        <li>产品功能与用户交互逻辑。</li>
+                    </ul>
+
+                    <p>
+                        一个传感器监测设备可以将数据采集、数据处理、
+                        通信和报警功能分别组织为不同任务。
+                        每个任务通过内核接口和系统服务完成自己的工作，
+                        从而形成职责清晰的应用结构。
+                    </p>
+
+                    <h2 id="layer-dependencies">8. 层次之间的依赖关系</h2>
+
+                    <p>
+                        系统分层不仅需要明确每一层负责什么，
+                        还需要明确不同层次之间如何依赖。
+                    </p>
+
+                    <p>
+                        一般而言，下层为上层提供基础能力，
+                        上层通过接口使用下层服务。
+                        上层不应随意绕过既定接口，直接操作其他层的内部实现。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">          应用层
+             │
+             │ 使用系统服务和内核 API
+             ▼
+         系统服务层
+             │
+             │ 使用内核机制
+             ▼
+         RTOS 内核层
+             │
+             │ 使用硬件相关接口
+             ▼
+         硬件抽象层
+             │
+             │ 操作具体硬件
+             ▼
+           硬件层
+
+    基础能力由底层向上提供
+    功能需求由上层向下传递</pre>
+                        <figcaption>
+                            图 2：软件层次之间的典型依赖关系
+                        </figcaption>
+                    </figure>
+
+                    <h3>8.1 接口边界</h3>
+
+                    <p>
+                        每一层都应尽可能通过明确的接口向上一层提供功能。
+                        例如，应用程序通过任务管理接口创建任务，
+                        而不是直接修改内核内部的任务控制结构。
+                    </p>
+
+                    <h3>8.2 降低层间耦合</h3>
+
+                    <p>
+                        如果应用程序直接依赖具体芯片的寄存器地址，
+                        当更换 MCU 时，应用层代码可能需要大量修改。
+                        将硬件操作封装到驱动或硬件抽象层，
+                        可以降低硬件差异对上层软件的影响。
+                    </p>
+
+                    <h3>8.3 控制跨层访问</h3>
+
+                    <p>
+                        分层并不意味着所有跨层调用都必须禁止。
+                        但对于需要长期维护的项目，应明确哪些接口允许跨层使用，
+                        避免上层代码过度依赖底层实现细节。
+                    </p>
+
+                    <h2 id="hrtos-layers">9. HRTOS 在系统分层中的位置</h2>
+
+                    <p>
+                        HRTOS 是面向 8051 / MCS-51 微控制器的实时操作系统。
+                        在典型嵌入式项目中，它承担 RTOS 内核层的核心职责，
+                        为应用程序提供任务管理、调度和相关内核服务。
+                    </p>
+
+                    <p>
+                        围绕 HRTOS，还可以组织硬件适配代码、设备驱动、
+                        通信协议、调试组件和应用任务，
+                        形成较为完整的嵌入式软件体系。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────────────┐
+│              用户应用                 │
+│                                      │
+│      采集任务 / 控制任务 / 通信任务    │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│          HRTOS Components             │
+│                                      │
+│     Shell / Modbus / Drivers /       │
+│           Debug Components           │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│                HRTOS                 │
+│                                      │
+│       Task / Scheduler / Time        │
+│       Event / Queue / Resource       │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│         MCU 适配与硬件接口            │
+│                                      │
+│       Timer / Interrupt / UART       │
+└──────────────────┬───────────────────┘
+                   │
+                   ▼
+┌──────────────────────────────────────┐
+│             8051 MCU                 │
+│                                      │
+│       CPU / RAM / CODE / Peripherals │
+└──────────────────────────────────────┘</pre>
+                        <figcaption>
+                            图 3：HRTOS 项目中的典型软件组织示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        需要区分的是，图中的 HRTOS Components 是围绕内核组织的功能组件，
+                        并不意味着所有驱动、Shell 或通信协议都属于 HRTOS 内核本身。
+                        这种组织方式有助于保持内核边界清晰，
+                        同时为不同应用项目提供可选的功能扩展。
+                    </p>
+
+                    <h2 id="benefits">10. 分层架构的优势</h2>
+
+                    <h3>10.1 职责清晰</h3>
+
+                    <p>
+                        每一层具有相对明确的功能范围，
+                        可以减少不同模块之间的职责重叠。
+                    </p>
+
+                    <h3>10.2 便于维护</h3>
+
+                    <p>
+                        当某个驱动或服务需要修改时，
+                        可以优先在对应层次中完成调整，
+                        降低对其他模块的影响。
+                    </p>
+
+                    <h3>10.3 提高复用能力</h3>
+
+                    <p>
+                        通用驱动、通信协议和软件组件可以在不同项目中复用，
+                        减少重复开发工作。
+                    </p>
+
+                    <h3>10.4 便于测试</h3>
+
+                    <p>
+                        各层可以围绕自身接口进行测试。
+                        例如，可以单独验证驱动接口、内核服务和应用业务逻辑，
+                        逐步缩小问题定位范围。
+                    </p>
+
+                    <h3>10.5 支持工程扩展</h3>
+
+                    <p>
+                        当系统功能增加时，可以通过增加服务组件或应用任务扩展系统，
+                        而不必将所有功能直接放入内核。
+                    </p>
+
+                    <h2 id="design-principles">11. 嵌入式分层设计原则</h2>
+
+                    <p>
+                        分层架构并不是层次越多越好。
+                        对于资源有限的 8051 系统，
+                        应在结构清晰和实现开销之间取得平衡。
+                    </p>
+
+                    <ul>
+                        <li><strong>控制复杂度：</strong>避免为简单功能引入过多抽象层。</li>
+                        <li><strong>明确职责：</strong>避免驱动、内核和业务逻辑相互混杂。</li>
+                        <li><strong>稳定接口：</strong>减少模块之间对内部实现细节的依赖。</li>
+                        <li><strong>合理复用：</strong>将真正具有通用性的功能组织为组件。</li>
+                        <li><strong>考虑资源：</strong>避免不必要的动态分配、数据复制和函数调用开销。</li>
+                        <li><strong>便于验证：</strong>确保关键模块能够独立调试和测试。</li>
+                    </ul>
+
+                    <h2 id="summary">12. 小结</h2>
+
+                    <p>
+                        系统分层是一种组织嵌入式软件的有效方式。
+                        通过将硬件、硬件抽象、RTOS 内核、系统服务和应用逻辑划分为不同层次，
+                        可以建立清晰的软件职责边界。
+                    </p>
+
+                    <p>
+                        对于 8051 RTOS 项目，分层架构尤其有助于管理硬件差异、
+                        内核功能、驱动组件和应用业务之间的关系。
+                    </p>
+
+                    <p>
+                        HRTOS 可以作为系统的实时内核基础，
+                        再通过驱动、协议和功能组件扩展应用开发能力。
+                        保持内核与外围组件的职责边界，
+                        有助于形成更容易维护和复用的工程体系。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="kernel-architecture.html">内核架构：了解 RTOS 内核的组成</a></li>
+                        <li><a href="execution-model.html">执行模型：理解系统运行过程</a></li>
+                        <li><a href="task-model.html">任务模型：理解任务的组织方式</a></li>
+                        <li><a href="system-resources.html">系统资源：理解内核资源管理</a></li>
+                        <li><a href="memory-model.html">内存模型：了解 8051 存储空间</a></li>
+                        <li><a href="../ecosystem/index.html">HRTOS 生态系统：了解驱动与功能组件</a></li>
+                        <li><a href="../engineering/project-structure.html">项目结构：组织嵌入式工程</a></li>
+                        <li><a href="../engineering/system-integration.html">系统集成：整合内核与应用组件</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的系统架构知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回系统架构</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 系统分层概述</a>
+                        <a href="#architecture">2. 嵌入式系统分层结构</a>
+                        <a href="#hardware-layer">3. 硬件层</a>
+                        <a href="#hal-layer">4. 硬件抽象层</a>
+                        <a href="#kernel-layer">5. RTOS 内核层</a>
+                        <a href="#service-layer">6. 系统服务层</a>
+                        <a href="#application-layer">7. 应用层</a>
+                        <a href="#layer-dependencies">8. 层次之间的依赖关系</a>
+                        <a href="#hrtos-layers">9. HRTOS 在系统分层中的位置</a>
+                        <a href="#benefits">10. 分层架构的优势</a>
+                        <a href="#design-principles">11. 嵌入式分层设计原则</a>
+                        <a href="#summary">12. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="kernel-architecture.html">内核架构</a></li>
+                        <li><a href="execution-model.html">执行模型</a></li>
+                        <li><a href="task-model.html">任务模型</a></li>
+                        <li><a href="../ecosystem/index.html">HRTOS 生态系统</a></li>
+                        <li><a href="../engineering/project-structure.html">项目结构</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">系统架构</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

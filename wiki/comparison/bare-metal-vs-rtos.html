@@ -1,0 +1,1114 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>裸机与 RTOS | HRTOS Encyclopedia</title>
+    <meta name="description" content="深入比较 8051 裸机开发与实时操作系统开发模式，介绍前后台结构、超级循环、中断驱动、协作式调度、抢占式调度及 RTOS 工程选型。">
+    <meta name="keywords" content="8051, Bare Metal, RTOS, 裸机开发, 实时操作系统, 前后台结构, 超级循环, 协作式调度, 抢占式调度, HRTOS">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">系统比较</a>
+            <span>/</span>
+            <span>裸机与 RTOS</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">系统比较 · Comparison</div>
+
+                    <h1 class="article-title">裸机与 RTOS</h1>
+
+                    <p class="article-description">
+                        从程序执行结构、任务调度、资源管理和工程维护等角度，
+                        比较传统 8051 裸机开发与实时操作系统开发模式，
+                        理解两种软件架构的适用场景与技术取舍。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Comparison</span>
+                        <span>·</span>
+                        <span>Bare Metal vs RTOS</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. 裸机与 RTOS 概述</h2>
+
+                    <p>
+                        在嵌入式系统开发中，裸机开发（Bare-Metal Programming）
+                        和实时操作系统开发（RTOS-based Development）
+                        是两种常见的软件架构选择。
+                    </p>
+
+                    <p>
+                        裸机程序通常直接运行在微控制器硬件之上，
+                        开发者负责硬件初始化、中断管理、程序执行流程和时间控制。
+                        典型结构是通过一个持续运行的主循环完成不同功能模块的轮询。
+                    </p>
+
+                    <p>
+                        RTOS 则在硬件和应用程序之间引入内核层，
+                        通过任务管理、调度器、时间管理和通信机制，
+                        将应用程序组织为多个相对独立的任务。
+                    </p>
+
+                    <p>
+                        两种方式都可以用于实现嵌入式实时控制系统，
+                        主要区别在于程序执行权的组织方式和软件复杂度的管理方式。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        裸机与 RTOS 的主要区别不是能否实现实时响应，
+                        而是由谁负责组织程序执行流程。
+                        裸机主要由应用程序自行管理执行顺序，
+                        RTOS 则通过内核调度机制统一管理任务运行。
+                    </div>
+
+                    <h2 id="bare-metal">2. 什么是裸机开发</h2>
+
+                    <p>
+                        裸机开发是指应用程序不依赖 RTOS 内核，
+                        直接运行在目标微控制器硬件环境中的开发方式。
+                    </p>
+
+                    <p>
+                        在经典 8051 项目中，
+                        裸机程序通常由系统初始化、中断服务程序和主循环组成。
+                        主循环按照预先设计的执行顺序调用各个功能模块，
+                        中断则负责处理具有较高时效性或异步特征的硬件事件。
+                    </p>
+
+                    <h3>2.1 前后台程序结构</h3>
+
+                    <p>
+                        前后台结构是传统单片机开发中常见的软件组织方式。
+                        前台通常由中断服务程序构成，
+                        后台则由主循环负责执行常规业务逻辑。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌─────────────────────────────┐
+│          系统初始化          │
+│   GPIO / Timer / UART / INT  │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│           主循环             │
+│                             │
+│  任务 A                     │
+│  任务 B                     │
+│  任务 C                     │
+│  状态检查                    │
+│  数据处理                    │
+│                             │
+└──────────────┬──────────────┘
+               │
+               ▼
+          持续循环执行
+
+        硬件中断可异步触发
+               │
+               ▼
+┌─────────────────────────────┐
+│          中断服务程序        │
+│                             │
+│  采集数据                    │
+│  更新标志                    │
+│  处理紧急事件                │
+│                             │
+└─────────────────────────────┘</pre>
+                        <figcaption>
+                            图 1：典型裸机前后台程序结构
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        这种结构不需要任务控制块、任务堆栈和操作系统调度器，
+                        程序执行路径相对直接。
+                    </p>
+
+                    <h3>2.2 超级循环（Super Loop）</h3>
+
+                    <p>
+                        超级循环是裸机程序中常见的执行模型。
+                        主函数通过无限循环反复检查不同模块的执行条件，
+                        并按照固定顺序调用相应处理函数。
+                    </p>
+
+                    <pre class="code-block">#include <REG52.H>
+
+void System_Init(void);
+void Task_Sensor(void);
+void Task_Display(void);
+void Task_Communication(void);
+
+void main(void)
+{
+    System_Init();
+
+    while (1)
+    {
+        Task_Sensor();
+        Task_Display();
+        Task_Communication();
+    }
+}</pre>
+
+                    <p>
+                        在这种模式下，
+                        每个功能模块通常在主循环中依次执行。
+                        如果某个模块执行时间过长，
+                        后续模块就需要等待当前模块结束。
+                    </p>
+
+                    <p>
+                        为了避免主循环被某个功能长期阻塞，
+                        开发者通常需要将较长的操作拆分成多个短步骤，
+                        通过状态机和时间标志管理执行过程。
+                    </p>
+
+                    <h3>2.3 状态机与时间轮询</h3>
+
+                    <p>
+                        当应用功能增加时，
+                        裸机程序通常会引入状态机、定时标志和事件标志，
+                        以组织不同功能模块的执行。
+                    </p>
+
+                    <pre class="code-block">typedef enum
+{
+    SENSOR_IDLE = 0,
+    SENSOR_START,
+    SENSOR_WAIT,
+    SENSOR_READ,
+    SENSOR_DONE
+} SensorState;
+
+static SensorState sensor_state = SENSOR_IDLE;
+
+void Task_Sensor(void)
+{
+    switch (sensor_state)
+    {
+        case SENSOR_IDLE:
+            sensor_state = SENSOR_START;
+            break;
+
+        case SENSOR_START:
+            /* 启动传感器 */
+            sensor_state = SENSOR_WAIT;
+            break;
+
+        case SENSOR_WAIT:
+            /* 检查采集完成标志 */
+            break;
+
+        case SENSOR_READ:
+            /* 读取采集结果 */
+            sensor_state = SENSOR_DONE;
+            break;
+
+        case SENSOR_DONE:
+            sensor_state = SENSOR_IDLE;
+            break;
+
+        default:
+            sensor_state = SENSOR_IDLE;
+            break;
+    }
+}</pre>
+
+                    <p>
+                        状态机可以将复杂操作拆分为多个执行阶段，
+                        避免使用长时间阻塞的延时函数。
+                        这也是构建可靠裸机程序的重要方法。
+                    </p>
+
+                    <h2 id="rtos">3. 什么是 RTOS 开发</h2>
+
+                    <p>
+                        RTOS（Real-Time Operating System）
+                        是面向实时应用设计的操作系统。
+                        它通过内核机制管理多个任务的执行，
+                        并提供时间控制、任务同步和任务通信等服务。
+                    </p>
+
+                    <p>
+                        与裸机主循环不同，
+                        RTOS 应用程序通常将不同业务功能划分为独立任务。
+                        每个任务拥有自己的执行入口和运行上下文，
+                        调度器根据任务状态和调度规则安排处理器执行权。
+                    </p>
+
+                    <h3>3.1 RTOS 任务结构</h3>
+
+                    <figure>
+                        <pre class="code-block">┌─────────────────────────────┐
+│          系统初始化          │
+│      OS_Init / OS_Start     │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│           RTOS 内核          │
+│                             │
+│  ┌─────────┐  ┌──────────┐   │
+│  │ 任务管理 │  │ 任务调度  │   │
+│  └─────────┘  └──────────┘   │
+│                             │
+│  ┌─────────┐  ┌──────────┐   │
+│  │ 时间管理 │  │ 通信机制  │   │
+│  └─────────┘  └──────────┘   │
+└──────────────┬──────────────┘
+               │
+       ┌───────┼────────┐
+       ▼       ▼        ▼
+   ┌──────┐ ┌──────┐ ┌──────┐
+   │Task A│ │Task B│ │Task C│
+   │      │ │      │ │      │
+   └──────┘ └──────┘ └──────┘
+               │
+               ▼
+          8051 硬件平台</pre>
+                        <figcaption>
+                            图 2：RTOS 多任务程序结构
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图表示典型 RTOS 的逻辑组织方式。
+                        实际任务数量、任务切换方式和内核服务，
+                        取决于具体操作系统的实现。
+                    </p>
+
+                    <h3>3.2 多任务编程</h3>
+
+                    <p>
+                        使用 RTOS 后，
+                        可以将传感器采集、数据显示和通信处理分别组织为不同任务。
+                        每个任务按照自己的业务逻辑执行，
+                        不需要将所有功能集中在一个主循环中。
+                    </p>
+
+                    <pre class="code-block">void Task_Sensor(void)
+{
+    while (1)
+    {
+        /* 采集传感器数据 */
+
+        /* 等待下一次执行 */
+        os_delay(100);
+    }
+}
+
+void Task_Display(void)
+{
+    while (1)
+    {
+        /* 更新显示内容 */
+
+        os_delay(200);
+    }
+}
+
+void Task_Communication(void)
+{
+    while (1)
+    {
+        /* 处理通信数据 */
+
+        os_delay(10);
+    }
+}</pre>
+
+                    <p>
+                        上述代码为示意性任务结构，
+                        其中 API 名称仅用于说明任务组织方式，
+                        实际调用方式应以所使用 RTOS 的 API 文档为准。
+                    </p>
+
+                    <h3>3.3 任务之间的协作</h3>
+
+                    <p>
+                        多任务系统中的不同任务可能需要交换数据、
+                        通知事件或共同访问某个硬件资源。
+                        RTOS 可以通过事件、信号量、消息队列、
+                        邮箱和互斥机制组织任务之间的协作。
+                    </p>
+
+                    <p>
+                        这样可以将数据生产者与消费者分离，
+                        降低模块之间的直接依赖关系。
+                    </p>
+
+                    <h2 id="execution-comparison">4. 程序执行方式对比</h2>
+
+                    <p>
+                        裸机与 RTOS 最明显的区别，
+                        是程序执行流程的组织方式。
+                    </p>
+
+                    <h3>4.1 裸机执行流程</h3>
+
+                    <p>
+                        裸机程序通常按照主循环中的代码顺序执行。
+                        一个模块结束后，程序才会进入下一个模块。
+                        硬件中断可以打断当前主循环，
+                        但中断处理完成后通常返回原来的执行位置。
+                    </p>
+
+                    <h3>4.2 RTOS 执行流程</h3>
+
+                    <p>
+                        RTOS 通过调度器选择可运行任务。
+                        当任务主动等待、延时或者发生调度条件变化时，
+                        内核可以安排其他任务获得处理器执行权。
+                    </p>
+
+                    <p>
+                        对于抢占式 RTOS，
+                        符合条件的高优先级任务还可以在适当时机抢占低优先级任务。
+                    </p>
+
+                    <h3>4.3 两种执行模型示意</h3>
+
+                    <figure>
+                        <pre class="code-block">裸机：
+
+时间 ──────────────────────────────>
+
+     Task A       Task B      Task C
+     ├────────┤   ├───────┤   ├──────┤
+     顺序执行，当前模块完成后进入下一模块
+
+
+RTOS：
+
+时间 ──────────────────────────────>
+
+     Task A   Task B   Task A   Task C
+     ├────┤   ├───┤    ├────┤   ├────┤
+     根据任务状态和调度规则切换执行对象</pre>
+                        <figcaption>
+                            图 3：裸机顺序执行与 RTOS 任务调度示意图
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        需要注意，RTOS 中的多个任务并不是在单核 8051 上真正同时执行。
+                        它们通过处理器时间分配和上下文切换，
+                        实现逻辑上的并发运行。
+                    </p>
+
+                    <h2 id="scheduling">5. 调度机制的区别</h2>
+
+                    <p>
+                        裸机程序也可以实现一定程度的任务调度，
+                        例如通过时间片轮询、状态机和协作式调度器组织功能模块。
+                        因此，不能简单认为裸机程序完全没有调度机制。
+                    </p>
+
+                    <h3>5.1 裸机中的手动调度</h3>
+
+                    <p>
+                        在裸机程序中，
+                        开发者需要自行决定各模块的执行顺序、
+                        执行频率和时间控制方式。
+                    </p>
+
+                    <pre class="code-block">while (1)
+{
+    if (flag_10ms)
+    {
+        flag_10ms = 0;
+        Task_10ms();
+    }
+
+    if (flag_100ms)
+    {
+        flag_100ms = 0;
+        Task_100ms();
+    }
+
+    if (flag_500ms)
+    {
+        flag_500ms = 0;
+        Task_500ms();
+    }
+}</pre>
+
+                    <p>
+                        这种方式可以实现多个周期性功能，
+                        但任务之间的执行关系和调度规则需要由开发者维护。
+                    </p>
+
+                    <h3>5.2 协作式调度</h3>
+
+                    <p>
+                        协作式调度通过任务主动让出处理器执行权，
+                        使其他任务获得运行机会。
+                    </p>
+
+                    <p>
+                        与简单的主循环相比，
+                        协作式 RTOS 可以提供任务状态管理、
+                        任务延时和统一调度接口，
+                        使应用程序具有更加明确的任务组织结构。
+                    </p>
+
+                    <h3>5.3 抢占式调度</h3>
+
+                    <p>
+                        抢占式调度根据任务优先级和运行条件，
+                        在满足调度条件时切换到更适合运行的任务。
+                    </p>
+
+                    <p>
+                        这种方式适合对任务响应顺序有明确要求的应用，
+                        但也增加了上下文管理、共享数据保护和任务同步的复杂度。
+                    </p>
+
+                    <p>
+                        关于不同调度方式的具体机制，
+                        可以参阅
+                        <a href="../scheduling/index.html">任务调度</a>。
+                    </p>
+
+                    <h2 id="interrupt">6. 中断处理方式对比</h2>
+
+                    <p>
+                        中断机制是裸机和 RTOS 系统都需要使用的硬件能力。
+                        RTOS 并不会取代硬件中断，
+                        而是在中断处理流程中增加与任务调度有关的内核管理机制。
+                    </p>
+
+                    <h3>6.1 裸机中断处理</h3>
+
+                    <p>
+                        在裸机系统中，
+                        中断服务程序通常直接读取硬件数据、
+                        更新状态标志或者执行必要的快速处理。
+                    </p>
+
+                    <pre class="code-block">volatile unsigned char uart_flag = 0;
+volatile unsigned char uart_data = 0;
+
+void UART_ISR(void) interrupt 4
+{
+    if (RI)
+    {
+        RI = 0;
+
+        uart_data = SBUF;
+        uart_flag = 1;
+    }
+}
+
+void main(void)
+{
+    while (1)
+    {
+        if (uart_flag)
+        {
+            uart_flag = 0;
+
+            /* 处理接收到的数据 */
+        }
+    }
+}</pre>
+
+                    <p>
+                        这种方式简单直接，
+                        但当通信协议处理、数据解析和业务逻辑不断增加时，
+                        开发者需要自行管理缓冲区、状态和数据同步。
+                    </p>
+
+                    <h3>6.2 RTOS 中断处理</h3>
+
+                    <p>
+                        RTOS 通常采用中断与任务相结合的处理模式。
+                        中断服务程序负责完成必要的硬件操作，
+                        然后通过内核允许的机制通知任务进行后续处理。
+                    </p>
+
+                    <p>
+                        例如，串口接收中断可以将数据写入缓冲区，
+                        再通知通信任务读取和解析数据。
+                        这样可以避免在中断服务程序中执行大量业务逻辑。
+                    </p>
+
+                    <p>
+                        具体的中断接口、调度限制和嵌套规则，
+                        必须遵循对应 RTOS 的内核设计和 API 约定。
+                    </p>
+
+                    <p>
+                        更多内容可参阅
+                        <a href="../interrupt/index.html">中断机制</a>。
+                    </p>
+
+                    <h2 id="resource-comparison">7. 系统资源占用对比</h2>
+
+                    <p>
+                        对于 8051 微控制器而言，
+                        存储空间是裸机与 RTOS 选型时必须考虑的重要因素。
+                    </p>
+
+                    <h3>7.1 裸机资源需求</h3>
+
+                    <p>
+                        裸机程序不需要额外的 RTOS 内核任务管理结构，
+                        也不需要为每个独立任务配置专用任务堆栈。
+                        因此，在功能较简单的系统中，
+                        通常能够获得较低的 RAM 和 CODE 占用。
+                    </p>
+
+                    <h3>7.2 RTOS 资源需求</h3>
+
+                    <p>
+                        RTOS 需要维护任务控制信息、调度数据、
+                        系统时基和通信对象等内核资源。
+                        根据具体实现，还可能需要为任务分配独立堆栈。
+                    </p>
+
+                    <p>主要资源包括：</p>
+
+                    <ul>
+                        <li>内核控制结构。</li>
+                        <li>任务控制块及任务状态信息。</li>
+                        <li>任务堆栈。</li>
+                        <li>调度和时间管理数据。</li>
+                        <li>消息队列及通信缓冲区。</li>
+                        <li>事件、信号量和资源管理对象。</li>
+                    </ul>
+
+                    <p>
+                        不同 RTOS 的内存模型和资源管理方式可能差异较大。
+                        对于 8051，尤其需要关注内部 RAM、IDATA、
+                        XDATA 和 CODE 的使用情况。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="../hardware/8051-memory-space.html">8051 存储空间</a>
+                        和
+                        <a href="../architecture/memory-model.html">内存模型</a>。
+                    </p>
+
+                    <h2 id="engineering-comparison">8. 工程开发与维护对比</h2>
+
+                    <p>
+                        裸机程序在规模较小时通常容易理解，
+                        但随着功能不断增加，
+                        主循环、状态标志和模块之间的依赖关系可能变得复杂。
+                    </p>
+
+                    <p>
+                        RTOS 通过任务划分和内核服务，
+                        为复杂应用提供更清晰的功能组织结构。
+                        但它也引入了任务优先级、栈空间、
+                        资源竞争和并发调试等新的工程问题。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>比较维度</th>
+                                <th>裸机开发</th>
+                                <th>RTOS 开发</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>程序组织</td>
+                                <td>主循环与中断</td>
+                                <td>任务与内核服务</td>
+                            </tr>
+                            <tr>
+                                <td>任务管理</td>
+                                <td>应用程序自行管理</td>
+                                <td>内核统一管理</td>
+                            </tr>
+                            <tr>
+                                <td>执行顺序</td>
+                                <td>主要由代码结构决定</td>
+                                <td>由调度规则决定</td>
+                            </tr>
+                            <tr>
+                                <td>时间管理</td>
+                                <td>自行实现计时与延时</td>
+                                <td>可使用内核时间服务</td>
+                            </tr>
+                            <tr>
+                                <td>任务通信</td>
+                                <td>变量、标志和缓冲区</td>
+                                <td>事件及 IPC 机制</td>
+                            </tr>
+                            <tr>
+                                <td>资源占用</td>
+                                <td>通常较低</td>
+                                <td>存在额外内核开销</td>
+                            </tr>
+                            <tr>
+                                <td>代码复杂度</td>
+                                <td>功能增加后可能上升</td>
+                                <td>需要管理并发和内核机制</td>
+                            </tr>
+                            <tr>
+                                <td>模块组织</td>
+                                <td>依赖开发者设计</td>
+                                <td>可通过任务和服务分层</td>
+                            </tr>
+                            <tr>
+                                <td>调试重点</td>
+                                <td>状态机与中断时序</td>
+                                <td>任务状态、调度与资源竞争</td>
+                            </tr>
+                            <tr>
+                                <td>适用规模</td>
+                                <td>简单控制应用</td>
+                                <td>多功能复杂应用</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h2 id="realtime">9. 实时性与确定性</h2>
+
+                    <p>
+                        裸机和 RTOS 都可以用于实时系统。
+                        是否具备实时性，
+                        取决于系统能否在规定时间内完成关键任务，
+                        而不是是否使用了操作系统。
+                    </p>
+
+                    <h3>9.1 裸机的实时响应</h3>
+
+                    <p>
+                        裸机程序可以直接控制中断优先级、
+                        硬件定时器和执行流程。
+                        对于功能简单、时序关系明确的应用，
+                        经过合理设计的裸机程序能够实现非常直接的响应路径。
+                    </p>
+
+                    <p>
+                        但如果主循环存在长时间阻塞操作，
+                        某些后台功能仍可能无法及时执行。
+                    </p>
+
+                    <h3>9.2 RTOS 的实时调度</h3>
+
+                    <p>
+                        RTOS 通过优先级、任务状态和调度机制，
+                        帮助开发者管理多个具有不同响应要求的任务。
+                    </p>
+
+                    <p>
+                        对于抢占式内核，
+                        高优先级任务可以在符合调度条件时获得处理器执行权。
+                        但实际响应时间还受到中断屏蔽时间、
+                        上下文切换、临界区和高优先级任务执行时间等因素影响。
+                    </p>
+
+                    <h3>9.3 实时性不是由操作系统名称决定的</h3>
+
+                    <p>
+                        采用 RTOS 并不意味着系统天然满足硬实时要求。
+                        开发者仍然需要对关键路径进行时序分析，
+                        测量中断响应、任务调度延迟和最坏执行时间。
+                    </p>
+
+                    <p>
+                        同样，裸机程序也可以通过静态执行路径分析、
+                        硬件定时和严格的中断设计满足明确的实时期限。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>工程原则：</strong>
+                        实时系统的核心是满足规定的时间约束。
+                        RTOS 提供了组织和管理实时任务的机制，
+                        但不能代替系统级时序分析、压力测试和实际硬件验证。
+                    </div>
+
+                    <h2 id="application-scenarios">10. 两种架构的适用场景</h2>
+
+                    <h3>10.1 适合采用裸机的场景</h3>
+
+                    <ul>
+                        <li>功能简单，只有少量独立控制逻辑。</li>
+                        <li>程序执行顺序固定，状态转换关系清晰。</li>
+                        <li>对 RAM 和 CODE 占用有非常严格的限制。</li>
+                        <li>主要任务可以通过主循环和中断完成。</li>
+                        <li>系统不需要复杂的任务同步与通信机制。</li>
+                    </ul>
+
+                    <p>
+                        例如，一个简单的 LED 控制器、
+                        单一传感器采集模块或基础继电器控制器，
+                        通常可以采用裸机架构。
+                    </p>
+
+                    <h3>10.2 适合采用 RTOS 的场景</h3>
+
+                    <ul>
+                        <li>存在多个相对独立的业务功能。</li>
+                        <li>不同功能具有不同的执行周期和优先级。</li>
+                        <li>需要同时处理通信、采集、控制和显示。</li>
+                        <li>任务之间存在复杂的数据传递与同步关系。</li>
+                        <li>希望通过任务划分提高模块独立性。</li>
+                        <li>项目需要长期扩展和持续维护。</li>
+                    </ul>
+
+                    <p>
+                        例如，一个同时包含传感器采集、
+                        Modbus 通信、数据显示、故障监测和设备控制的系统，
+                        可以考虑使用 RTOS 组织软件结构。
+                    </p>
+
+                    <h2 id="migration">11. 从裸机迁移到 RTOS</h2>
+
+                    <p>
+                        当原有裸机程序逐渐复杂时，
+                        可以考虑将部分功能迁移到 RTOS。
+                        迁移的重点不是简单地将每个函数包装成一个任务，
+                        而是重新梳理系统的功能边界、执行关系和资源依赖。
+                    </p>
+
+                    <h3>11.1 识别功能模块</h3>
+
+                    <p>
+                        首先分析原有主循环中的功能，
+                        将传感器采集、通信处理、数据显示和设备控制等逻辑进行分类。
+                    </p>
+
+                    <h3>11.2 明确任务执行周期</h3>
+
+                    <p>
+                        根据各功能的实际需求确定执行周期、
+                        触发条件和响应时间要求。
+                        不应将所有功能都设计成固定周期任务。
+                    </p>
+
+                    <h3>11.3 设计任务优先级</h3>
+
+                    <p>
+                        对于存在不同实时性要求的功能，
+                        应根据响应期限、执行时间和任务依赖关系分配优先级。
+                    </p>
+
+                    <h3>11.4 重新组织中断处理</h3>
+
+                    <p>
+                        对原有中断服务程序进行检查，
+                        将适合在任务上下文中执行的业务逻辑迁移出去。
+                        中断中只保留必要的快速处理，
+                        并按照 RTOS 的中断使用规则通知相关任务。
+                    </p>
+
+                    <h3>11.5 规划系统资源</h3>
+
+                    <p>
+                        需要重新计算任务堆栈、内核数据结构、
+                        消息缓冲区和其他资源的容量，
+                        并在实际硬件上验证内存使用情况。
+                    </p>
+
+                    <h3>11.6 验证实时性能</h3>
+
+                    <p>
+                        迁移完成后，
+                        应测试中断响应时间、任务切换开销、
+                        任务运行周期和系统长时间运行稳定性。
+                    </p>
+
+                    <h2 id="hrtos-position">12. HRTOS 在 8051 工程开发中的定位</h2>
+
+                    <p>
+                        HRTOS 面向 8051 / MCS-51 微控制器构建，
+                        主要解决传统单片机应用在功能增长后面临的任务组织、
+                        调度管理和系统资源管理问题。
+                    </p>
+
+                    <p>
+                        与仅仅在主循环中增加任务函数相比，
+                        HRTOS 通过内核提供统一的任务管理和调度机制，
+                        使应用程序能够按照任务职责进行组织。
+                    </p>
+
+                    <p>
+                        HRTOS 的工程体系不仅包括内核，
+                        还包括驱动程序、扩展组件、Shell、
+                        Modbus RTU 支持、开发示例和配套技术文档。
+                    </p>
+
+                    <p>
+                        对于希望继续使用 8051 平台，
+                        同时又需要更清晰软件组织结构的项目，
+                        这类专用操作系统可以提供一种不同于传统裸机开发的工程方案。
+                    </p>
+
+                    <p>
+                        HRTOS 的定位不是要求所有 8051 项目都必须使用操作系统，
+                        而是为具有多任务管理需求的应用提供一套相对完整的开发基础。
+                    </p>
+
+                    <p>
+                        进一步了解：
+                        <a href="../introduction/what-is-hrtos.html">什么是 HRTOS</a>、
+                        <a href="../architecture/kernel-architecture.html">内核架构</a>、
+                        <a href="../ecosystem/index.html">HRTOS 软件生态</a>。
+                    </p>
+
+                    <h2 id="selection">13. 如何进行架构选择</h2>
+
+                    <p>
+                        裸机和 RTOS 之间不存在适用于所有项目的统一答案。
+                        选择时应从实际需求出发，
+                        综合考虑功能规模、实时性、资源预算和后续维护成本。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>项目需求</th>
+                                <th>建议考虑</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>单一功能控制</td>
+                                <td>裸机</td>
+                            </tr>
+                            <tr>
+                                <td>简单周期性任务</td>
+                                <td>裸机或协作式调度</td>
+                            </tr>
+                            <tr>
+                                <td>多个独立业务模块</td>
+                                <td>RTOS</td>
+                            </tr>
+                            <tr>
+                                <td>多优先级任务</td>
+                                <td>具备相应调度能力的 RTOS</td>
+                            </tr>
+                            <tr>
+                                <td>复杂任务通信</td>
+                                <td>RTOS</td>
+                            </tr>
+                            <tr>
+                                <td>极低资源预算</td>
+                                <td>优先评估裸机或精简内核</td>
+                            </tr>
+                            <tr>
+                                <td>长期扩展的复杂设备</td>
+                                <td>综合评估 RTOS</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        对于 8051 项目，
+                        还需要结合芯片内部 RAM、XDATA、
+                        CODE 容量、定时器资源和编译器环境进行判断。
+                    </p>
+
+                    <p>
+                        如果选择 RTOS，
+                        应先确认目标内核的硬件要求和资源需求，
+                        再决定具体的任务组织和系统配置。
+                    </p>
+
+                    <h2 id="summary">14. 小结</h2>
+
+                    <p>
+                        裸机开发和 RTOS 开发代表了两种不同的软件组织方式。
+                        裸机通过主循环、中断和状态机管理程序执行，
+                        适合功能简单、资源受限且执行流程明确的应用。
+                    </p>
+
+                    <p>
+                        RTOS 则通过任务管理、调度器、
+                        时间管理和通信机制组织复杂应用，
+                        能够降低多功能系统的执行流程管理难度，
+                        但也会引入额外的内核资源和并发管理成本。
+                    </p>
+
+                    <p>
+                        对于 8051 微控制器，
+                        是否使用 RTOS 应当由应用规模、实时性需求和硬件资源共同决定。
+                        一个设计良好的裸机程序完全可能满足实时要求，
+                        一个设计不当的 RTOS 系统也可能出现响应延迟和调度问题。
+                    </p>
+
+                    <p>
+                        真正重要的是选择与项目复杂度相匹配的软件架构，
+                        并通过充分的工程设计和测试保证系统运行质量。
+                    </p>
+
+                    <h2 id="references">参考资料</h2>
+
+                    <ul>
+                        <li>
+                            <a href="https://ece353.engr.wisc.edu/freertos/bare-metal-vs-rtos/"
+                               target="_blank" rel="noopener">
+                                University of Wisconsin-Madison - Bare Metal vs RTOS
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.sysgo.com/professional-articles/bare-metal-vs-rtos"
+                               target="_blank" rel="noopener">
+                                SYSGO - Development on Bare Metal vs RTOS
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://dev.ti.com/tirex/content/simplelink_academy_cc13xx_cc26xxsdk_5_30_00_00/modules/rtos/rtos_concepts/rtos_concepts.html"
+                               target="_blank" rel="noopener">
+                                Texas Instruments - General RTOS Concepts
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.freertos.org/"
+                               target="_blank" rel="noopener">
+                                FreeRTOS Official Website
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://hrtos.com/"
+                               target="_blank" rel="noopener">
+                                HRTOS Official Website
+                            </a>
+                        </li>
+                    </ul>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">系统比较：RTOS 技术比较专题</a></li>
+                        <li><a href="8051-rtos-landscape.html">8051 RTOS 生态全景</a></li>
+                        <li><a href="rtos-selection.html">RTOS 选型指南</a></li>
+                        <li><a href="../introduction/what-is-rtos.html">什么是 RTOS</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                        <li><a href="../engineering/task-design.html">任务设计</a></li>
+                        <li><a href="../performance/index.html">性能分析</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的系统比较知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回系统比较</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. 裸机与 RTOS 概述</a>
+                        <a href="#bare-metal">2. 什么是裸机开发</a>
+                        <a href="#rtos">3. 什么是 RTOS 开发</a>
+                        <a href="#execution-comparison">4. 程序执行方式对比</a>
+                        <a href="#scheduling">5. 调度机制的区别</a>
+                        <a href="#interrupt">6. 中断处理方式对比</a>
+                        <a href="#resource-comparison">7. 系统资源占用对比</a>
+                        <a href="#engineering-comparison">8. 工程开发与维护对比</a>
+                        <a href="#realtime">9. 实时性与确定性</a>
+                        <a href="#application-scenarios">10. 适用场景</a>
+                        <a href="#migration">11. 从裸机迁移到 RTOS</a>
+                        <a href="#hrtos-position">12. HRTOS 的定位</a>
+                        <a href="#selection">13. 如何进行架构选择</a>
+                        <a href="#summary">14. 小结</a>
+                        <a href="#references">参考资料</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="8051-rtos-landscape.html">8051 RTOS 生态</a></li>
+                        <li><a href="rtos-selection.html">RTOS 选型</a></li>
+                        <li><a href="../architecture/kernel-architecture.html">内核架构</a></li>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../interrupt/index.html">中断机制</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">系统比较</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>

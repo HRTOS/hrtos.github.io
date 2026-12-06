@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HRTOS COOP | HRTOS Encyclopedia</title>
+    <meta name="description" content="介绍 HRTOS COOP 协作式操作系统，包括协作调度、任务运行机制、资源特点、适用场景以及与完整 HRTOS 系统的关系。">
+    <meta name="keywords" content="HRTOS, HRTOS COOP, 8051, MCS-51, 协作式操作系统, Cooperative Scheduler, 协作调度, 嵌入式系统">
+
+    <link rel="stylesheet" href="../assets/css/wiki.css">
+    <link rel="stylesheet" href="../assets/css/article.css">
+</head>
+
+<body class="article-page">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">H</span>
+                <span>HRTOS Encyclopedia</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../index.html">首页</a>
+                <a href="../introduction/index.html">基础概念</a>
+                <a href="../architecture/index.html">系统架构</a>
+                <a href="../kernel/index.html">内核机制</a>
+                <a href="../engineering/index.html">工程实践</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+
+        <!-- Breadcrumb -->
+        <div class="article-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">生态体系</a>
+            <span>/</span>
+            <span>HRTOS COOP</span>
+        </div>
+
+        <div class="article-layout">
+
+            <!-- Article Main -->
+            <article class="article-main">
+
+                <header class="article-header">
+                    <div class="article-category">生态体系 · Ecosystem</div>
+
+                    <h1 class="article-title">HRTOS COOP</h1>
+
+                    <p class="article-description">
+                        了解面向资源受限 8051 微控制器的协作式操作系统方案，
+                        从任务让出、协作调度到工程应用，
+                        认识 HRTOS COOP 的设计思路与适用边界。
+                    </p>
+
+                    <div class="article-meta">
+                        <span>HRTOS Encyclopedia</span>
+                        <span>·</span>
+                        <span>Ecosystem</span>
+                        <span>·</span>
+                        <span>HRTOS COOP</span>
+                    </div>
+                </header>
+
+                <div class="article-content">
+
+                    <h2 id="overview">1. HRTOS COOP 概述</h2>
+
+                    <p>
+                        HRTOS COOP 是面向 8051 / MCS-51 微控制器的协作式任务管理方案。
+                        它采用协作式调度思想组织多个任务的执行，
+                        任务在适当的位置主动让出处理器执行权，
+                        使其他具备运行条件的任务获得执行机会。
+                    </p>
+
+                    <p>
+                        与依赖定时调度和任务抢占的完整 RTOS 相比，
+                        协作式方案可以采用相对简化的任务切换和调度机制，
+                        适合存储资源有限、应用结构相对简单的嵌入式项目。
+                    </p>
+
+                    <p>
+                        HRTOS COOP 的设计重点是以较低的系统管理复杂度，
+                        为 8051 应用提供基本的多任务组织能力。
+                        它并不意味着完全没有调度机制，
+                        而是将任务之间的执行权转移建立在主动协作的基础上。
+                    </p>
+
+                    <div class="callout callout-info">
+                        <strong>核心概念：</strong>
+                        协作式调度依赖任务主动让出处理器。
+                        如果某个任务长时间不让出执行权，
+                        其他任务就可能无法及时获得运行机会。
+                    </div>
+
+                    <h2 id="cooperative-scheduling">2. 什么是协作式调度</h2>
+
+                    <p>
+                        协作式调度（Cooperative Scheduling）是一种任务调度方式。
+                        在这种模式下，任务通常持续运行，
+                        直到主动调用让出、等待或其他规定的调度接口，
+                        内核才会将执行权转交给其他任务。
+                    </p>
+
+                    <p>
+                        与抢占式调度不同，协作式调度不会仅仅因为某个高优先级任务变为就绪状态，
+                        就必然立即中断当前任务。
+                        当前任务需要到达适当的调度点，
+                        系统才能完成任务之间的执行权转移。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">┌──────────────────────────────────────┐
+│              任务 A                  │
+│                                      │
+│       执行应用逻辑                    │
+│              │                       │
+│              ▼                       │
+│         主动让出执行权                │
+└──────────────┬───────────────────────┘
+               │
+               ▼
+┌──────────────────────────────────────┐
+│             协作调度器                │
+│                                      │
+│       检查任务运行条件                │
+│       选择下一个任务                  │
+└──────────────┬───────────────────────┘
+               │
+               ▼
+┌──────────────────────────────────────┐
+│              任务 B                  │
+│                                      │
+│       获得处理器执行权                │
+│       执行应用逻辑                    │
+│              │                       │
+│              ▼                       │
+│         主动让出执行权                │
+└──────────────┬───────────────────────┘
+               │
+               └──────► 后续调度</pre>
+                        <figcaption>
+                            图 1：协作式任务调度的基本过程
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        上图展示的是协作式调度的逻辑过程。
+                        实际实现中的任务切换方式、任务状态管理和调度接口，
+                        应以具体系统版本的实现和 API 文档为准。
+                    </p>
+
+                    <h2 id="execution-model">3. 任务执行模型</h2>
+
+                    <p>
+                        协作式系统中的任务通常按照各自的程序流程运行。
+                        当任务执行到需要让出处理器的位置时，
+                        通过调度接口将执行权交给其他任务。
+                    </p>
+
+                    <p>一个典型的协作式任务可以采用如下结构：</p>
+
+                    <pre class="code-block">void task_a(void)
+{
+    while (1)
+    {
+        /* 执行当前任务的工作 */
+
+        /* 在适当的位置让出处理器 */
+        coop_yield();
+    }
+}</pre>
+
+                    <p>
+                        上述代码仅用于说明协作式任务的编程思想，
+                        <code>coop_yield()</code> 是示意名称，
+                        并不代表 HRTOS COOP 的实际 API。
+                    </p>
+
+                    <p>
+                        在实际工程中，任务需要根据执行时间和业务需求合理安排让出位置。
+                        如果任务包含较长的计算过程或持续轮询，
+                        应将其拆分为多个执行阶段，
+                        避免长时间占用处理器。
+                    </p>
+
+                    <h3>3.1 主动让出</h3>
+
+                    <p>
+                        主动让出是协作式调度的基础。
+                        任务在完成当前阶段的工作后，
+                        将处理器执行权交给调度器，
+                        由调度器决定后续运行的任务。
+                    </p>
+
+                    <h3>3.2 分阶段执行</h3>
+
+                    <p>
+                        对于执行时间较长的操作，
+                        可以将其划分为多个较短的处理阶段。
+                        每个阶段完成后适当让出执行权，
+                        使其他任务能够获得运行机会。
+                    </p>
+
+                    <h3>3.3 非阻塞式设计</h3>
+
+                    <p>
+                        协作式任务通常更适合采用状态机和非阻塞式编程方式。
+                        通过保存当前处理状态，
+                        任务可以在下一次获得执行机会时继续完成后续工作。
+                    </p>
+
+                    <h2 id="task-cooperation">4. 任务之间的协作</h2>
+
+                    <p>
+                        协作式系统中的多个任务需要按照约定的方式共享处理器时间。
+                        任务之间的协作主要体现在执行权让出、
+                        数据交换和运行顺序协调等方面。
+                    </p>
+
+                    <p>常见的协作方式包括：</p>
+
+                    <ul>
+                        <li><strong>主动让出：</strong>任务完成当前处理阶段后主动交出执行权。</li>
+                        <li><strong>状态机：</strong>将复杂业务拆分为多个可独立执行的状态。</li>
+                        <li><strong>共享数据：</strong>通过约定的数据结构在任务之间传递信息。</li>
+                        <li><strong>标志变量：</strong>通过状态标志通知其他任务相关事件。</li>
+                        <li><strong>时间检查：</strong>通过时间判断控制任务的执行周期。</li>
+                    </ul>
+
+                    <p>
+                        协作式任务的设计需要特别关注共享数据的访问顺序。
+                        虽然任务切换通常发生在明确的协作点，
+                        但中断仍然可能打断任务执行，
+                        因此共享数据仍然需要考虑中断访问和数据一致性问题。
+                    </p>
+
+                    <h2 id="cooperative-vs-preemptive">5. 协作式与抢占式调度</h2>
+
+                    <p>
+                        协作式调度和抢占式调度是两种不同的任务执行权管理方式。
+                        它们的主要区别在于任务是否可以被内核主动打断，
+                        以及任务之间的执行权转移由谁触发。
+                    </p>
+
+                    <figure>
+                        <pre class="code-block">协作式调度：
+
+任务 A ──────── 主动让出 ────────► 任务 B
+   │                                │
+   └── 持续运行                      └── 获得执行权
+
+
+抢占式调度：
+
+任务 A ──────── 被内核抢占 ────────► 任务 B
+   │                                │
+   └── 保存执行环境                  └── 高优先级任务运行</pre>
+                        <figcaption>
+                            图 2：协作式调度与抢占式调度的执行权转移方式
+                        </figcaption>
+                    </figure>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>比较项目</th>
+                                <th>协作式调度</th>
+                                <th>抢占式调度</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>任务切换触发</td>
+                                <td>任务主动让出</td>
+                                <td>内核根据调度条件触发</td>
+                            </tr>
+                            <tr>
+                                <td>任务执行控制</td>
+                                <td>依赖任务协作</td>
+                                <td>由内核调度机制控制</td>
+                            </tr>
+                            <tr>
+                                <td>响应能力</td>
+                                <td>受当前任务让出时机影响</td>
+                                <td>可根据抢占规则响应就绪任务</td>
+                            </tr>
+                            <tr>
+                                <td>编程要求</td>
+                                <td>需要合理安排让出点</td>
+                                <td>需要考虑并发访问和抢占关系</td>
+                            </tr>
+                            <tr>
+                                <td>实现复杂度</td>
+                                <td>通常相对简单</td>
+                                <td>通常需要更完整的上下文管理</td>
+                            </tr>
+                            <tr>
+                                <td>典型应用</td>
+                                <td>结构简单、任务可控的系统</td>
+                                <td>任务响应要求较高的系统</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        两种调度方式各有适用范围。
+                        协作式调度并不天然意味着系统实时性更好，
+                        抢占式调度也不意味着所有任务都能够获得确定的响应时间。
+                        实际表现还取决于任务执行时间、调度机制、
+                        中断处理和系统资源配置。
+                    </p>
+
+                    <p>
+                        关于抢占式调度的更多内容，可参阅
+                        <a href="../scheduling/preemptive-scheduling.html">抢占式调度</a>。
+                    </p>
+
+                    <h2 id="resource-characteristics">6. 资源与实现特点</h2>
+
+                    <p>
+                        协作式方案通常可以减少部分复杂调度机制带来的管理开销，
+                        因此适合资源有限的微控制器应用。
+                        但具体资源占用仍然取决于任务数量、
+                        任务管理结构和实际实现方式。
+                    </p>
+
+                    <h3>6.1 存储资源</h3>
+
+                    <p>
+                        8051 微控制器的内部 RAM 通常比较有限。
+                        在设计协作式系统时，
+                        需要合理规划任务状态信息、共享数据和任务执行所需的存储空间。
+                    </p>
+
+                    <h3>6.2 任务管理</h3>
+
+                    <p>
+                        协作式系统可以采用相对简单的任务管理结构，
+                        但仍然需要明确任务的运行状态、调度顺序和执行条件。
+                        任务数量增加后，也需要关注调度管理和数据组织的复杂度。
+                    </p>
+
+                    <h3>6.3 上下文管理</h3>
+
+                    <p>
+                        不同协作式系统的任务切换实现可能存在差异。
+                        有的方案采用状态机保存任务进度，
+                        有的方案采用独立任务执行环境。
+                        因此不能仅根据协作式调度这一名称，
+                        推断系统是否采用完整的任务堆栈或特定上下文保存方式。
+                    </p>
+
+                    <h3>6.4 中断管理</h3>
+
+                    <p>
+                        协作式调度并不意味着系统没有中断。
+                        定时器、串口和外部中断仍然可以用于处理硬件事件。
+                        但中断处理与任务调度之间的关系，
+                        需要根据具体实现明确设计。
+                    </p>
+
+                    <h2 id="design-principles">7. 协作式任务设计原则</h2>
+
+                    <h3>7.1 控制单次执行时间</h3>
+
+                    <p>
+                        协作式系统中，单个任务持续占用处理器的时间，
+                        会直接影响其他任务获得执行机会的时间。
+                        因此应尽量控制单次任务处理的执行时间，
+                        避免长时间运行的循环和阻塞操作。
+                    </p>
+
+                    <h3>7.2 合理安排让出位置</h3>
+
+                    <p>
+                        让出位置应当结合任务的实际处理流程安排。
+                        过少的让出点可能导致其他任务等待时间过长，
+                        而过于频繁的让出也会增加调度开销。
+                    </p>
+
+                    <h3>7.3 避免长时间阻塞</h3>
+
+                    <p>
+                        如果某个任务执行了较长时间的延时或等待，
+                        其他任务可能无法及时获得处理器执行权。
+                        应根据系统能力采用合适的非阻塞处理方式，
+                        或将耗时操作拆分为多个阶段。
+                    </p>
+
+                    <h3>7.4 明确任务之间的依赖关系</h3>
+
+                    <p>
+                        对于存在数据依赖的任务，
+                        应明确数据更新顺序和任务执行条件。
+                        避免因任务执行顺序变化造成数据尚未准备完成就被读取。
+                    </p>
+
+                    <h3>7.5 考虑中断对共享数据的影响</h3>
+
+                    <p>
+                        即使任务之间采用协作式切换，
+                        中断仍可能在任务执行过程中发生。
+                        对于任务和中断共同访问的数据，
+                        应分析访问原子性和临界区保护需求。
+                    </p>
+
+                    <h2 id="application-scenarios">8. 适用场景</h2>
+
+                    <p>
+                        HRTOS COOP 所代表的协作式方案，
+                        更适合任务数量和执行流程相对可控的应用。
+                        在选择时，应重点评估任务是否能够主动配合调度，
+                        以及系统是否能够接受协作点带来的响应限制。
+                    </p>
+
+                    <p>典型应用场景包括：</p>
+
+                    <ul>
+                        <li>简单的数据采集与周期处理。</li>
+                        <li>多个非阻塞业务模块的协同运行。</li>
+                        <li>低复杂度的设备控制程序。</li>
+                        <li>存储资源有限的 8051 微控制器项目。</li>
+                        <li>能够通过状态机组织任务流程的应用。</li>
+                    </ul>
+
+                    <p>
+                        对于需要严格控制高优先级任务响应时间、
+                        存在大量阻塞等待或任务执行时间难以预测的系统，
+                        应当谨慎评估协作式方案是否满足实际要求。
+                    </p>
+
+                    <h2 id="limitations">9. 协作式方案的局限性</h2>
+
+                    <p>
+                        协作式调度能够简化部分任务管理过程，
+                        但也存在明确的设计约束。
+                        这些约束需要在项目初期进行评估。
+                    </p>
+
+                    <h3>9.1 响应时间依赖让出点</h3>
+
+                    <p>
+                        当某个任务持续运行且没有及时让出处理器时，
+                        其他任务即使已经具备运行条件，
+                        也可能无法立即获得执行机会。
+                    </p>
+
+                    <h3>9.2 任务执行时间需要可控</h3>
+
+                    <p>
+                        如果任务包含不可预测的长时间操作，
+                        其他任务的等待时间也会随之增加。
+                        因此任务执行时间应当尽量可分析和可控制。
+                    </p>
+
+                    <h3>9.3 编程规范要求较高</h3>
+
+                    <p>
+                        协作式系统要求开发人员主动设计任务让出点。
+                        如果任务没有遵循协作约定，
+                        可能导致系统中其他任务长期得不到运行机会。
+                    </p>
+
+                    <h3>9.4 不适合所有实时应用</h3>
+
+                    <p>
+                        对于存在严格响应期限和复杂优先级关系的应用，
+                        需要结合任务执行时间、最坏响应时间和中断延迟进行分析。
+                        不能仅凭协作式系统资源开销较低，
+                        就认定其能够满足特定实时要求。
+                    </p>
+
+                    <h2 id="coop-and-hrtos">10. HRTOS COOP 与完整 HRTOS</h2>
+
+                    <p>
+                        HRTOS COOP 与完整 HRTOS 面向的都是 8051 嵌入式开发场景，
+                        但两者在任务执行模型和系统能力定位上有所区别。
+                    </p>
+
+                    <p>
+                        协作式方案强调通过任务主动让出完成执行权转移；
+                        完整 RTOS 则提供更完整的任务管理和调度机制，
+                        能够支持更复杂的任务协作与实时控制需求。
+                    </p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>比较维度</th>
+                                <th>HRTOS COOP</th>
+                                <th>完整 HRTOS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>调度思想</td>
+                                <td>协作式调度</td>
+                                <td>完整任务调度机制</td>
+                            </tr>
+                            <tr>
+                                <td>执行权转移</td>
+                                <td>依赖任务主动协作</td>
+                                <td>由内核调度机制管理</td>
+                            </tr>
+                            <tr>
+                                <td>任务设计</td>
+                                <td>需要明确让出位置</td>
+                                <td>需要遵循任务与调度规则</td>
+                            </tr>
+                            <tr>
+                                <td>应用复杂度</td>
+                                <td>适合相对简单的任务组织</td>
+                                <td>适合更复杂的多任务应用</td>
+                            </tr>
+                            <tr>
+                                <td>系统定位</td>
+                                <td>协作式任务管理方案</td>
+                                <td>完整的 8051 RTOS 方案</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        上述对比是基于调度模型的概念性说明，
+                        并不意味着两种方案在所有资源指标上存在固定比例关系。
+                        实际 RAM、代码空间和运行开销，
+                        应以对应版本的配置和测试结果为依据。
+                    </p>
+
+                    <h2 id="engineering">11. 工程实践建议</h2>
+
+                    <p>
+                        在实际项目中采用协作式方案时，
+                        建议先分析应用任务的数量、执行周期和单次处理时间，
+                        再决定任务如何拆分以及在哪些位置让出执行权。
+                    </p>
+
+                    <p>工程实施时可以重点关注：</p>
+
+                    <ul>
+                        <li>为每个任务明确职责和执行流程。</li>
+                        <li>将长时间处理过程拆分为多个短执行阶段。</li>
+                        <li>使用状态机组织复杂业务逻辑。</li>
+                        <li>避免在任务中执行不可控的长时间等待。</li>
+                        <li>明确中断与任务之间的数据交互方式。</li>
+                        <li>通过实际测试验证任务切换和响应行为。</li>
+                        <li>根据应用规模选择合适的系统方案。</li>
+                    </ul>
+
+                    <p>
+                        对于需要进一步分析任务组织、系统资源和堆栈使用的项目，
+                        可以结合工程实践中的任务设计和资源规划方法进行评估。
+                    </p>
+
+                    <p>
+                        相关内容可参阅
+                        <a href="../engineering/task-design.html">任务设计</a>
+                        和
+                        <a href="../engineering/resource-planning.html">资源规划</a>。
+                    </p>
+
+                    <h2 id="summary">12. 小结</h2>
+
+                    <p>
+                        HRTOS COOP 体现了面向资源受限 8051 微控制器的协作式任务管理思路。
+                        通过任务主动让出处理器执行权，
+                        系统能够以相对简化的方式组织多个任务的运行。
+                    </p>
+
+                    <p>
+                        协作式方案的优势在于调度模型相对简单，
+                        但其运行效果高度依赖任务设计和执行时间控制。
+                        开发人员需要合理安排让出点，
+                        并充分考虑中断、共享数据和任务响应等问题。
+                    </p>
+
+                    <p>
+                        对于任务结构简单、执行流程可控的应用，
+                        协作式方案可以成为一种实用选择；
+                        对于需要更完整任务调度能力的系统，
+                        则应根据实时性和功能需求选择完整 RTOS。
+                    </p>
+
+                    <h2 id="related">延伸阅读</h2>
+
+                    <ul>
+                        <li><a href="index.html">生态体系：了解 HRTOS 相关软件资源</a></li>
+                        <li><a href="../scheduling/index.html">任务调度：任务选择与执行权管理</a></li>
+                        <li><a href="../scheduling/preemptive-scheduling.html">抢占式调度：基于优先级的任务调度</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型：任务组织与运行状态</a></li>
+                        <li><a href="../engineering/task-design.html">任务设计：嵌入式任务组织方法</a></li>
+                        <li><a href="../engineering/resource-planning.html">资源规划：8051 系统资源管理</a></li>
+                        <li><a href="../comparison/bare-metal-vs-rtos.html">裸机与 RTOS：不同软件开发模式</a></li>
+                    </ul>
+
+                </div>
+
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <p>
+                        本页面属于 HRTOS Encyclopedia 的生态体系知识分类。
+                    </p>
+                    <p>
+                        <a href="index.html">返回生态体系</a>
+                        ·
+                        <a href="../index.html">返回百科首页</a>
+                    </p>
+                </footer>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+
+                <div class="article-toc">
+                    <h3>目录</h3>
+                    <nav>
+                        <a href="#overview">1. HRTOS COOP 概述</a>
+                        <a href="#cooperative-scheduling">2. 什么是协作式调度</a>
+                        <a href="#execution-model">3. 任务执行模型</a>
+                        <a href="#task-cooperation">4. 任务之间的协作</a>
+                        <a href="#cooperative-vs-preemptive">5. 协作式与抢占式调度</a>
+                        <a href="#resource-characteristics">6. 资源与实现特点</a>
+                        <a href="#design-principles">7. 协作式任务设计原则</a>
+                        <a href="#application-scenarios">8. 适用场景</a>
+                        <a href="#limitations">9. 协作式方案的局限性</a>
+                        <a href="#coop-and-hrtos">10. HRTOS COOP 与完整 HRTOS</a>
+                        <a href="#engineering">11. 工程实践建议</a>
+                        <a href="#summary">12. 小结</a>
+                        <a href="#related">延伸阅读</a>
+                    </nav>
+                </div>
+
+                <div class="article-related">
+                    <h3>相关主题</h3>
+                    <ul>
+                        <li><a href="../scheduling/index.html">任务调度</a></li>
+                        <li><a href="../architecture/task-model.html">任务模型</a></li>
+                        <li><a href="../engineering/task-design.html">任务设计</a></li>
+                        <li><a href="../engineering/resource-planning.html">资源规划</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>HRTOS Encyclopedia</strong>
+                <p>面向 8051 / MCS-51 嵌入式实时操作系统的专业知识库。</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="../index.html">百科首页</a>
+                <a href="index.html">生态体系</a>
+                <a href="https://hrtos.com/">HRTOS 官网</a>
+                <a href="https://hrtos.com/download/index.html">下载中心</a>
+            </div>
+
+            <p>© HRTOS Encyclopedia</p>
+        </div>
+    </footer>
+
+</body>
+</html>
