@@ -1,19 +1,19 @@
 
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>HRTOS 生态中心 | 8051 RTOS 文档、内核架构与开发资源</title>
+<title>HRTOS 开发者生态中心 | 官方网站、Wiki 百科与开发资源</title>
 
-<meta name="description" content="HRTOS 官方生态与技术参考中心，提供 8051 实时操作系统学习路径、系统架构、内核模块、API 文档、执行流程、示例工程、Shell、Modbus RTU、GitHub、Gitee 与技术社区资源。">
+<meta name="description" content="HRTOS 官方开发者生态中心，汇集 HRTOS 中文官网、英文官网、Wiki 技术百科、系统下载、开发文档、Components 组件库、示例工程、GitHub、Gitee 与技术社区资源。">
 
-<meta name="keywords" content="HRTOS, 8051 RTOS, 实时操作系统, 内核架构, 任务调度, 中断管理, API文档, 嵌入式开发, Modbus RTU">
+<meta name="keywords" content="HRTOS, 8051 RTOS, 8051操作系统, 实时操作系统, HRTOS Wiki, HRTOS Components, 8051开发, 嵌入式开发, RTOS百科">
 
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://hrtos.com/docs/index.html">
-
 <link rel="stylesheet" href="https://hrtos.com/global.css">
 
 <style>
@@ -94,8 +94,8 @@ a:focus-visible {
 
 .hero {
   display: grid;
-  gap: 18px;
-  max-width: 900px;
+  gap: 19px;
+  max-width: 920px;
 }
 
 .hero-label {
@@ -108,9 +108,9 @@ a:focus-visible {
   border-radius: 999px;
   background: rgba(56, 189, 248, .055);
   color: #bae6fd;
-  font-size: .84rem;
-  font-weight: 600;
-  letter-spacing: .035em;
+  font-size: .82rem;
+  font-weight: 650;
+  letter-spacing: .045em;
 }
 
 .hero-dot {
@@ -129,10 +129,14 @@ a:focus-visible {
 }
 
 .hero p {
-  max-width: 790px;
+  max-width: 820px;
   margin: 0;
   color: var(--muted);
   font-size: 1.03rem;
+}
+
+.hero-highlight {
+  color: #bae6fd;
 }
 
 .hero-nav {
@@ -190,28 +194,30 @@ a:focus-visible {
   font-size: .94rem;
 }
 
-/* Entry cards */
+/* Main portals */
 
-.entry-grid {
+.portal-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
-.entry-card {
+.portal-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-  min-height: 188px;
-  padding: 23px;
+  min-height: 225px;
+  padding: 25px;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background:
     linear-gradient(
-      155deg,
-      rgba(30, 41, 59, .83),
-      rgba(15, 23, 42, .94)
+      150deg,
+      rgba(30, 41, 59, .9),
+      rgba(15, 23, 42, .96)
     );
   box-shadow: var(--shadow);
   transition:
@@ -220,67 +226,132 @@ a:focus-visible {
     background .2s ease;
 }
 
-.entry-card:hover {
+.portal-card::after {
+  content: "";
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  right: -60px;
+  top: -60px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, .055);
+  pointer-events: none;
+}
+
+.portal-card:hover {
   transform: translateY(-4px);
   border-color: var(--border-accent);
+}
+
+.portal-card.primary {
+  border-color: var(--border-accent);
   background:
-    linear-gradient(
-      155deg,
-      rgba(30, 64, 100, .72),
-      rgba(15, 23, 42, .96)
-    );
+    radial-gradient(
+      ellipse at top right,
+      rgba(37, 99, 235, .18),
+      transparent 65%
+    ),
+    rgba(19, 32, 58, .85);
 }
 
-.entry-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
+.portal-tag {
   margin-bottom: 15px;
-  border: 1px solid var(--border-accent);
-  border-radius: 9px;
-  background: rgba(56, 189, 248, .07);
-  color: #7dd3fc;
-  font-size: .8rem;
+  color: var(--accent);
+  font-size: .75rem;
   font-weight: 750;
-  letter-spacing: -.02em;
+  letter-spacing: .1em;
 }
 
-.entry-card h3 {
-  margin: 0 0 8px;
+.portal-card h3 {
+  margin: 0 0 9px;
   color: #f1f5f9;
-  font-size: 1.08rem;
-  line-height: 1.4;
+  font-size: 1.18rem;
 }
 
-.entry-card p {
+.portal-card p {
   margin: 0;
   color: var(--muted);
-  font-size: .91rem;
+  font-size: .9rem;
+  line-height: 1.75;
+}
+
+.portal-url {
+  margin-top: auto;
+  padding-top: 19px;
+  color: #7dd3fc;
+  font-size: .87rem;
+  font-weight: 650;
+}
+
+/* Resource cards */
+
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 180px;
+  padding: 21px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(
+    180deg,
+    rgba(30, 41, 59, .68),
+    rgba(15, 23, 42, .9)
+  );
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.resource-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-accent);
+}
+
+.resource-type {
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.resource-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+}
+
+.resource-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .88rem;
   line-height: 1.7;
 }
 
-.entry-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.resource-card a {
   margin-top: auto;
-  padding-top: 17px;
+  padding-top: 15px;
   color: #7dd3fc;
   font-size: .88rem;
   font-weight: 650;
 }
 
-.entry-card:hover .entry-link {
+.resource-card a:hover {
   color: #bae6fd;
+  text-decoration: underline;
 }
 
 /* Knowledge architecture */
 
 .knowledge-flow {
   display: grid;
-  gap: 16px;
+  gap: 15px;
 }
 
 .knowledge-group {
@@ -303,8 +374,8 @@ a:focus-visible {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 33px;
-  height: 33px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--border-accent);
   border-radius: 8px;
   color: var(--accent);
@@ -358,70 +429,7 @@ a:focus-visible {
   line-height: 1.55;
 }
 
-/* Engineering resources */
-
-.resource-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
-}
-
-.resource-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  padding: 21px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: linear-gradient(
-    180deg,
-    rgba(30, 41, 59, .68),
-    rgba(15, 23, 42, .9)
-  );
-  transition: border-color .2s ease, transform .2s ease;
-}
-
-.resource-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-accent);
-}
-
-.resource-type {
-  margin-bottom: 10px;
-  color: var(--accent);
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-}
-
-.resource-card h3 {
-  margin: 0 0 8px;
-  font-size: 1.02rem;
-}
-
-.resource-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: .88rem;
-  line-height: 1.7;
-}
-
-.resource-card a {
-  margin-top: auto;
-  padding-top: 15px;
-  color: #7dd3fc;
-  font-size: .88rem;
-  font-weight: 650;
-}
-
-.resource-card a:hover {
-  color: #bae6fd;
-  text-decoration: underline;
-}
-
-/* Community */
+/* Community panel */
 
 .community-panel {
   display: grid;
@@ -511,7 +519,7 @@ a:focus-visible {
 /* Responsive */
 
 @media (max-width: 960px) {
-  .entry-grid,
+  .portal-grid,
   .resource-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -560,15 +568,19 @@ a:focus-visible {
     font-size: .83rem;
   }
 
-  .entry-grid,
+  .portal-grid,
   .resource-grid,
   .knowledge-links {
     grid-template-columns: 1fr;
   }
 
-  .entry-card {
-    min-height: 160px;
-    padding: 20px;
+  .portal-card {
+    min-height: 190px;
+    padding: 21px;
+  }
+
+  .resource-card {
+    min-height: 165px;
   }
 
   .knowledge-group {
@@ -619,402 +631,692 @@ a:focus-visible {
 
     <span class="hero-label">
       <span class="hero-dot" aria-hidden="true"></span>
-      HRTOS DOCUMENTATION & ECOSYSTEM
+      HRTOS DEVELOPER ECOSYSTEM
     </span>
 
-    <h1 id="page-title">HRTOS 生态与技术参考中心</h1>
+    <h1 id="page-title">HRTOS 开发者生态中心</h1>
 
     <p>
-      面向 8051 嵌入式实时系统开发，整合 HRTOS 学习路径、
-      系统架构、内核模块、API 参考、工程示例与开发者资源。
-      从理解实时系统原理，到研究内核执行机制，再到实际工程应用，
-      建立连续、可查阅、可实践的技术路径。
+      HRTOS 面向 8051 微控制器构建持续维护的实时操作系统与开发生态。
+      本中心整合官方产品网站、英文技术站、Wiki 百科、
+      开发文档、组件资源、示例工程与开发者社区，
+      为开发者提供从了解项目、学习原理到工程实践的统一入口。
     </p>
 
     <nav class="hero-nav" aria-label="页面快捷导航">
-      <a href="#core-entry">核心入口</a>
-      <a href="#knowledge-system">技术知识体系</a>
-      <a href="#engineering-resources">工程开发资源</a>
-      <a href="#community">社区与技术文章</a>
+      <a href="#official-platforms">官方平台</a>
+      <a href="#development-resources">开发资源</a>
+      <a href="#knowledge-system">技术知识</a>
+      <a href="#code-resources">代码仓库</a>
+      <a href="#community">开发者社区</a>
     </nav>
 
   </section>
 
 
-  <!-- Core Entry -->
+  <!-- Official Platforms -->
 
-  <section class="section" id="core-entry" aria-labelledby="core-entry-title">
+  <section class="section" id="official-platforms">
 
     <div class="section-header">
-      <span class="section-kicker">START HERE</span>
-      <h2 id="core-entry-title">核心入口</h2>
+      <span class="section-kicker">OFFICIAL PLATFORMS</span>
+      <h2>官方平台</h2>
       <p>
-        根据当前开发目标，直接进入学习、架构、模块与工程示例。
+        HRTOS 官方线上平台，分别承担项目介绍、国际传播、
+        技术知识组织与资源获取等职责。
       </p>
     </div>
 
-    <div class="entry-grid">
+    <div class="portal-grid">
 
-      <a class="entry-card" href="learn/index.html">
-        <span class="entry-icon" aria-hidden="true">LEARN</span>
-        <h3>RTOS 学习路径</h3>
+      <a class="portal-card primary"
+         href="https://hrtos.com/"
+         target="_blank"
+         rel="noopener noreferrer">
+
+        <span class="portal-tag">OFFICIAL WEBSITE</span>
+
+        <h3>HRTOS 中文官方网站</h3>
+
         <p>
-          从实时系统基本概念开始，逐步理解任务调度、
-          时间管理、内核架构与实时运行机制。
+          HRTOS 官方项目入口。
+          了解产品定位、系统功能、版本信息、
+          下载资源与项目最新内容。
         </p>
-        <span class="entry-link">开始学习 →</span>
+
+        <span class="portal-url">hrtos.com ↗</span>
+
       </a>
 
-      <a class="entry-card" href="architecture/index.html">
-        <span class="entry-icon" aria-hidden="true">ARCH</span>
-        <h3>系统架构</h3>
+
+      <a class="portal-card"
+         href="https://en.hrtos.com/"
+         target="_blank"
+         rel="noopener noreferrer">
+
+        <span class="portal-tag">INTERNATIONAL</span>
+
+        <h3>HRTOS English</h3>
+
         <p>
-          了解 HRTOS 的内核组织、任务与中断关系、
-          调度机制及系统运行的整体结构。
+          HRTOS 英文官方网站。
+          面向国际开发者提供英文项目介绍、
+          技术资料与开发资源入口。
         </p>
-        <span class="entry-link">查看架构 →</span>
+
+        <span class="portal-url">en.hrtos.com ↗</span>
+
       </a>
 
-      <a class="entry-card" href="modules/index.html">
-        <span class="entry-icon" aria-hidden="true">CORE</span>
-        <h3>核心模块</h3>
-        <p>
-          按模块查阅任务、调度、IPC、内存与其他
-          系统功能的设计说明和技术资料。
-        </p>
-        <span class="entry-link">浏览模块 →</span>
-      </a>
 
-      <a class="entry-card" href="guide/index.html">
-        <span class="entry-icon" aria-hidden="true">GUIDE</span>
-        <h3>系统手册</h3>
-        <p>
-          查阅系统整体说明、使用指南、工程配置
-          与开发过程中需要的基础信息。
-        </p>
-        <span class="entry-link">阅读手册 →</span>
-      </a>
+      <a class="portal-card"
+         href="https://hrtos.com/wiki/"
+         target="_blank"
+         rel="noopener noreferrer">
 
-      <a class="entry-card" href="api_v2/index.html">
-        <span class="entry-icon" aria-hidden="true">API</span>
-        <h3>API 接口参考</h3>
-        <p>
-          按接口查找系统调用与相关说明，
-          为实际编码、集成与调试提供参考。
-        </p>
-        <span class="entry-link">查看 API →</span>
-      </a>
+        <span class="portal-tag">TECHNICAL ENCYCLOPEDIA</span>
 
-      <a class="entry-card" href="examples/index.html">
-        <span class="entry-icon" aria-hidden="true">DEMO</span>
-        <h3>示例系统</h3>
+        <h3>HRTOS Wiki 技术百科</h3>
+
         <p>
-          通过可运行示例理解系统接口、任务行为、
-          功能组合与嵌入式工程实践。
+          系统化整理 HRTOS 技术知识，
+          涵盖系统架构、任务模型、调度机制、
+          时间管理、内核功能与性能分析。
         </p>
-        <span class="entry-link">浏览示例 →</span>
+
+        <span class="portal-url">进入 Wiki 百科 ↗</span>
+
       </a>
 
     </div>
+
   </section>
 
 
-  <!-- Knowledge Architecture -->
+<!-- Technical Reference Navigation -->
 
-  <section class="section" id="knowledge-system" aria-labelledby="knowledge-title">
+<section class="section" id="technical-reference">
+
+  <div class="section-header">
+    <span class="section-kicker">TECHNICAL REFERENCE</span>
+    <h2>技术参考与专题导航</h2>
+    <p>
+      保留 HRTOS 原有技术参考体系，按照学习路径、
+      系统架构、内核模块与开发接口组织专题页面。
+      可直接进入各个独立技术页面查阅详细内容。
+    </p>
+  </div>
+
+  <div class="knowledge-flow">
+
+    <!-- Learning -->
+
+    <div class="knowledge-group">
+
+      <div class="knowledge-heading">
+        <span class="knowledge-number">01</span>
+        <div>
+          <h3>学习与系统介绍</h3>
+          <p>Learning · Introduction · Download</p>
+        </div>
+      </div>
+
+      <div class="knowledge-links">
+
+        <a class="knowledge-link" href="learn/index.html">
+          <strong>RTOS 学习路径</strong>
+          <span>从实时系统基础逐步进入 HRTOS。</span>
+        </a>
+
+        <a class="knowledge-link" href="/why/index.html">
+          <strong>为什么需要 HRTOS</strong>
+          <span>了解实时操作系统的设计目标与应用价值。</span>
+        </a>
+
+        <a class="knowledge-link" href="../download/index.html">
+          <strong>下载中心</strong>
+          <span>获取系统版本与开发资源。</span>
+        </a>
+
+      </div>
+    </div>
+
+
+    <!-- Architecture -->
+
+    <div class="knowledge-group">
+
+      <div class="knowledge-heading">
+        <span class="knowledge-number">02</span>
+        <div>
+          <h3>系统架构与执行过程</h3>
+          <p>Architecture · Execution · System View</p>
+        </div>
+      </div>
+
+      <div class="knowledge-links">
+
+        <a class="knowledge-link" href="architecture/index.html">
+          <strong>系统架构</strong>
+          <span>了解 HRTOS 内核组织与系统整体结构。</span>
+        </a>
+
+        <a class="knowledge-link" href="system/index.html">
+          <strong>系统执行流程</strong>
+          <span>了解任务调度、上下文切换与执行过程。</span>
+        </a>
+
+        <a class="knowledge-link" href="../system-view/index.html">
+          <strong>System View</strong>
+          <span>通过系统视图理解运行状态与模块关系。</span>
+        </a>
+
+      </div>
+    </div>
+
+
+    <!-- Modules -->
+
+    <div class="knowledge-group">
+
+      <div class="knowledge-heading">
+        <span class="knowledge-number">03</span>
+        <div>
+          <h3>内核模块</h3>
+          <p>Kernel · Modules · Functions</p>
+        </div>
+      </div>
+
+      <div class="knowledge-links">
+
+        <a class="knowledge-link" href="modules/index.html">
+          <strong>核心模块总览</strong>
+          <span>浏览 HRTOS 内核模块与系统功能。</span>
+        </a>
+
+        <a class="knowledge-link" href="modules/task/index.html">
+          <strong>任务系统</strong>
+          <span>了解任务生命周期、状态与管理机制。</span>
+        </a>
+
+        <a class="knowledge-link" href="https://hrtos.com/wiki/">
+          <strong>Wiki 技术百科</strong>
+          <span>进一步查阅系统架构与内核技术知识。</span>
+        </a>
+
+      </div>
+    </div>
+
+
+    <!-- Development -->
+
+    <div class="knowledge-group">
+
+      <div class="knowledge-heading">
+        <span class="knowledge-number">04</span>
+        <div>
+          <h3>开发手册与接口参考</h3>
+          <p>Guide · API · Examples</p>
+        </div>
+      </div>
+
+      <div class="knowledge-links">
+
+        <a class="knowledge-link" href="guide/index.html">
+          <strong>系统手册</strong>
+          <span>查阅系统使用指南与工程配置说明。</span>
+        </a>
+
+        <a class="knowledge-link" href="api_v2/index.html">
+          <strong>API 接口参考</strong>
+          <span>查询系统接口定义与调用方式。</span>
+        </a>
+
+        <a class="knowledge-link" href="examples/index.html">
+          <strong>示例系统</strong>
+          <span>通过示例工程学习实际开发方法。</span>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+
+  <!-- Development Resources -->
+
+  <section class="section" id="development-resources">
 
     <div class="section-header">
-      <span class="section-kicker">TECHNICAL REFERENCE</span>
-      <h2 id="knowledge-title">HRTOS 技术知识体系</h2>
+      <span class="section-kicker">DEVELOPMENT RESOURCES</span>
+      <h2>开发资源中心</h2>
       <p>
-        按照实时系统原理、系统架构、运行过程与内核模块组织技术资料，
-        形成从概念理解到实现分析的阅读路径。
+        从获取操作系统到集成组件和运行示例，
+        为 8051 工程开发提供所需资源。
+      </p>
+    </div>
+
+    <div class="resource-grid">
+
+      <article class="resource-card">
+        <span class="resource-type">DOWNLOAD</span>
+        <h3>HRTOS 下载中心</h3>
+        <p>
+          获取 HRTOS 正式版本、COOP 版本、
+          开发资料及相关发布包。
+        </p>
+        <a href="https://hrtos.com/download/index.html">
+          进入下载中心 →
+        </a>
+      </article>
+
+
+      <article class="resource-card">
+        <span class="resource-type">COMPONENTS</span>
+        <h3>HRTOS Components</h3>
+        <p>
+          HRTOS 组件与功能示例资源，
+          包括任务、事件、消息队列、
+          资源管理及其他组件测试工程。
+        </p>
+        <a href="https://hrtos.com/">
+          查看官方资源入口 →
+        </a>
+      </article>
+
+
+      <article class="resource-card">
+        <span class="resource-type">DOCUMENTATION</span>
+        <h3>系统技术文档</h3>
+        <p>
+          系统手册、API 参考、使用指南、
+          常见问题与性能测试报告。
+        </p>
+        <a href="https://github.com/HRTOS/HRTOS-Docs"
+           target="_blank"
+           rel="noopener noreferrer">
+          查看文档仓库 →
+        </a>
+      </article>
+
+
+      <article class="resource-card">
+        <span class="resource-type">EXAMPLES</span>
+        <h3>示例工程</h3>
+        <p>
+          通过实际工程理解 HRTOS 接口调用、
+          任务组织、功能组合与开发方式。
+        </p>
+        <a href="https://github.com/HRTOS/HRTOS-Examples"
+           target="_blank"
+           rel="noopener noreferrer">
+          查看示例仓库 →
+        </a>
+      </article>
+
+
+      <article class="resource-card">
+        <span class="resource-type">SERIAL TOOL</span>
+        <h3>HRTOS Serial</h3>
+        <p>
+          面向 Windows 的串口调试辅助工具，
+          服务于嵌入式设备通信、数据收发与开发调试。
+        </p>
+        <a href="https://github.com/HRTOS/"
+           target="_blank"
+           rel="noopener noreferrer">
+          查看项目资源 →
+        </a>
+      </article>
+
+
+      <article class="resource-card">
+        <span class="resource-type">PROJECT INTRODUCTION</span>
+        <h3>HRTOS 项目介绍</h3>
+        <p>
+          了解 HRTOS 的发展背景、
+          设计方向、系统特点与项目定位。
+        </p>
+        <a href="https://hrtos.cn/"
+           target="_blank"
+           rel="noopener noreferrer">
+          查看项目介绍 →
+        </a>
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- Knowledge System -->
+
+  <section class="section" id="knowledge-system">
+
+    <div class="section-header">
+      <span class="section-kicker">KNOWLEDGE SYSTEM</span>
+      <h2>技术知识体系</h2>
+      <p>
+        以 HRTOS Wiki 为核心，将实时系统基础、
+        内核架构、调度机制与性能分析组织为连续的知识体系。
       </p>
     </div>
 
     <div class="knowledge-flow">
-
-      <!-- Level 1 -->
 
       <div class="knowledge-group">
 
         <div class="knowledge-heading">
           <span class="knowledge-number">01</span>
           <div>
-            <h3>理解实时系统</h3>
-            <p>Why · Learn · Download</p>
+            <h3>系统基础与整体架构</h3>
+            <p>Fundamentals · Architecture</p>
           </div>
         </div>
 
         <div class="knowledge-links">
 
-          <a class="knowledge-link" href="/why/index.html">
-            <strong>为什么需要 HRTOS</strong>
-            <span>理解实时系统与通用操作系统的差异。</span>
+          <a class="knowledge-link"
+             href="https://hrtos.com/wiki/">
+            <strong>HRTOS Wiki 首页</strong>
+            <span>浏览百科目录、分类与技术主题。</span>
           </a>
 
-          <a class="knowledge-link" href="learn/index.html">
-            <strong>RTOS 学习路径</strong>
-            <span>从基础概念逐步进入调度与内核机制。</span>
+          <a class="knowledge-link"
+             href="https://hrtos.com/wiki/architecture/index.html">
+            <strong>系统架构</strong>
+            <span>了解内核组织、系统层次与整体设计。</span>
           </a>
 
-          <a class="knowledge-link" href="../download/index.html">
-            <strong>下载中心</strong>
-            <span>获取正式版本与相关开发资源。</span>
+          <a class="knowledge-link"
+             href="https://hrtos.com/wiki/architecture/task-model.html">
+            <strong>任务模型</strong>
+            <span>理解任务组织、状态与运行方式。</span>
           </a>
 
         </div>
+
       </div>
 
-
-      <!-- Level 2 -->
 
       <div class="knowledge-group">
 
         <div class="knowledge-heading">
           <span class="knowledge-number">02</span>
           <div>
-            <h3>理解系统架构与执行过程</h3>
-            <p>Architecture · Execution · System View</p>
+            <h3>实时调度与运行机制</h3>
+            <p>Scheduling · Execution · Timing</p>
           </div>
         </div>
 
         <div class="knowledge-links">
 
-          <a class="knowledge-link" href="architecture/index.html">
-            <strong>系统架构</strong>
-            <span>内核结构、任务组织与调度模型。</span>
+          <a class="knowledge-link"
+             href="https://hrtos.com/wiki/scheduling/">
+            <strong>任务调度</strong>
+            <span>了解优先级调度、抢占与任务切换。</span>
           </a>
 
-          <a class="knowledge-link" href="system/index.html">
-            <strong>系统执行流程</strong>
-            <span>上下文切换、调度与关键执行路径。</span>
+          <a class="knowledge-link"
+             href="https://hrtos.com/wiki/architecture/execution-model.html">
+            <strong>执行模型</strong>
+            <span>理解任务、中断与内核执行关系。</span>
           </a>
 
-          <a class="knowledge-link" href="../system-view/index.html">
-            <strong>System View</strong>
-            <span>通过系统视图理解运行状态与模块关系。</span>
+          <a class="knowledge-link"
+             href="https://hrtos.com/wiki/performance/">
+            <strong>性能分析</strong>
+            <span>了解实时性能、测试方法与测量数据。</span>
           </a>
 
         </div>
+
       </div>
 
-
-      <!-- Level 3 -->
 
       <div class="knowledge-group">
 
         <div class="knowledge-heading">
           <span class="knowledge-number">03</span>
           <div>
-            <h3>深入内核模块与接口</h3>
-            <p>Modules · Guide · API</p>
+            <h3>系统功能与工程实践</h3>
+            <p>Kernel · Components · Engineering</p>
           </div>
         </div>
 
         <div class="knowledge-links">
 
-          <a class="knowledge-link" href="modules/task/index.html">
-            <strong>任务系统</strong>
-            <span>任务生命周期、状态与相关管理机制。</span>
+          <a class="knowledge-link"
+             href="https://hrtos.com/wiki/">
+            <strong>内核功能与系统资源</strong>
+            <span>查阅任务管理、资源管理及通信机制。</span>
           </a>
 
-          <a class="knowledge-link" href="modules/index.html">
-            <strong>核心模块总览</strong>
-            <span>从模块角度查阅系统功能与实现说明。</span>
+          <a class="knowledge-link"
+             href="https://hrtos.com/download/index.html">
+            <strong>系统使用与下载</strong>
+            <span>获取系统版本和工程开发资料。</span>
           </a>
 
-          <a class="knowledge-link" href="api_v2/index.html">
-            <strong>API 接口参考</strong>
-            <span>查询接口定义、调用方式与使用说明。</span>
+          <a class="knowledge-link"
+             href="https://github.com/HRTOS/">
+            <strong>源码与工程资源</strong>
+            <span>进入官方代码仓库了解项目资源。</span>
           </a>
 
         </div>
+
       </div>
 
     </div>
+
   </section>
 
 
-  <!-- Engineering Resources -->
+  <!-- Code Resources -->
 
-  <section class="section" id="engineering-resources" aria-labelledby="resources-title">
+  <section class="section" id="code-resources">
 
     <div class="section-header">
-      <span class="section-kicker">ENGINEERING RESOURCES</span>
-      <h2 id="resources-title">工程开发与开源资源</h2>
+      <span class="section-kicker">CODE & OPEN RESOURCES</span>
+      <h2>代码仓库与开发协作</h2>
       <p>
-        从系统文档延伸到代码仓库、通信组件、命令行工具与应用示例，
-        方便进一步阅读源码和开展工程实践。
+        官方代码仓库与国内代码托管平台，
+        用于查阅项目代码、技术文档和开发资源。
       </p>
     </div>
 
     <div class="resource-grid">
 
       <article class="resource-card">
-        <span class="resource-type">Documentation</span>
+        <span class="resource-type">GITHUB</span>
+        <h3>HRTOS 官方组织</h3>
+        <p>
+          HRTOS 官方 GitHub 组织，
+          集中管理项目相关代码与开发资源。
+        </p>
+        <a href="https://github.com/HRTOS/"
+           target="_blank"
+           rel="noopener noreferrer">
+          访问 GitHub →
+        </a>
+      </article>
+
+
+      <article class="resource-card">
+        <span class="resource-type">DOCUMENTATION</span>
         <h3>HRTOS Docs</h3>
         <p>
-          官方文档代码仓库。用于查阅和跟踪系统手册、
-          API 参考、使用教程及相关文档资源。
+          官方技术文档仓库，
+          包含系统手册、API 参考及相关文档。
         </p>
         <a href="https://github.com/HRTOS/HRTOS-Docs"
-           target="_blank" rel="noopener noreferrer">
-          访问文档仓库 ↗
+           target="_blank"
+           rel="noopener noreferrer">
+          访问文档仓库 →
         </a>
       </article>
 
+
       <article class="resource-card">
-        <span class="resource-type">Examples</span>
+        <span class="resource-type">EXAMPLES</span>
         <h3>HRTOS Examples</h3>
         <p>
-          官方示例工程资源，用于了解任务调度、
-          系统接口、组件集成与嵌入式应用实践。
+          官方示例工程仓库，
+          用于学习系统接口和工程实践。
         </p>
         <a href="https://github.com/HRTOS/HRTOS-Examples"
-           target="_blank" rel="noopener noreferrer">
-          访问示例仓库 ↗
+           target="_blank"
+           rel="noopener noreferrer">
+          访问示例仓库 →
         </a>
       </article>
 
+
       <article class="resource-card">
-        <span class="resource-type">Communication</span>
+        <span class="resource-type">MODBUS RTU</span>
         <h3>HRTOS Modbus</h3>
         <p>
-          Modbus RTU 通信组件相关代码，
-          面向 8051 嵌入式设备的工业通信应用。
+          面向嵌入式设备的 Modbus RTU
+          通信组件及相关工程资源。
         </p>
         <a href="https://github.com/HRTOS/hrtos-modbus"
-           target="_blank" rel="noopener noreferrer">
-          访问 Modbus 仓库 ↗
+           target="_blank"
+           rel="noopener noreferrer">
+          访问 Modbus 仓库 →
         </a>
       </article>
 
+
       <article class="resource-card">
-        <span class="resource-type">Debugging</span>
+        <span class="resource-type">SHELL</span>
         <h3>HRTOS Shell</h3>
         <p>
-          串口命令交互与系统调试组件，
-          用于查看系统信息和扩展命令功能。
+          串口命令交互与系统调试相关资源，
+          用于扩展设备端命令行功能。
         </p>
         <a href="https://github.com/HRTOS/hrtos-shell"
-           target="_blank" rel="noopener noreferrer">
-          访问 Shell 仓库 ↗
+           target="_blank"
+           rel="noopener noreferrer">
+          访问 Shell 仓库 →
         </a>
       </article>
 
+
       <article class="resource-card">
-        <span class="resource-type">Code Hosting</span>
+        <span class="resource-type">GITEE</span>
         <h3>Gitee 项目资源</h3>
         <p>
-          通过 Gitee 查找 HRTOS 相关项目、
-          国内代码托管资源与可用镜像。
+          国内代码托管入口，
+          方便国内开发者查找 HRTOS 相关项目。
         </p>
         <a href="https://gitee.com/HRTOS/"
-           target="_blank" rel="noopener noreferrer">
-          访问 Gitee ↗
-        </a>
-      </article>
-
-      <article class="resource-card">
-        <span class="resource-type">Project Overview</span>
-        <h3>HRTOS 项目介绍</h3>
-        <p>
-          了解 HRTOS 的项目定位、主要功能、
-          适用平台与整体系统概况。
-        </p>
-        <a href="https://hrtos.cn/"
-           target="_blank" rel="noopener noreferrer">
-          查看项目介绍 ↗
+           target="_blank"
+           rel="noopener noreferrer">
+          访问 Gitee →
         </a>
       </article>
 
     </div>
+
   </section>
 
 
   <!-- Technical Articles -->
 
-  <section class="section" id="technical-articles" aria-labelledby="articles-title">
+  <section class="section" id="technical-articles">
 
     <div class="section-header">
       <span class="section-kicker">TECHNICAL ARTICLES</span>
-      <h2 id="articles-title">技术文章与开发经验</h2>
+      <h2>技术文章与开发交流</h2>
       <p>
-        通过持续积累的技术文章，进一步了解 RTOS 内核机制、
-        8051 开发实践及相关工程问题。
+        通过技术文章与开发者交流，
+        分享 HRTOS 开发经验、8051 实践和实时系统相关知识。
       </p>
     </div>
 
     <div class="resource-grid">
 
       <article class="resource-card">
-        <span class="resource-type">CSDN</span>
+        <span class="resource-type">CSDN BLOG</span>
         <h3>HRTOS 技术博客</h3>
         <p>
           HRTOS 开发记录、内核机制分析、
-          任务调度与 8051 嵌入式技术文章。
+          8051 嵌入式开发与项目技术文章。
         </p>
         <a href="https://blog.csdn.net/qq_36826123"
-           target="_blank" rel="noopener noreferrer">
-          阅读技术文章 ↗
+           target="_blank"
+           rel="noopener noreferrer">
+          阅读技术文章 →
         </a>
       </article>
 
-      <article class="resource-card">
-        <span class="resource-type">51CTO</span>
-        <h3>51CTO 技术博客</h3>
-        <p>
-          查阅相关技术文章、C/C++ 与
-          嵌入式系统开发经验分享。
-        </p>
-        <a href="https://blog.51cto.com/u_14146126"
-           target="_blank" rel="noopener noreferrer">
-          访问技术博客 ↗
-        </a>
-      </article>
 
       <article class="resource-card">
-        <span class="resource-type">Community</span>
+        <span class="resource-type">COMMUNITY</span>
         <h3>HRTOS 技术交流群</h3>
         <p>
-          面向 HRTOS、8051 单片机、实时操作系统
-          与嵌入式开发问题的技术交流。
+          面向 HRTOS、8051 单片机、
+          实时操作系统与嵌入式开发的技术交流。
         </p>
         <p style="margin-top:12px;color:#cbd5e1;">
           QQ 群：523549975
         </p>
       </article>
 
+
+      <article class="resource-card">
+        <span class="resource-type">PROJECT HISTORY</span>
+        <h3>HRTOS 项目历程</h3>
+        <p>
+          了解 HRTOS 从项目起步、
+          持续维护到开发生态逐步完善的过程。
+        </p>
+        <a href="https://hrtos.cn/"
+           target="_blank"
+           rel="noopener noreferrer">
+          了解 HRTOS →
+        </a>
+      </article>
+
     </div>
+
   </section>
 
 
   <!-- Community CTA -->
 
-  <section class="community-panel" id="community" aria-labelledby="community-title">
+  <section class="community-panel" id="community">
 
     <div>
-      <h2 id="community-title">从技术文档走向工程实践</h2>
+      <h2>Engineering Real-Time on 8051</h2>
       <p>
-        建议从学习路径和系统手册入手，
-        再结合架构说明、API 参考与示例工程深入理解 HRTOS。
-        遇到具体问题时，可进一步查阅技术文章和相关代码仓库。
+        从 HRTOS 官方网站了解项目，
+        通过 Wiki 深入学习实时系统原理，
+        再结合系统文档、Components 和示例工程开展实际开发。
+        HRTOS 持续建设面向 8051 的完整开发资源体系。
       </p>
     </div>
 
     <div class="community-actions">
-      <a class="button button-primary" href="learn/index.html">
-        开始学习
+
+      <a class="button button-primary"
+         href="https://hrtos.com/wiki/">
+        阅读 Wiki
       </a>
 
-      <a class="button" href="../download/index.html">
+      <a class="button"
+         href="https://hrtos.com/download/index.html">
         获取系统
       </a>
 
-      <a class="button" href="guide/index.html">
-        查看系统手册
+      <a class="button"
+         href="https://github.com/HRTOS/">
+        GitHub
       </a>
+
     </div>
 
   </section>
@@ -1023,14 +1325,25 @@ a:focus-visible {
   <!-- Footer -->
 
   <footer class="site-footer">
+
     <p>
       © 2017–2026 HRTOS · Hard Real-Time Operating System
     </p>
+
     <p>
-      <a href="https://hrtos.com/">HRTOS 官网</a>
+      <a href="https://hrtos.com/">官方网站</a>
       ·
-      <a href="https://hrtos.com/docs/index.html">技术参考中心</a>
+      <a href="https://en.hrtos.com/">English</a>
+      ·
+      <a href="https://hrtos.com/wiki/">Wiki 百科</a>
+      ·
+      <a href="https://hrtos.com/download/index.html">下载中心</a>
     </p>
+
+    <p>
+      Engineering Real-Time on 8051
+    </p>
+
   </footer>
 
 </main>
