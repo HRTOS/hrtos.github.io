@@ -6,6 +6,11 @@
     <priority>0.60</priority>
   </url>
   <url>
+    <loc>https://hrtos.com/404.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.60</priority>
+  </url>
+  <url>
     <loc>https://hrtos.com/</loc>
     <lastmod>2026-12-04</lastmod>
     <priority>1.0</priority>
