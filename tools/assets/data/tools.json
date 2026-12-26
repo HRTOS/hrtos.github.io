@@ -1,0 +1,181 @@
+
+{
+  "version": "1.0.0",
+  "platform": "8051",
+  "name": "51 TOOLS",
+  "description": "8051 / MCS-51 Engineering Toolbox",
+  "categories": [
+    {
+      "id": "code",
+      "name": "代码工具",
+      "description": "数据转换、位运算与代码处理工具",
+      "order": 1
+    },
+    {
+      "id": "display",
+      "name": "显示工具",
+      "description": "LCD 字模、图像转换与显示数据生成",
+      "order": 2
+    },
+    {
+      "id": "firmware",
+      "name": "固件工具",
+      "description": "固件格式转换、校验与文件分析",
+      "order": 3
+    },
+    {
+      "id": "mcu",
+      "name": "单片机工具",
+      "description": "时钟、定时器与串口参数计算",
+      "order": 4
+    },
+    {
+      "id": "protocol",
+      "name": "通信协议",
+      "description": "CRC 校验、数据包解析与协议处理",
+      "order": 5
+    }
+  ],
+  "tools": [
+    {
+      "id": "ascii-hex-converter",
+      "name": "ASCII / HEX 转换器",
+      "category": "code",
+      "description": "ASCII 字符串与十六进制数据相互转换，支持文本编码处理。",
+      "url": "code/ascii-hex-converter.html",
+      "icon": "HEX",
+      "tags": ["ASCII", "HEX", "字符串", "文本转换"],
+      "order": 1
+    },
+    {
+      "id": "bitwise-calculator",
+      "name": "位运算计算器",
+      "category": "code",
+      "description": "在线执行 AND、OR、XOR、NOT、左移和右移等位运算。",
+      "url": "code/bitwise-calculator.html",
+      "icon": "BIT",
+      "tags": ["位运算", "AND", "OR", "XOR", "单片机"],
+      "order": 2
+    },
+    {
+      "id": "hex-dec-bin-converter",
+      "name": "进制转换器",
+      "category": "code",
+      "description": "二进制、八进制、十进制和十六进制之间快速转换。",
+      "url": "code/hex-dec-bin-converter.html",
+      "icon": "0x",
+      "tags": ["HEX", "DEC", "BIN", "进制", "数字转换"],
+      "order": 3
+    },
+    {
+      "id": "font-generator",
+      "name": "LCD 字模生成器",
+      "category": "display",
+      "description": "生成适用于单片机 LCD 显示屏的点阵字模数据。",
+      "url": "display/font-generator.html",
+      "icon": "LCD",
+      "tags": ["LCD", "字模", "点阵", "字体", "单片机"],
+      "order": 4
+    },
+    {
+      "id": "lcd-image-to-hex",
+      "name": "LCD 图片转 HEX",
+      "category": "display",
+      "description": "将图片转换为单片机 LCD 显示所需的点阵十六进制数据。",
+      "url": "display/lcd-image-to-hex.html",
+      "icon": "IMG",
+      "tags": ["LCD", "图片", "HEX", "图像转换", "点阵"],
+      "order": 5
+    },
+    {
+      "id": "bin-hex-converter",
+      "name": "BIN / HEX 文件转换",
+      "category": "firmware",
+      "description": "处理 BIN 与 Intel HEX 固件文件，辅助嵌入式开发。",
+      "url": "firmware/bin-hex-converter.html",
+      "icon": "BIN",
+      "tags": ["BIN", "HEX", "固件", "文件转换"],
+      "order": 6
+    },
+    {
+      "id": "checksum-calculator",
+      "name": "校验和计算器",
+      "category": "firmware",
+      "description": "计算数据的常见校验和，用于固件与通信数据完整性检查。",
+      "url": "firmware/checksum-calculator.html",
+      "icon": "SUM",
+      "tags": ["Checksum", "校验和", "数据校验", "固件"],
+      "order": 7
+    },
+    {
+      "id": "intel-hex-viewer",
+      "name": "Intel HEX 文件查看器",
+      "category": "firmware",
+      "description": "解析 Intel HEX 文件记录，查看地址、数据和记录类型。",
+      "url": "firmware/intel-hex-viewer.html",
+      "icon": "IHEX",
+      "tags": ["Intel HEX", "固件", "文件解析", "地址"],
+      "order": 8
+    },
+    {
+      "id": "clock-calculator",
+      "name": "单片机时钟计算器",
+      "category": "mcu",
+      "description": "计算晶振频率、机器周期和定时基准，辅助单片机时序设计。",
+      "url": "mcu/clock-calculator.html",
+      "icon": "CLK",
+      "tags": ["晶振", "时钟", "机器周期", "频率", "8051"],
+      "order": 9
+    },
+    {
+      "id": "timer-calculator",
+      "name": "定时器计算器",
+      "category": "mcu",
+      "description": "根据晶振频率和目标定时时间计算定时器初值及相关参数。",
+      "url": "mcu/timer-calculator.html",
+      "icon": "TMR",
+      "tags": ["定时器", "Timer0", "Timer1", "初值", "8051"],
+      "order": 10
+    },
+    {
+      "id": "uart-baud-calculator",
+      "name": "UART 波特率计算器",
+      "category": "mcu",
+      "description": "计算串口波特率、定时器重载值及实际波特率误差。",
+      "url": "mcu/uart-baud-calculator.html",
+      "icon": "UART",
+      "tags": ["UART", "串口", "波特率", "定时器", "通信"],
+      "order": 11
+    },
+    {
+      "id": "crc-calculator",
+      "name": "CRC 计算器",
+      "category": "protocol",
+      "description": "计算常见 CRC 校验值，支持嵌入式通信数据验证。",
+      "url": "protocol/crc-calculator.html",
+      "icon": "CRC",
+      "tags": ["CRC", "校验", "通信协议", "数据完整性"],
+      "order": 12
+    },
+    {
+      "id": "hex-packet-parser",
+      "name": "HEX 数据包解析器",
+      "category": "protocol",
+      "description": "输入十六进制数据，辅助查看数据包结构与字段内容。",
+      "url": "protocol/hex-packet-parser.html",
+      "icon": "PKT",
+      "tags": ["HEX", "数据包", "协议解析", "通信"],
+      "order": 13
+    },
+    {
+      "id": "modbus-rtu-crc16",
+      "name": "Modbus RTU CRC16",
+      "category": "protocol",
+      "description": "计算 Modbus RTU 通信帧 CRC16 校验码，支持报文校验。",
+      "url": "protocol/modbus-rtu-crc16.html",
+      "icon": "MB",
+      "tags": ["Modbus", "RTU", "CRC16", "工业通信", "校验"],
+      "order": 14
+    }
+  ]
+}

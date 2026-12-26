@@ -1,0 +1,1940 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 LCD OLED 图片转 HEX 字模工具，支持黑白二值化、8像素纵向分页取模、横向扫描、反色和 C语言数组生成，适用于 8051 单片机点阵屏开发。">
+    <title>LCD 图片转 HEX 字模工具 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .lcd-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+            gap: 20px;
+        }
+
+        .lcd-section {
+            min-width: 0;
+        }
+
+        .lcd-section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 13px;
+        }
+
+        .lcd-section-title h3 {
+            margin: 0;
+            color: #e0eaf8;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .lcd-section-title span {
+            color: #71819a;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .lcd-upload {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            min-height: 145px;
+            padding: 22px;
+            border: 1px dashed #3a4c68;
+            border-radius: 9px;
+            background: rgba(17,26,42,.48);
+            cursor: pointer;
+            transition: .2s;
+            text-align: center;
+        }
+
+        .lcd-upload:hover,
+        .lcd-upload.dragover {
+            border-color: #6ea8ff;
+            background: rgba(57,102,166,.09);
+        }
+
+        .lcd-upload-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            margin-bottom: 12px;
+            border: 1px solid #334867;
+            border-radius: 10px;
+            background: #142139;
+            color: #8dbaff;
+            font-size: 21px;
+        }
+
+        .lcd-upload strong {
+            color: #dce8fa;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .lcd-upload p {
+            margin: 8px 0 0;
+            color: #71819a;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .lcd-upload input {
+            display: none;
+        }
+
+        .lcd-preview-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 245px;
+            margin-top: 15px;
+            padding: 18px;
+            border: 1px solid #26334a;
+            border-radius: 9px;
+            background-color: #080d16;
+            background-image:
+                linear-gradient(45deg,#111a29 25%,transparent 25%),
+                linear-gradient(-45deg,#111a29 25%,transparent 25%),
+                linear-gradient(45deg,transparent 75%,#111a29 75%),
+                linear-gradient(-45deg,transparent 75%,#111a29 75%);
+            background-size: 20px 20px;
+            background-position: 0 0,0 10px,10px -10px,-10px 0;
+            overflow: auto;
+        }
+
+        #previewCanvas {
+            display: none;
+            max-width: 100%;
+            max-height: 420px;
+            width: auto;
+            height: auto;
+            image-rendering: pixelated;
+            box-shadow: 0 0 25px rgba(0,0,0,.35);
+        }
+
+        .lcd-preview-empty {
+            color: #62728b;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .lcd-preview-empty strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #91a3bd;
+            font-size: 13px;
+        }
+
+        .lcd-image-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 11px;
+            color: #74849e;
+            font-size: 11px;
+        }
+
+        .lcd-image-info strong {
+            color: #9eb8df;
+            font-weight: 500;
+        }
+
+        .lcd-settings {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 14px;
+        }
+
+        .lcd-field {
+            min-width: 0;
+        }
+
+        .lcd-field label,
+        .lcd-field-title {
+            display: block;
+            margin-bottom: 8px;
+            color: #aab7cb;
+            font-size: 12px;
+        }
+
+        .lcd-input,
+        .lcd-select {
+            width: 100%;
+            min-width: 0;
+            padding: 10px 11px;
+            border: 1px solid #26334a;
+            border-radius: 6px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .lcd-input:focus,
+        .lcd-select:focus {
+            border-color: #578ee5;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .lcd-range-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lcd-range {
+            width: 100%;
+            accent-color: #6ea8ff;
+            cursor: pointer;
+        }
+
+        .lcd-range-value {
+            min-width: 35px;
+            color: #9eb8df;
+            font-family: Consolas,monospace;
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .lcd-check-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 18px;
+            margin-top: 19px;
+            padding: 14px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.4);
+        }
+
+        .lcd-check {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #aab7cb;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .lcd-check input {
+            accent-color: #6ea8ff;
+        }
+
+        .lcd-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 19px;
+        }
+
+        .lcd-toolbar .tool-btn {
+            min-width: 105px;
+        }
+
+        .lcd-toolbar .tool-btn-primary {
+            min-width: 145px;
+        }
+
+        .lcd-error {
+            display: none;
+            margin-top: 13px;
+            padding: 11px 13px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .lcd-error.show {
+            display: block;
+        }
+
+        .lcd-output {
+            margin-top: 25px;
+        }
+
+        .lcd-output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .lcd-output-header h3 {
+            margin: 0;
+            color: #dce8fa;
+            font-size: 14px;
+        }
+
+        .lcd-output-header span {
+            color: #71819a;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .lcd-output-tabs {
+            display: flex;
+            gap: 5px;
+            padding: 4px;
+            border: 1px solid #26334a;
+            border-radius: 7px;
+            background: #0b1220;
+        }
+
+        .lcd-tab {
+            padding: 7px 13px;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: #8291a9;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .lcd-tab.active {
+            background: #203452;
+            color: #c9e0ff;
+        }
+
+        .lcd-output-text {
+            display: block;
+            width: 100%;
+            min-height: 230px;
+            padding: 16px;
+            resize: vertical;
+            border: 1px solid #26334a;
+            border-radius: 9px;
+            outline: none;
+            background: #080f1c;
+            color: #a9c9f4;
+            font-family: "Cascadia Code","Consolas",monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .lcd-output-text:focus {
+            border-color: #578ee5;
+        }
+
+        .lcd-output-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            color: #71819a;
+            font-size: 11px;
+        }
+
+        .lcd-output-info strong {
+            color: #9eb8df;
+            font-weight: 500;
+        }
+
+        .lcd-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 12px;
+            margin-top: 23px;
+        }
+
+        .lcd-info-item {
+            padding: 16px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .lcd-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .lcd-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .lcd-code-example {
+            margin-top: 22px;
+            padding: 17px;
+            border: 1px solid #26334a;
+            border-radius: 8px;
+            background: #0b1220;
+        }
+
+        .lcd-code-example-title {
+            margin-bottom: 12px;
+            color: #d5e3f8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .lcd-code-example pre {
+            margin: 0;
+            overflow-x: auto;
+            color: #a9c9f4;
+            font-family: Consolas,monospace;
+            font-size: 12px;
+            line-height: 1.9;
+            white-space: pre;
+        }
+
+        .lcd-faq {
+            margin-top: 35px;
+        }
+
+        .lcd-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .lcd-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .lcd-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .lcd-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width:850px) {
+            .lcd-workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .lcd-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:480px) {
+            .lcd-settings {
+                grid-template-columns: 1fr;
+            }
+
+            .lcd-toolbar .tool-btn {
+                flex: 1;
+                min-width: 90px;
+            }
+
+            .lcd-preview-wrap {
+                min-height: 190px;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg,#0d1523 0%,#080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column > a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .footer-column > a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">显示工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">显示工具</a>
+            <span>/</span>
+            <span>LCD 图片转 HEX</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">DISPLAY TOOL / 02</div>
+            <h1 class="tool-page-title">LCD 图片转 HEX 字模工具</h1>
+            <p class="tool-page-description">
+                将普通图片转换为单片机 LCD / OLED 显示所需的点阵数据。
+                支持黑白二值化、8 像素分页取模、扫描方向和位序设置，
+                自动生成 HEX 数据与 C 语言数组。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">图片转换工作区</div>
+                    <span style="font-size:11px;color:#71819a;">LOCAL IMAGE PROCESSING</span>
+                </div>
+
+                <div class="lcd-workspace">
+
+                    <!-- 图片区域 -->
+                    <div class="lcd-section">
+
+                        <div class="lcd-section-title">
+                            <h3>01 / 图片输入</h3>
+                            <span>IMAGE SOURCE</span>
+                        </div>
+
+                        <label class="lcd-upload" id="uploadArea">
+                            <span class="lcd-upload-icon">↑</span>
+                            <strong>点击选择图片或拖放到此处</strong>
+                            <p>支持 PNG、JPG、JPEG、BMP、GIF、WEBP</p>
+                            <input type="file" id="imageFile" accept="image/*">
+                        </label>
+
+                        <div class="lcd-preview-wrap">
+
+                            <canvas id="previewCanvas"></canvas>
+
+                            <div class="lcd-preview-empty" id="previewEmpty">
+                                <strong>IMAGE PREVIEW</strong>
+                                上传图片后将在此处显示预览
+                            </div>
+
+                        </div>
+
+                        <div class="lcd-image-info">
+                            <span>原始尺寸：<strong id="originalSize">--</strong></span>
+                            <span>处理尺寸：<strong id="processedSize">--</strong></span>
+                        </div>
+
+                    </div>
+
+                    <!-- 参数区域 -->
+                    <div class="lcd-section">
+
+                        <div class="lcd-section-title">
+                            <h3>02 / 转换参数</h3>
+                            <span>CONVERSION SETTINGS</span>
+                        </div>
+
+                        <div class="lcd-settings">
+
+                            <div class="lcd-field">
+                                <label for="targetWidth">目标宽度（像素）</label>
+                                <input
+                                    type="number"
+                                    class="lcd-input"
+                                    id="targetWidth"
+                                    min="1"
+                                    max="1024"
+                                    value="128">
+                            </div>
+
+                            <div class="lcd-field">
+                                <label for="targetHeight">目标高度（像素）</label>
+                                <input
+                                    type="number"
+                                    class="lcd-input"
+                                    id="targetHeight"
+                                    min="1"
+                                    max="1024"
+                                    value="64">
+                            </div>
+
+                            <div class="lcd-field">
+                                <label for="threshold">黑白阈值</label>
+                                <div class="lcd-range-row">
+                                    <input
+                                        type="range"
+                                        class="lcd-range"
+                                        id="threshold"
+                                        min="0"
+                                        max="255"
+                                        value="128">
+                                    <span class="lcd-range-value" id="thresholdValue">128</span>
+                                </div>
+                            </div>
+
+                            <div class="lcd-field">
+                                <label for="scanMode">取模方式</label>
+                                <select class="lcd-select" id="scanMode">
+                                    <option value="page">纵向分页（8像素/字节）</option>
+                                    <option value="horizontal">横向逐行扫描</option>
+                                    <option value="vertical">纵向逐列扫描</option>
+                                </select>
+                            </div>
+
+                            <div class="lcd-field">
+                                <label for="bitOrder">位排列方式</label>
+                                <select class="lcd-select" id="bitOrder">
+                                    <option value="msb">高位在前（MSB First）</option>
+                                    <option value="lsb">低位在前（LSB First）</option>
+                                </select>
+                            </div>
+
+                            <div class="lcd-field">
+                                <label for="outputFormat">输出格式</label>
+                                <select class="lcd-select" id="outputFormat">
+                                    <option value="c">C 语言数组</option>
+                                    <option value="hex">HEX 十六进制</option>
+                                    <option value="decimal">DEC 十进制</option>
+                                    <option value="binary">BIN 二进制</option>
+                                </select>
+                            </div>
+
+                            <div class="lcd-field">
+                                <label for="arrayName">C 数组名称</label>
+                                <input
+                                    type="text"
+                                    class="lcd-input"
+                                    id="arrayName"
+                                    value="lcd_image"
+                                    maxlength="40">
+                            </div>
+
+                            <div class="lcd-field">
+                                <label for="columnsPerLine">每行数据数量</label>
+                                <input
+                                    type="number"
+                                    class="lcd-input"
+                                    id="columnsPerLine"
+                                    min="1"
+                                    max="64"
+                                    value="12">
+                            </div>
+
+                        </div>
+
+                        <div class="lcd-check-group">
+
+                            <label class="lcd-check">
+                                <input type="checkbox" id="invert">
+                                反色
+                            </label>
+
+                            <label class="lcd-check">
+                                <input type="checkbox" id="flipH">
+                                水平翻转
+                            </label>
+
+                            <label class="lcd-check">
+                                <input type="checkbox" id="flipV">
+                                垂直翻转
+                            </label>
+
+                            <label class="lcd-check">
+                                <input type="checkbox" id="keepRatio" checked>
+                                保持原图比例
+                            </label>
+
+                        </div>
+
+                        <div class="lcd-toolbar">
+                            <button class="tool-btn tool-btn-primary" id="convertBtn">
+                                生成字模数据
+                            </button>
+
+                            <button class="tool-btn" id="resetBtn">
+                                重置参数
+                            </button>
+
+                            <button class="tool-btn" id="clearBtn">
+                                清空图片
+                            </button>
+                        </div>
+
+                        <div class="lcd-error" id="errorBox"></div>
+
+                    </div>
+
+                </div>
+
+                <!-- 输出区域 -->
+                <div class="lcd-output">
+
+                    <div class="lcd-output-header">
+                        <h3>03 / 转换结果</h3>
+                        <span>GENERATED DATA</span>
+                    </div>
+
+                    <div class="lcd-output-tabs">
+                        <button class="lcd-tab active" data-format="c">C 数组</button>
+                        <button class="lcd-tab" data-format="hex">HEX</button>
+                        <button class="lcd-tab" data-format="decimal">DEC</button>
+                        <button class="lcd-tab" data-format="binary">BIN</button>
+                    </div>
+
+                    <textarea
+                        class="lcd-output-text"
+                        id="outputText"
+                        readonly
+                        spellcheck="false"
+                        placeholder="转换后的数据将在这里显示……"></textarea>
+
+                    <div class="lcd-output-info">
+                        <span>数据字节数：<strong id="byteCount">0</strong></span>
+                        <span>数据位数：<strong id="bitCount">0</strong></span>
+                        <span>数据状态：<strong id="outputStatus">等待转换</strong></span>
+                    </div>
+
+                    <div class="lcd-toolbar">
+                        <button class="tool-btn tool-btn-primary" id="copyBtn">
+                            复制数据
+                        </button>
+
+                        <button class="tool-btn" id="downloadBtn">
+                            下载 TXT
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="lcd-info-grid">
+
+                <div class="lcd-info-item">
+                    <strong>8 像素分页取模</strong>
+                    <p>
+                        按照每 8 个垂直像素组成一个字节的方式生成数据，
+                        适合常见分页式单色 OLED 和图形 LCD。
+                    </p>
+                </div>
+
+                <div class="lcd-info-item">
+                    <strong>灵活扫描方式</strong>
+                    <p>
+                        支持纵向分页、横向逐行和纵向逐列扫描，
+                        可以根据显示控制器的数据组织方式选择。
+                    </p>
+                </div>
+
+                <div class="lcd-info-item">
+                    <strong>嵌入式代码输出</strong>
+                    <p>
+                        自动生成 C 语言数组，方便直接复制到 Keil C51、
+                        STC 和其他单片机工程中。
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="lcd-code-example">
+                <div class="lcd-code-example-title">C 语言数组使用示例</div>
+                <pre>/* LCD 图像字模数据 */
+#include &lt;reg52.h&gt;
+
+unsigned char code lcd_image[] = {
+    0x00, 0x18, 0x3C, 0x7E,
+    0xFF, 0x7E, 0x3C, 0x18
+};
+
+/* 根据 LCD 驱动接口发送字模数据 */
+void LCD_DisplayImage(void)
+{
+    unsigned int i;
+
+    for (i = 0; i &lt; sizeof(lcd_image); i++)
+    {
+        /* LCD_WriteData(lcd_image[i]); */
+    }
+}</pre>
+            </div>
+
+            <section class="lcd-faq">
+
+                <h2>使用说明</h2>
+
+                <div class="lcd-faq-item">
+                    <h3>1. 什么是图片取模？</h3>
+                    <p>
+                        图片取模是将图像转换为单片机能够处理的二进制点阵数据。
+                        每个像素对应一个显示状态，再按照指定扫描顺序将多个像素组合成字节，
+                        最终生成 HEX 或 C 语言数组。
+                    </p>
+                </div>
+
+                <div class="lcd-faq-item">
+                    <h3>2. 什么是 8 像素纵向分页取模？</h3>
+                    <p>
+                        将图像分成多个高度为 8 像素的页面，
+                        每个字节对应同一列的连续 8 个垂直像素。
+                        例如 128×64 图像分为 8 页，每页 128 字节，
+                        总计 1024 字节。这是常见分页式 OLED 的数据组织方式之一。
+                    </p>
+                </div>
+
+                <div class="lcd-faq-item">
+                    <h3>3. MSB First 和 LSB First 有什么区别？</h3>
+                    <p>
+                        MSB First 表示第一个像素放在字节最高位，
+                        LSB First 表示第一个像素放在最低位。
+                        不同 LCD 控制器和驱动程序可能采用不同的数据位序，
+                        应根据具体控制器的数据格式选择。
+                    </p>
+                </div>
+
+                <div class="lcd-faq-item">
+                    <h3>4. 为什么转换后的图片可能出现黑白颠倒？</h3>
+                    <p>
+                        不同显示模块对 0 和 1 的显示定义可能不同。
+                        本工具默认黑色像素编码为 0，白色像素编码为 1。
+                        如果显示效果相反，可以启用反色选项。
+                    </p>
+                </div>
+
+                <div class="lcd-faq-item">
+                    <h3>5. 为什么需要设置图片尺寸？</h3>
+                    <p>
+                        图片尺寸决定字模数据的长度。
+                        例如 128×64 的单色图像，在不考虑额外对齐的情况下，
+                        需要 128×64÷8 = 1024 字节。
+                        应根据实际 LCD 或 OLED 分辨率设置目标尺寸。
+                    </p>
+                </div>
+
+                <div class="lcd-faq-item">
+                    <h3>6. 生成的数据可以直接用于 8051 单片机吗？</h3>
+                    <p>
+                        生成的 C 语言数组可以作为字模数据使用。
+                        但实际显示还需要匹配 LCD 驱动程序的数据组织方式、
+                        显存地址、扫描方向和像素位序。
+                        不同显示控制器可能需要不同的取模格式。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+
+        </div>
+    </div>
+
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const fileInput = $("imageFile");
+    const uploadArea = $("uploadArea");
+
+    const previewCanvas = $("previewCanvas");
+    const previewCtx = previewCanvas.getContext("2d", {
+        willReadFrequently: true
+    });
+
+    const outputText = $("outputText");
+    const errorBox = $("errorBox");
+
+    let sourceImage = null;
+    let sourceFileName = "image";
+    let generatedBytes = [];
+    let currentFormat = "c";
+
+    let originalWidth = 0;
+    let originalHeight = 0;
+
+    const MAX_DIMENSION = 1024;
+    const MAX_PIXELS = 1048576;
+
+    // 显示错误
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    // 读取图片
+    function loadImage(file) {
+        clearError();
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            showError("请选择有效的图片文件。");
+            return;
+        }
+
+        if (file.size > 20 * 1024 * 1024) {
+            showError("图片文件过大，请选择小于 20MB 的图片。");
+            return;
+        }
+
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = function () {
+            URL.revokeObjectURL(url);
+
+            if (img.width > MAX_DIMENSION ||
+                img.height > MAX_DIMENSION) {
+                showError("图片原始尺寸过大，请使用不超过 1024×1024 的图片。");
+                return;
+            }
+
+            if (img.width * img.height > MAX_PIXELS) {
+                showError("图片像素数量超过处理限制。");
+                return;
+            }
+
+            sourceImage = img;
+            sourceFileName = file.name.replace(/\.[^.]+$/, "") || "image";
+
+            originalWidth = img.width;
+            originalHeight = img.height;
+
+            $("originalSize").textContent =
+                img.width + " × " + img.height;
+
+            const width = Number($("targetWidth").value) || 128;
+
+            if ($("keepRatio").checked) {
+                $("targetHeight").value = Math.max(
+                    1,
+                    Math.round(width * img.height / img.width)
+                );
+            }
+
+            renderPreview();
+            updateProcessedSize();
+
+            generatedBytes = [];
+            outputText.value = "";
+            updateOutputInfo();
+        };
+
+        img.onerror = function () {
+            URL.revokeObjectURL(url);
+            showError("图片读取失败，请尝试其他图片格式。");
+        };
+
+        img.src = url;
+    }
+
+    // 获取参数
+    function getDimensions() {
+        const width = Number($("targetWidth").value);
+        const height = Number($("targetHeight").value);
+
+        if (!Number.isInteger(width) ||
+            !Number.isInteger(height) ||
+            width < 1 || height < 1 ||
+            width > MAX_DIMENSION ||
+            height > MAX_DIMENSION) {
+            throw new Error("图片宽度和高度必须在 1～1024 像素之间。");
+        }
+
+        if (width * height > MAX_PIXELS) {
+            throw new Error("处理后的图片像素数量超过限制。");
+        }
+
+        return { width, height };
+    }
+
+    // 获取图像处理后的像素数据
+    function getImageData() {
+        if (!sourceImage) {
+            throw new Error("请先上传一张图片。");
+        }
+
+        const { width, height } = getDimensions();
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d", {
+            willReadFrequently: true
+        });
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, width, height);
+
+        const keepRatio = $("keepRatio").checked;
+
+        if (keepRatio) {
+            const scale = Math.min(
+                width / sourceImage.width,
+                height / sourceImage.height
+            );
+
+            const drawWidth = sourceImage.width * scale;
+            const drawHeight = sourceImage.height * scale;
+
+            const x = (width - drawWidth) / 2;
+            const y = (height - drawHeight) / 2;
+
+            ctx.drawImage(
+                sourceImage,
+                x,
+                y,
+                drawWidth,
+                drawHeight
+            );
+        } else {
+            ctx.drawImage(
+                sourceImage,
+                0,
+                0,
+                width,
+                height
+            );
+        }
+
+        let data = ctx.getImageData(0, 0, width, height);
+
+        return {
+            width,
+            height,
+            data: data.data
+        };
+    }
+
+    // 转换为黑白像素矩阵
+    function getBinaryMatrix() {
+        const image = getImageData();
+
+        const { width, height, data } = image;
+
+        const threshold = Number($("threshold").value);
+        const invert = $("invert").checked;
+        const flipH = $("flipH").checked;
+        const flipV = $("flipV").checked;
+
+        const matrix = Array.from(
+            { length: height },
+            () => new Uint8Array(width)
+        );
+
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+
+                const index = (y * width + x) * 4;
+
+                const r = data[index];
+                const g = data[index + 1];
+                const b = data[index + 2];
+                const a = data[index + 3];
+
+                // 将透明区域按白色背景处理
+                const alpha = a / 255;
+
+                const red = r * alpha + 255 * (1 - alpha);
+                const green = g * alpha + 255 * (1 - alpha);
+                const blue = b * alpha + 255 * (1 - alpha);
+
+                const gray = Math.round(
+                    0.299 * red +
+                    0.587 * green +
+                    0.114 * blue
+                );
+
+                // 默认白色像素为 1，黑色像素为 0
+                let pixel = gray >= threshold ? 1 : 0;
+
+                if (invert) {
+                    pixel = pixel ? 0 : 1;
+                }
+
+                const targetX = flipH ? width - 1 - x : x;
+                const targetY = flipV ? height - 1 - y : y;
+
+                matrix[targetY][targetX] = pixel;
+            }
+        }
+
+        return {
+            width,
+            height,
+            matrix
+        };
+    }
+
+    // 绘制预览
+    function renderPreview() {
+        if (!sourceImage) return;
+
+        try {
+            const { width, height, matrix } = getBinaryMatrix();
+
+            previewCanvas.width = width;
+            previewCanvas.height = height;
+
+            const imageData = previewCtx.createImageData(
+                width,
+                height
+            );
+
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const index = (y * width + x) * 4;
+                    const color = matrix[y][x] ? 255 : 0;
+
+                    imageData.data[index] = color;
+                    imageData.data[index + 1] = color;
+                    imageData.data[index + 2] = color;
+                    imageData.data[index + 3] = 255;
+                }
+            }
+
+            previewCtx.putImageData(imageData, 0, 0);
+
+            previewCanvas.style.display = "block";
+            $("previewEmpty").style.display = "none";
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    function updateProcessedSize() {
+        try {
+            const { width, height } = getDimensions();
+
+            $("processedSize").textContent =
+                width + " × " + height;
+        } catch (e) {
+            $("processedSize").textContent = "无效";
+        }
+    }
+
+    // 生成单个字节
+    function packByte(pixels, bitOrder) {
+        let value = 0;
+
+        for (let i = 0; i < 8; i++) {
+            if (pixels[i]) {
+                const bit = bitOrder === "msb"
+                    ? 7 - i
+                    : i;
+
+                value |= (1 << bit);
+            }
+        }
+
+        return value;
+    }
+
+    // 纵向分页扫描
+    function scanPage(matrix, width, height, bitOrder) {
+        const bytes = [];
+
+        for (let page = 0; page < height; page += 8) {
+
+            for (let x = 0; x < width; x++) {
+
+                const pixels = [];
+
+                for (let bit = 0; bit < 8; bit++) {
+                    const y = page + bit;
+
+                    pixels.push(
+                        y < height ? matrix[y][x] : 0
+                    );
+                }
+
+                bytes.push(packByte(pixels, bitOrder));
+            }
+        }
+
+        return bytes;
+    }
+
+    // 横向逐行扫描
+    function scanHorizontal(matrix, width, height, bitOrder) {
+        const bytes = [];
+
+        for (let y = 0; y < height; y++) {
+
+            for (let x = 0; x < width; x += 8) {
+
+                const pixels = [];
+
+                for (let bit = 0; bit < 8; bit++) {
+                    const px = x + bit;
+
+                    pixels.push(
+                        px < width ? matrix[y][px] : 0
+                    );
+                }
+
+                bytes.push(packByte(pixels, bitOrder));
+            }
+        }
+
+        return bytes;
+    }
+
+    // 纵向逐列扫描
+    function scanVertical(matrix, width, height, bitOrder) {
+        const bytes = [];
+
+        for (let x = 0; x < width; x++) {
+
+            for (let y = 0; y < height; y += 8) {
+
+                const pixels = [];
+
+                for (let bit = 0; bit < 8; bit++) {
+                    const py = y + bit;
+
+                    pixels.push(
+                        py < height ? matrix[py][x] : 0
+                    );
+                }
+
+                bytes.push(packByte(pixels, bitOrder));
+            }
+        }
+
+        return bytes;
+    }
+
+    // 生成数据
+    function generateData() {
+        clearError();
+
+        try {
+            const { width, height, matrix } = getBinaryMatrix();
+
+            const bitOrder = $("bitOrder").value;
+            const scanMode = $("scanMode").value;
+
+            if (scanMode === "page" && height % 8 !== 0) {
+                // 分页扫描允许不足 8 像素的末页，空白位自动补零
+            }
+
+            if (scanMode === "page") {
+                generatedBytes = scanPage(
+                    matrix,
+                    width,
+                    height,
+                    bitOrder
+                );
+            } else if (scanMode === "horizontal") {
+                generatedBytes = scanHorizontal(
+                    matrix,
+                    width,
+                    height,
+                    bitOrder
+                );
+            } else {
+                generatedBytes = scanVertical(
+                    matrix,
+                    width,
+                    height,
+                    bitOrder
+                );
+            }
+
+            renderOutput(currentFormat);
+
+            $("outputStatus").textContent = "转换成功";
+
+        } catch (error) {
+            showError(error.message || "图片转换失败。");
+        }
+    }
+
+    // C 数组名称校验
+    function getArrayName() {
+        let name = $("arrayName").value.trim();
+
+        if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {
+            name = "lcd_image";
+        }
+
+        return name;
+    }
+
+    // 数据格式化
+    function formatData(format) {
+        const perLine = Math.max(
+            1,
+            Math.min(64, Number($("columnsPerLine").value) || 12)
+        );
+
+        const lines = [];
+
+        for (let i = 0; i < generatedBytes.length; i += perLine) {
+            const chunk = generatedBytes.slice(
+                i,
+                i + perLine
+            );
+
+            const formatted = chunk.map(value => {
+
+                if (format === "hex") {
+                    return "0x" + value.toString(16)
+                        .padStart(2, "0")
+                        .toUpperCase();
+                }
+
+                if (format === "decimal") {
+                    return value.toString(10);
+                }
+
+                if (format === "binary") {
+                    return "0b" + value.toString(2).padStart(8, "0");
+                }
+
+                return "0x" + value.toString(16)
+                    .padStart(2, "0")
+                    .toUpperCase();
+
+            });
+
+            lines.push(formatted.join(", "));
+        }
+
+        return lines.join(",\n    ");
+    }
+
+    // 生成 C 数组
+    function formatC() {
+        const name = getArrayName();
+
+        const content = formatData("c");
+
+        const { width, height } = getDimensions();
+
+        const scan = $("scanMode").value;
+
+        const scanDescription = {
+            page: "Vertical Page Scan",
+            horizontal: "Horizontal Row Scan",
+            vertical: "Vertical Column Scan"
+        }[scan];
+
+        return [
+            "/* Generated by 51 TOOLS */",
+            "/* Image: " + sourceFileName + " */",
+            "/* Size: " + width + " x " + height + " */",
+            "/* Scan: " + scanDescription + " */",
+            "/* Bytes: " + generatedBytes.length + " */",
+            "",
+            "unsigned char code " + name + "[] =",
+            "{",
+            "    " + content,
+            "};",
+            "",
+            "#define " + name.toUpperCase() +
+                "_WIDTH " + width,
+            "#define " + name.toUpperCase() +
+                "_HEIGHT " + height,
+            "#define " + name.toUpperCase() +
+                "_SIZE " + generatedBytes.length
+        ].join("\n");
+    }
+
+    // 输出结果
+    function renderOutput(format) {
+        if (!generatedBytes.length) {
+            return;
+        }
+
+        currentFormat = format;
+
+        if (format === "c") {
+            outputText.value = formatC();
+        } else {
+            outputText.value = formatData(format);
+        }
+
+        document.querySelectorAll(".lcd-tab").forEach(tab => {
+            tab.classList.toggle(
+                "active",
+                tab.dataset.format === format
+            );
+        });
+
+        updateOutputInfo();
+    }
+
+    function updateOutputInfo() {
+        const count = generatedBytes.length;
+
+        $("byteCount").textContent = count;
+        $("bitCount").textContent = count * 8;
+
+        if (!count) {
+            $("outputStatus").textContent = "等待转换";
+        }
+    }
+
+    // 复制数据
+    async function copyOutput() {
+        clearError();
+
+        if (!outputText.value.trim()) {
+            showError("请先生成字模数据。");
+            return;
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(
+                    outputText.value
+                );
+            } else {
+                outputText.select();
+
+                const success = document.execCommand("copy");
+
+                if (!success) {
+                    throw new Error("复制失败，请手动复制数据。");
+                }
+            }
+
+            const button = $("copyBtn");
+            const original = button.textContent;
+
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = original;
+            }, 1200);
+
+        } catch (error) {
+            showError(error.message || "复制失败。");
+        }
+    }
+
+    // 下载 TXT
+    function downloadOutput() {
+        clearError();
+
+        if (!outputText.value.trim()) {
+            showError("请先生成字模数据。");
+            return;
+        }
+
+        const blob = new Blob(
+            [outputText.value],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = sourceFileName + "_lcd_" +
+            currentFormat + ".txt";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    }
+
+    // 清空图片
+    function clearImage() {
+        sourceImage = null;
+        generatedBytes = [];
+
+        fileInput.value = "";
+
+        previewCanvas.width = 0;
+        previewCanvas.height = 0;
+        previewCanvas.style.display = "none";
+
+        $("previewEmpty").style.display = "block";
+
+        $("originalSize").textContent = "--";
+        $("processedSize").textContent = "--";
+
+        outputText.value = "";
+
+        clearError();
+        updateOutputInfo();
+    }
+
+    // 重置参数
+    function resetSettings() {
+        $("targetWidth").value = 128;
+        $("targetHeight").value = 64;
+
+        $("threshold").value = 128;
+        $("thresholdValue").textContent = 128;
+
+        $("scanMode").value = "page";
+        $("bitOrder").value = "msb";
+        $("outputFormat").value = "c";
+
+        $("arrayName").value = "lcd_image";
+        $("columnsPerLine").value = 12;
+
+        $("invert").checked = false;
+        $("flipH").checked = false;
+        $("flipV").checked = false;
+        $("keepRatio").checked = true;
+
+        currentFormat = "c";
+
+        if (sourceImage) {
+            renderPreview();
+            updateProcessedSize();
+        }
+
+        if (generatedBytes.length) {
+            generateData();
+        }
+
+        clearError();
+    }
+
+    // 事件绑定
+    fileInput.addEventListener("change", function () {
+        if (this.files && this.files[0]) {
+            loadImage(this.files[0]);
+        }
+    });
+
+    // 拖放上传
+    uploadArea.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        uploadArea.classList.add("dragover");
+    });
+
+    uploadArea.addEventListener("dragleave", function () {
+        uploadArea.classList.remove("dragover");
+    });
+
+    uploadArea.addEventListener("drop", function (event) {
+        event.preventDefault();
+
+        uploadArea.classList.remove("dragover");
+
+        const file = event.dataTransfer.files[0];
+
+        if (file) {
+            loadImage(file);
+        }
+    });
+
+    $("threshold").addEventListener("input", function () {
+        $("thresholdValue").textContent = this.value;
+
+        if (sourceImage) {
+            renderPreview();
+        }
+    });
+
+    [
+        "targetWidth",
+        "targetHeight",
+        "keepRatio",
+        "invert",
+        "flipH",
+        "flipV"
+    ].forEach(id => {
+        $(id).addEventListener("change", function () {
+            if (!sourceImage) return;
+
+            if (id === "targetWidth" &&
+                $("keepRatio").checked) {
+                const width = Number($("targetWidth").value);
+
+                if (width > 0) {
+                    $("targetHeight").value = Math.max(
+                        1,
+                        Math.round(width * originalHeight / originalWidth)
+                    );
+                }
+            }
+
+            renderPreview();
+            updateProcessedSize();
+        });
+    });
+
+    $("targetWidth").addEventListener("input", updateProcessedSize);
+    $("targetHeight").addEventListener("input", updateProcessedSize);
+
+    $("convertBtn").addEventListener("click", generateData);
+
+    $("resetBtn").addEventListener("click", resetSettings);
+
+    $("clearBtn").addEventListener("click", clearImage);
+
+    $("copyBtn").addEventListener("click", copyOutput);
+
+    $("downloadBtn").addEventListener("click", downloadOutput);
+
+    document.querySelectorAll(".lcd-tab").forEach(tab => {
+        tab.addEventListener("click", function () {
+            if (!generatedBytes.length) {
+                showError("请先生成字模数据。");
+                return;
+            }
+
+            clearError();
+            renderOutput(this.dataset.format);
+        });
+    });
+
+    $("outputFormat").addEventListener("change", function () {
+        if (generatedBytes.length) {
+            renderOutput(this.value);
+        } else {
+            currentFormat = this.value;
+        }
+    });
+
+    $("arrayName").addEventListener("change", function () {
+        if (generatedBytes.length && currentFormat === "c") {
+            renderOutput("c");
+        }
+    });
+
+    $("columnsPerLine").addEventListener("change", function () {
+        if (generatedBytes.length) {
+            renderOutput(currentFormat);
+        }
+    });
+
+    // 初始化
+    $("currentYear").textContent = new Date().getFullYear();
+
+    updateOutputInfo();
+
+})();
+</script>
+
+</body>
+</html>

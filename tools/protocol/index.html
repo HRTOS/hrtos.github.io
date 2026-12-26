@@ -1,0 +1,704 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>通信协议工具 - 51 TOOLS | 8051 Engineering Toolbox</title>
+    <meta name="description" content="51 TOOLS 通信协议工具集合，提供 CRC 校验计算、HEX 数据包解析、Modbus RTU CRC16 校验等实用在线工具，辅助 8051 单片机串口通信与嵌入式协议开发。">
+    <meta name="keywords" content="51单片机,8051,通信协议工具,CRC计算器,CRC16,Modbus RTU,HEX数据包解析,串口通信">
+    <meta name="author" content="51 TOOLS">
+
+    <meta name="theme-color" content="#090e18">
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+
+    <style>
+        .category-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 76px 0 64px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .category-hero::before {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(132,160,205,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(132,160,205,.035) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: linear-gradient(to bottom, black, transparent 90%);
+            content: "";
+            pointer-events: none;
+        }
+
+        .category-hero-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .breadcrumb a {
+            color: var(--text-muted);
+            transition: color var(--transition);
+        }
+
+        .breadcrumb a:hover {
+            color: var(--accent);
+        }
+
+        .breadcrumb .current {
+            color: var(--text-secondary);
+        }
+
+        .category-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+        }
+
+        .category-symbol {
+            display: grid;
+            place-items: center;
+            width: 66px;
+            height: 66px;
+            flex: 0 0 auto;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: 17px;
+            font-family: var(--font-mono);
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .category-eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .category-title {
+            margin: 0;
+            color: var(--text);
+            font-size: clamp(34px, 5vw, 48px);
+            font-weight: 720;
+            letter-spacing: -1.8px;
+            line-height: 1.2;
+        }
+
+        .category-description {
+            max-width: 650px;
+            margin: 15px 0 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .category-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 30px;
+        }
+
+        .category-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .category-stat-value {
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 650;
+        }
+
+        .category-stat-label {
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        .category-section {
+            padding: 60px 0 90px;
+        }
+
+        .category-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .category-toolbar-title {
+            margin: 0;
+            color: var(--text);
+            font-size: 20px;
+            font-weight: 650;
+        }
+
+        .category-toolbar-count {
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .category-tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .category-tool-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 230px;
+            padding: 23px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            transition:
+                transform var(--transition),
+                background var(--transition),
+                border-color var(--transition),
+                box-shadow var(--transition);
+        }
+
+        .category-tool-card:hover {
+            transform: translateY(-4px);
+            background: var(--surface-hover);
+            border-color: rgba(94,151,235,.36);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .category-tool-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .category-tool-icon {
+            display: grid;
+            place-items: center;
+            width: 45px;
+            height: 45px;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: 11px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .category-tool-index {
+            color: #52627a;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        .category-tool-name {
+            margin: 21px 0 8px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 650;
+        }
+
+        .category-tool-description {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .category-tool-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 23px;
+        }
+
+        .category-tool-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .category-tool-tag {
+            padding: 3px 7px;
+            color: #8293ac;
+            background: rgba(255,255,255,.035);
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+        }
+
+        .category-tool-arrow {
+            display: grid;
+            place-items: center;
+            width: 29px;
+            height: 29px;
+            color: var(--text-muted);
+            background: rgba(255,255,255,.035);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            transition: all var(--transition);
+        }
+
+        .category-tool-card:hover .category-tool-arrow {
+            color: var(--accent);
+            background: var(--accent-soft);
+            transform: translateX(3px);
+        }
+
+        .category-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-top: 35px;
+            padding: 20px 22px;
+            background: rgba(79,145,255,.055);
+            border: 1px solid rgba(79,145,255,.15);
+            border-radius: 11px;
+        }
+
+        .category-note-icon {
+            color: var(--accent);
+            font-family: var(--font-mono);
+            font-size: 15px;
+        }
+
+        .category-note-content {
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.9;
+        }
+
+        .category-note-content strong {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .more-categories {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 55px;
+            padding: 25px 28px;
+            background: rgba(17,26,42,.65);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+
+        .more-categories-title {
+            margin: 0;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 650;
+        }
+
+        .more-categories-description {
+            margin: 5px 0 0;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .more-categories-link {
+            flex: 0 0 auto;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .more-categories-link:hover {
+            color: var(--accent-hover);
+        }
+
+        @media (max-width: 900px) {
+            .category-tool-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .category-hero {
+                padding: 48px 0 42px;
+            }
+
+            .category-heading {
+                gap: 16px;
+            }
+
+            .category-symbol {
+                width: 52px;
+                height: 52px;
+                border-radius: 13px;
+                font-size: 13px;
+            }
+
+            .category-title {
+                font-size: 34px;
+            }
+
+            .category-description {
+                font-size: 12px;
+            }
+
+            .category-stats {
+                gap: 25px;
+            }
+
+            .category-section {
+                padding: 42px 0 65px;
+            }
+
+            .category-tool-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .category-tool-card {
+                min-height: 205px;
+                padding: 19px;
+            }
+
+            .more-categories {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="header-inner">
+
+            <a href="../index.html" class="site-brand">
+                <span class="brand-mark">51</span>
+
+                <span class="brand-text">
+                    <span class="brand-name">51 TOOLS</span>
+                    <span class="brand-subtitle">ENGINEERING TOOLBOX</span>
+                </span>
+            </a>
+
+            <nav class="header-nav">
+                <a href="../index.html">首页</a>
+                <a href="../all.html" class="active">全部工具</a>
+                <a href="https://hrtos.com" target="_blank" rel="noopener noreferrer" class="nav-highlight">HRTOS</a>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Category Hero -->
+    <section class="category-hero">
+
+        <div class="container category-hero-inner">
+
+            <div class="breadcrumb">
+                <a href="../index.html">首页</a>
+                <span>/</span>
+                <a href="../all.html">全部工具</a>
+                <span>/</span>
+                <span class="current">通信协议工具</span>
+            </div>
+
+            <div class="category-heading">
+
+                <div class="category-symbol">CRC</div>
+
+                <div>
+                    <p class="category-eyebrow">
+                        CATEGORY / 05
+                    </p>
+
+                    <h1 class="category-title">
+                        通信协议工具
+                    </h1>
+
+                    <p class="category-description">
+                        面向嵌入式开发与串口通信调试的协议辅助工具。
+                        提供 CRC 校验计算、HEX 数据包解析以及 Modbus RTU
+                        CRC16 校验功能，帮助开发者快速验证通信数据、
+                        分析报文结构并排查协议问题。
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="category-stats">
+
+                <div class="category-stat">
+                    <span class="category-stat-value">03</span>
+                    <span class="category-stat-label">AVAILABLE TOOLS</span>
+                </div>
+
+                <div class="category-stat">
+                    <span class="category-stat-value">8051</span>
+                    <span class="category-stat-label">TARGET PLATFORM</span>
+                </div>
+
+                <div class="category-stat">
+                    <span class="category-stat-value">WEB</span>
+                    <span class="category-stat-label">RUN IN BROWSER</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Tool List -->
+    <main class="category-section">
+
+        <div class="container">
+
+            <div class="category-toolbar">
+
+                <h2 class="category-toolbar-title">
+                    可用工具
+                </h2>
+
+                <span class="category-toolbar-count">
+                    03 TOOLS
+                </span>
+
+            </div>
+
+            <div class="category-tool-grid">
+
+                <!-- Tool 01 -->
+                <a href="crc-calculator.html"
+                   class="category-tool-card">
+
+                    <div class="category-tool-top">
+                        <div class="category-tool-icon">CRC</div>
+                        <span class="category-tool-index">TOOL / 001</span>
+                    </div>
+
+                    <h3 class="category-tool-name">
+                        CRC 校验计算器
+                    </h3>
+
+                    <p class="category-tool-description">
+                        对输入的 HEX 数据执行 CRC 校验计算，
+                        支持常见 CRC 算法参数配置，
+                        适用于嵌入式通信数据完整性验证。
+                    </p>
+
+                    <div class="category-tool-bottom">
+
+                        <div class="category-tool-tags">
+                            <span class="category-tool-tag">CRC</span>
+                            <span class="category-tool-tag">CHECKSUM</span>
+                            <span class="category-tool-tag">HEX</span>
+                        </div>
+
+                        <span class="category-tool-arrow">→</span>
+
+                    </div>
+
+                </a>
+
+                <!-- Tool 02 -->
+                <a href="hex-packet-parser.html"
+                   class="category-tool-card">
+
+                    <div class="category-tool-top">
+                        <div class="category-tool-icon">PKT</div>
+                        <span class="category-tool-index">TOOL / 002</span>
+                    </div>
+
+                    <h3 class="category-tool-name">
+                        HEX 数据包解析器
+                    </h3>
+
+                    <p class="category-tool-description">
+                        将十六进制通信数据按字节展开，
+                        便于查看数据长度、字节内容与报文结构，
+                        辅助串口调试和协议分析。
+                    </p>
+
+                    <div class="category-tool-bottom">
+
+                        <div class="category-tool-tags">
+                            <span class="category-tool-tag">PACKET</span>
+                            <span class="category-tool-tag">HEX</span>
+                            <span class="category-tool-tag">UART</span>
+                        </div>
+
+                        <span class="category-tool-arrow">→</span>
+
+                    </div>
+
+                </a>
+
+                <!-- Tool 03 -->
+                <a href="modbus-rtu-crc16.html"
+                   class="category-tool-card">
+
+                    <div class="category-tool-top">
+                        <div class="category-tool-icon">MB</div>
+                        <span class="category-tool-index">TOOL / 003</span>
+                    </div>
+
+                    <h3 class="category-tool-name">
+                        Modbus RTU CRC16 计算器
+                    </h3>
+
+                    <p class="category-tool-description">
+                        专用于 Modbus RTU 通信报文的 CRC16 校验，
+                        自动计算校验结果并辅助验证报文尾部 CRC 字节。
+                    </p>
+
+                    <div class="category-tool-bottom">
+
+                        <div class="category-tool-tags">
+                            <span class="category-tool-tag">MODBUS</span>
+                            <span class="category-tool-tag">CRC16</span>
+                            <span class="category-tool-tag">RTU</span>
+                        </div>
+
+                        <span class="category-tool-arrow">→</span>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+            <!-- Note -->
+            <div class="category-note">
+
+                <div class="category-note-icon">i</div>
+
+                <div class="category-note-content">
+                    <strong>关于通信协议校验：</strong>
+                    CRC 校验结果与算法多项式、初始值、输入反转、
+                    输出反转以及最终异或值等参数有关。
+                    使用 CRC 工具时，请确认发送端与接收端采用相同的算法配置。
+                    对于 Modbus RTU，需特别注意 CRC16 的低字节优先传输规则。
+                </div>
+
+            </div>
+
+            <!-- Other Categories -->
+            <div class="more-categories">
+
+                <div>
+                    <h3 class="more-categories-title">
+                        探索更多工程工具
+                    </h3>
+
+                    <p class="more-categories-description">
+                        查看代码处理、显示、固件和单片机开发相关工具。
+                    </p>
+                </div>
+
+                <a href="../all.html" class="more-categories-link">
+                    浏览全部工具 →
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <div class="container">
+
+            <div class="footer-main">
+
+                <div class="footer-brand">
+
+                    <a href="../index.html" class="site-brand">
+                        <span class="brand-mark">51</span>
+
+                        <span class="brand-text">
+                            <span class="brand-name">51 TOOLS</span>
+                            <span class="brand-subtitle">ENGINEERING TOOLBOX</span>
+                        </span>
+                    </a>
+
+                    <p class="footer-description">
+                        专注于 8051 / MCS-51 单片机开发的在线工程工具箱。
+                        为嵌入式开发者提供简单、实用的辅助工具。
+                    </p>
+
+                </div>
+
+                <div class="footer-links">
+
+                    <div class="footer-column">
+                        <span class="footer-heading">TOOLS</span>
+                        <a href="../all.html">全部工具</a>
+                        <a href="../display/index.html">显示工具</a>
+                        <a href="../firmware/index.html">固件工具</a>
+                    </div>
+
+                    <div class="footer-column">
+                        <span class="footer-heading">PLATFORM</span>
+                        <a href="../mcu/index.html">单片机工具</a>
+                        <a href="../protocol/index.html">通信协议</a>
+                        <a href="https://hrtos.com" target="_blank" rel="noopener noreferrer">HRTOS</a>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+
+                <span>
+                    © <span id="currentYear">2026</span> 51 TOOLS.
+                    ENGINEERING TOOLBOX.
+                </span>
+
+                <span>
+                    Built for
+                    <a href="https://en.wikipedia.org/wiki/Intel_MCS-51"
+                       target="_blank"
+                       rel="noopener noreferrer">8051 / MCS-51</a>
+                    developers.
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <script>
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
+    </script>
+
+</body>
+</html>

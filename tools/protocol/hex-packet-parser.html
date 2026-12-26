@@ -1,0 +1,1740 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 HEX 数据包解析器，支持十六进制数据解析、帧头帧尾识别、字节偏移、ASCII 显示及 XOR、SUM、CRC16 校验，适用于8051串口通信和嵌入式开发。">
+    <title>HEX 数据包解析器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .packet-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .packet-field {
+            margin-bottom: 18px;
+        }
+
+        .packet-field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #aab8cd;
+            font-size: 12px;
+        }
+
+        .packet-input,
+        .packet-select {
+            width: 100%;
+            min-height: 40px;
+            padding: 9px 12px;
+            border: 1px solid #293750;
+            border-radius: 7px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .packet-input:focus,
+        .packet-select:focus,
+        .packet-textarea:focus {
+            border-color: #578ee5;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .packet-input::placeholder,
+        .packet-textarea::placeholder {
+            color: #53627a;
+        }
+
+        .packet-textarea {
+            width: 100%;
+            min-height: 150px;
+            resize: vertical;
+            padding: 15px;
+            border: 1px solid #293750;
+            border-radius: 8px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.9;
+            transition: .2s;
+        }
+
+        .packet-textarea:focus {
+            border-color: #578ee5;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .packet-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 15px;
+        }
+
+        .packet-toolbar .tool-btn {
+            min-width: 105px;
+        }
+
+        .packet-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 13px;
+        }
+
+        .packet-preset {
+            padding: 7px 11px;
+            border: 1px solid #27354b;
+            border-radius: 6px;
+            background: #111a29;
+            color: #9eacc2;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .packet-preset:hover {
+            border-color: #5b91e4;
+            color: #dceaff;
+        }
+
+        .packet-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+            margin-top: 20px;
+        }
+
+        .packet-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9cabc1;
+            font-size: 12px;
+        }
+
+        .packet-option input {
+            accent-color: #6ea8ff;
+        }
+
+        .packet-divider {
+            height: 1px;
+            margin: 20px 0;
+            background: #26344a;
+        }
+
+        .packet-section-title {
+            margin: 0 0 15px;
+            color: #d0dff3;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .packet-config-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 13px;
+        }
+
+        .packet-help {
+            margin-top: 6px;
+            color: #667b98;
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .packet-error {
+            display: none;
+            margin-top: 14px;
+            padding: 11px 13px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .packet-error.show {
+            display: block;
+        }
+
+        .packet-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .packet-stat {
+            padding: 13px;
+            border: 1px solid #26354b;
+            border-radius: 7px;
+            background: rgba(13,22,36,.7);
+        }
+
+        .packet-stat span {
+            display: block;
+            margin-bottom: 8px;
+            color: #7f91ab;
+            font-size: 10px;
+        }
+
+        .packet-stat strong {
+            color: #c9ddf8;
+            font-family: Consolas, monospace;
+            font-size: 19px;
+        }
+
+        .packet-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 12px 14px;
+            border: 1px solid #26354b;
+            border-radius: 7px;
+            background: #0c1524;
+        }
+
+        .packet-status-label {
+            color: #899bb5;
+            font-size: 11px;
+        }
+
+        .packet-status-value {
+            color: #e1b77d;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .packet-status-value.success {
+            color: #6cc7a0;
+        }
+
+        .packet-status-value.warning {
+            color: #e6b66e;
+        }
+
+        .packet-status-value.error {
+            color: #ef8585;
+        }
+
+        .packet-table-wrap {
+            overflow-x: auto;
+            border: 1px solid #26354b;
+            border-radius: 8px;
+        }
+
+        .packet-table {
+            width: 100%;
+            min-width: 530px;
+            border-collapse: collapse;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+        }
+
+        .packet-table th {
+            padding: 12px 10px;
+            background: #111d30;
+            color: #9eafc8;
+            font-family: sans-serif;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .packet-table td {
+            padding: 11px 10px;
+            border-top: 1px solid #202e43;
+            color: #b1c2d9;
+        }
+
+        .packet-table tr:hover td {
+            background: rgba(87,142,229,.055);
+        }
+
+        .packet-table .packet-offset {
+            color: #7085a4;
+        }
+
+        .packet-table .packet-hex {
+            color: #9fc5ff;
+            font-weight: 600;
+        }
+
+        .packet-table .packet-ascii {
+            color: #a9d6b8;
+        }
+
+        .packet-hex-view {
+            margin-top: 17px;
+            padding: 16px;
+            border: 1px solid #26354b;
+            border-radius: 8px;
+            background: #090f1b;
+        }
+
+        .packet-hex-view-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 13px;
+            color: #91a5c2;
+            font-size: 11px;
+        }
+
+        .packet-hex-view-content {
+            color: #a9c8f4;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 2;
+            overflow-wrap: anywhere;
+        }
+
+        .packet-frame-list {
+            margin-top: 17px;
+        }
+
+        .packet-frame-item {
+            margin-top: 10px;
+            padding: 13px;
+            border: 1px solid #26354b;
+            border-radius: 7px;
+            background: rgba(13,22,36,.6);
+        }
+
+        .packet-frame-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #c2d5ee;
+            font-size: 11px;
+        }
+
+        .packet-frame-data {
+            color: #9fc5ff;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .packet-frame-meta {
+            margin-top: 8px;
+            color: #71839d;
+            font-size: 10px;
+        }
+
+        .packet-empty {
+            padding: 30px 15px;
+            color: #667991;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .packet-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .packet-info-item {
+            padding: 15px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .packet-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .packet-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .packet-faq {
+            margin-top: 34px;
+        }
+
+        .packet-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .packet-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .packet-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .packet-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        @media(max-width:760px) {
+            .packet-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .packet-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .packet-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:480px) {
+            .packet-config-grid,
+            .packet-options {
+                grid-template-columns: 1fr;
+            }
+
+            .packet-toolbar .tool-btn {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg, #0d1523 0%, #080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column > a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .footer-column > a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">通信协议</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">通信协议</a>
+            <span>/</span>
+            <span>HEX 数据包解析器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">PROTOCOL TOOL / 04</div>
+            <h1 class="tool-page-title">HEX 数据包解析器</h1>
+            <p class="tool-page-description">
+                面向嵌入式开发的十六进制通信数据分析工具。
+                支持字节偏移、ASCII 显示、帧头帧尾识别和常见校验算法，
+                帮助快速分析 8051 串口数据及自定义通信协议。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">数据包输入</div>
+                    <span style="font-size:11px;color:#71819a;">PACKET INPUT</span>
+                </div>
+
+                <div class="packet-field">
+                    <label for="hexInput">HEX 原始数据</label>
+
+                    <textarea
+                        id="hexInput"
+                        class="packet-textarea"
+                        spellcheck="false"
+                        placeholder="输入十六进制数据，例如：&#10;AA 55 03 01 02 03 06 0D&#10;&#10;支持空格、换行、逗号和 0x 前缀"></textarea>
+
+                    <div class="packet-help">
+                        支持格式：AA 55 03、AA550301、0xAA, 0x55, 0x03
+                    </div>
+                </div>
+
+                <div class="packet-presets">
+                    <button class="packet-preset" data-preset="AA 55 03 01 02 03 06 0D">自定义帧示例</button>
+                    <button class="packet-preset" data-preset="01 03 00 00 00 0A C5 CD">Modbus RTU</button>
+                    <button class="packet-preset" data-preset="48 65 6C 6C 6F 20 38 30 35 31">ASCII 示例</button>
+                    <button class="packet-preset" data-preset="AA 55 10 20 30 40 50">简单数据包</button>
+                </div>
+
+                <div class="packet-divider"></div>
+
+                <h3 class="packet-section-title">数据包解析配置</h3>
+
+                <div class="packet-layout">
+
+                    <div>
+
+                        <div class="packet-field">
+                            <label for="frameHeader">帧头 HEX（可选）</label>
+                            <input type="text" id="frameHeader"
+                                class="packet-input" placeholder="例如：AA 55">
+                            <div class="packet-help">
+                                用于识别数据包起始位置，留空则不检测。
+                            </div>
+                        </div>
+
+                        <div class="packet-field">
+                            <label for="frameTail">帧尾 HEX（可选）</label>
+                            <input type="text" id="frameTail"
+                                class="packet-input" placeholder="例如：0D 0A">
+                        </div>
+
+                        <div class="packet-field">
+                            <label for="packetLength">固定帧长度（字节，可选）</label>
+                            <input type="number" id="packetLength"
+                                class="packet-input" min="1" step="1"
+                                placeholder="例如：8">
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <div class="packet-field">
+                            <label for="checksumType">校验算法</label>
+                            <select id="checksumType" class="packet-select">
+                                <option value="none">不进行校验</option>
+                                <option value="xor">XOR 异或校验</option>
+                                <option value="sum">SUM 累加和</option>
+                                <option value="crc16">CRC16 / MODBUS</option>
+                            </select>
+                        </div>
+
+                        <div class="packet-field">
+                            <label for="checksumStart">校验数据起始偏移</label>
+                            <input type="number" id="checksumStart"
+                                class="packet-input" min="0" value="0">
+                        </div>
+
+                        <div class="packet-field">
+                            <label for="checksumPosition">校验字段起始偏移</label>
+                            <input type="number" id="checksumPosition"
+                                class="packet-input" min="0" value="6">
+                            <div class="packet-help">
+                                相对于整个输入数据，从 0 开始计数。
+                                CRC16 占用两个字节，低字节在前。
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="packet-options">
+                    <label class="packet-option">
+                        <input type="checkbox" id="showAscii" checked>
+                        显示 ASCII 字符
+                    </label>
+
+                    <label class="packet-option">
+                        <input type="checkbox" id="showDecimal" checked>
+                        显示十进制数值
+                    </label>
+
+                    <label class="packet-option">
+                        <input type="checkbox" id="splitFrames">
+                        按帧头自动分包
+                    </label>
+
+                    <label class="packet-option">
+                        <input type="checkbox" id="uppercase" checked>
+                        HEX 使用大写
+                    </label>
+                </div>
+
+                <div class="packet-error" id="errorBox"></div>
+
+                <div class="packet-toolbar">
+                    <button class="tool-btn tool-btn-primary" id="parseBtn">
+                        解析数据包
+                    </button>
+
+                    <button class="tool-btn" id="clearBtn">
+                        清空
+                    </button>
+
+                    <button class="tool-btn" id="copyBtn">
+                        复制解析结果
+                    </button>
+
+                    <button class="tool-btn" id="exportBtn">
+                        导出 TXT
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="tool-panel" style="margin-top:20px;">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">解析结果</div>
+                    <span style="font-size:11px;color:#71819a;">ANALYSIS RESULT</span>
+                </div>
+
+                <div class="packet-stats">
+                    <div class="packet-stat">
+                        <span>总字节数</span>
+                        <strong id="byteCount">0</strong>
+                    </div>
+
+                    <div class="packet-stat">
+                        <span>检测帧数</span>
+                        <strong id="frameCount">0</strong>
+                    </div>
+
+                    <div class="packet-stat">
+                        <span>帧头状态</span>
+                        <strong id="headerStatus" style="font-size:13px;">--</strong>
+                    </div>
+
+                    <div class="packet-stat">
+                        <span>校验状态</span>
+                        <strong id="checksumStatus" style="font-size:13px;">--</strong>
+                    </div>
+                </div>
+
+                <div class="packet-status">
+                    <span class="packet-status-label">解析状态</span>
+                    <span class="packet-status-value" id="parseStatus">等待输入数据</span>
+                </div>
+
+                <div class="packet-table-wrap">
+                    <table class="packet-table">
+                        <thead>
+                            <tr>
+                                <th>OFFSET</th>
+                                <th>HEX</th>
+                                <th>DEC</th>
+                                <th>ASCII</th>
+                                <th>BIN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packetTableBody">
+                            <tr>
+                                <td colspan="5" class="packet-empty">
+                                    输入 HEX 数据并点击解析
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="packet-hex-view">
+                    <div class="packet-hex-view-header">
+                        <span>HEX DATA VIEW</span>
+                        <span id="hexLength">0 BYTES</span>
+                    </div>
+
+                    <div class="packet-hex-view-content" id="hexView">
+                        --
+                    </div>
+                </div>
+
+                <div class="packet-frame-list">
+                    <h3 class="packet-section-title">数据帧识别</h3>
+
+                    <div id="frameList">
+                        <div class="packet-empty">
+                            暂无识别结果
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="packet-info-grid">
+
+                <div class="packet-info-item">
+                    <strong>逐字节解析</strong>
+                    <p>显示每个字节的偏移地址、HEX、DEC、ASCII 和二进制表示。</p>
+                </div>
+
+                <div class="packet-info-item">
+                    <strong>协议帧识别</strong>
+                    <p>支持自定义帧头、帧尾及固定长度，方便分析自定义通信协议。</p>
+                </div>
+
+                <div class="packet-info-item">
+                    <strong>校验算法分析</strong>
+                    <p>支持 XOR、SUM 和 CRC16/MODBUS，辅助定位通信数据错误。</p>
+                </div>
+
+            </div>
+
+            <section class="packet-faq">
+                <h2>使用说明</h2>
+
+                <div class="packet-faq-item">
+                    <h3>1. HEX 数据包解析器有什么用途？</h3>
+                    <p>
+                        它用于分析串口、UART、RS232、RS485 等通信过程中接收到的
+                        十六进制数据。可以查看每个字节的实际数值、字符表示和偏移位置，
+                        方便调试嵌入式设备及自定义通信协议。
+                    </p>
+                </div>
+
+                <div class="packet-faq-item">
+                    <h3>2. 如何识别通信数据帧？</h3>
+                    <p>
+                        可以指定帧头和帧尾，例如 AA 55 作为帧头，
+                        0D 0A 作为帧尾。解析器会根据配置查找符合条件的数据帧。
+                        需要注意，实际协议可能还包含长度字段及转义规则，
+                        这些内容需要结合具体协议进一步解析。
+                    </p>
+                </div>
+
+                <div class="packet-faq-item">
+                    <h3>3. CRC16/MODBUS 的字节顺序是什么？</h3>
+                    <p>
+                        Modbus RTU 在线路上传输 CRC16 时，低字节先发送，
+                        高字节后发送。例如计算得到 CRC 为 0xCDC5，
+                        数据包中的顺序为 C5 CD。
+                    </p>
+                </div>
+
+                <div class="packet-faq-item">
+                    <h3>4. XOR 和 SUM 校验有什么区别？</h3>
+                    <p>
+                        XOR 校验是对参与计算的字节逐个执行异或操作，
+                        SUM 校验则是将所有字节累加后取低 8 位。
+                        两者计算简单，但错误检测能力有限，
+                        实际工程中应按照通信协议规定选择校验方式。
+                    </p>
+                </div>
+
+                <div class="packet-faq-item">
+                    <h3>5. 为什么解析结果和设备接收到的数据不同？</h3>
+                    <p>
+                        应首先检查串口助手的显示模式。
+                        HEX 显示表示实际字节，ASCII 显示表示字符。
+                        例如字节 0x41 在 HEX 模式下显示为 41，
+                        在 ASCII 模式下显示为 A。
+                        此外还应检查波特率、校验位、停止位和数据丢失情况。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    let lastResult = null;
+
+    function showError(message) {
+        $("errorBox").textContent = message;
+        $("errorBox").classList.add("show");
+    }
+
+    function clearError() {
+        $("errorBox").textContent = "";
+        $("errorBox").classList.remove("show");
+    }
+
+    function parseHex(value) {
+        let input = value.trim();
+
+        if (!input) {
+            throw new Error("请输入 HEX 数据。");
+        }
+
+        input = input.replace(/0x/gi, "");
+        input = input.replace(/[\s,，:;；\-]/g, "");
+
+        if (!/^[0-9a-fA-F]+$/.test(input)) {
+            throw new Error("HEX 数据包含非法字符，请检查输入。");
+        }
+
+        if (input.length % 2 !== 0) {
+            throw new Error("HEX 数据长度必须为偶数，每个字节需要两个十六进制字符。");
+        }
+
+        const bytes = new Uint8Array(input.length / 2);
+
+        for (let i = 0; i < input.length; i += 2) {
+            bytes[i / 2] = parseInt(input.slice(i, i + 2), 16);
+        }
+
+        return bytes;
+    }
+
+    function formatHex(bytes) {
+        const hex = Array.from(bytes, byte =>
+            byte.toString(16).padStart(2, "0")
+        );
+
+        return $("uppercase").checked
+            ? hex.map(x => x.toUpperCase()).join(" ")
+            : hex.join(" ");
+    }
+
+    function formatAscii(byte) {
+        if (byte >= 32 && byte <= 126) {
+            return String.fromCharCode(byte);
+        }
+
+        return ".";
+    }
+
+    function formatBinary(byte) {
+        return byte.toString(2).padStart(8, "0");
+    }
+
+    function parseOptionalHex(id) {
+        const value = $(id).value.trim();
+        return value ? Array.from(parseHex(value)) : [];
+    }
+
+    function findSequence(data, sequence, start) {
+        if (!sequence.length) {
+            return -1;
+        }
+
+        for (let i = start; i <= data.length - sequence.length; i++) {
+            let match = true;
+
+            for (let j = 0; j < sequence.length; j++) {
+                if (data[i + j] !== sequence[j]) {
+                    match = false;
+                    break;
+                }
+            }
+
+            if (match) return i;
+        }
+
+        return -1;
+    }
+
+    function findFrames(data, header, tail, fixedLength) {
+        const frames = [];
+
+        if (header.length) {
+            let searchFrom = 0;
+
+            while (searchFrom < data.length) {
+                const start = findSequence(data, header, searchFrom);
+
+                if (start < 0) break;
+
+                let end;
+
+                if (fixedLength) {
+                    end = start + fixedLength;
+
+                    if (end > data.length) {
+                        frames.push({
+                            start,
+                            end: data.length,
+                            complete: false,
+                            data: data.slice(start)
+                        });
+                        break;
+                    }
+                } else if (tail.length) {
+                    const tailStart = findSequence(
+                        data,
+                        tail,
+                        start + header.length
+                    );
+
+                    if (tailStart < 0) {
+                        frames.push({
+                            start,
+                            end: data.length,
+                            complete: false,
+                            data: data.slice(start)
+                        });
+                        break;
+                    }
+
+                    end = tailStart + tail.length;
+                } else {
+                    end = data.length;
+                }
+
+                frames.push({
+                    start,
+                    end,
+                    complete: true,
+                    data: data.slice(start, end)
+                });
+
+                searchFrom = end > start ? end : start + 1;
+            }
+
+            return frames;
+        }
+
+        if (fixedLength) {
+            for (let i = 0; i < data.length; i += fixedLength) {
+                const end = Math.min(i + fixedLength, data.length);
+
+                frames.push({
+                    start: i,
+                    end,
+                    complete: end - i === fixedLength,
+                    data: data.slice(i, end)
+                });
+            }
+
+            return frames;
+        }
+
+        if (tail.length) {
+            let start = 0;
+
+            while (start < data.length) {
+                const tailStart = findSequence(data, tail, start);
+
+                if (tailStart < 0) {
+                    frames.push({
+                        start,
+                        end: data.length,
+                        complete: false,
+                        data: data.slice(start)
+                    });
+                    break;
+                }
+
+                const end = tailStart + tail.length;
+
+                frames.push({
+                    start,
+                    end,
+                    complete: true,
+                    data: data.slice(start, end)
+                });
+
+                start = end;
+            }
+
+            return frames;
+        }
+
+        if (data.length) {
+            frames.push({
+                start: 0,
+                end: data.length,
+                complete: true,
+                data: data.slice()
+            });
+        }
+
+        return frames;
+    }
+
+    function calculateChecksum(data, start, end, type) {
+        const bytes = data.slice(start, end);
+
+        if (type === "xor") {
+            return bytes.reduce((value, byte) => value ^ byte, 0);
+        }
+
+        if (type === "sum") {
+            return bytes.reduce((value, byte) => value + byte, 0) & 0xFF;
+        }
+
+        if (type === "crc16") {
+            let crc = 0xFFFF;
+
+            for (const byte of bytes) {
+                crc ^= byte;
+
+                for (let i = 0; i < 8; i++) {
+                    if (crc & 1) {
+                        crc = (crc >> 1) ^ 0xA001;
+                    } else {
+                        crc >>= 1;
+                    }
+                }
+            }
+
+            return crc & 0xFFFF;
+        }
+
+        return null;
+    }
+
+    function checkChecksum(data) {
+        const type = $("checksumType").value;
+
+        if (type === "none") {
+            return {
+                enabled: false,
+                valid: null,
+                message: "未启用校验"
+            };
+        }
+
+        const start = Number($("checksumStart").value);
+        const position = Number($("checksumPosition").value);
+
+        if (!Number.isInteger(start) || start < 0 ||
+            !Number.isInteger(position) || position < 0) {
+            throw new Error("校验字段偏移必须是非负整数。");
+        }
+
+        const fieldLength = type === "crc16" ? 2 : 1;
+
+        if (start >= position || position + fieldLength > data.length) {
+            throw new Error("校验字段位置超出数据范围，或校验数据范围无效。");
+        }
+
+        // 校验计算不包含校验字段本身。
+        const calculated = calculateChecksum(
+            data,
+            start,
+            position,
+            type
+        );
+
+        let received;
+
+        if (type === "crc16") {
+            // Modbus CRC 低字节在前
+            received = data[position] | (data[position + 1] << 8);
+        } else {
+            received = data[position];
+        }
+
+        const valid = calculated === received;
+
+        return {
+            enabled: true,
+            valid,
+            calculated,
+            received,
+            start,
+            position,
+            fieldLength,
+            message: valid ? "校验通过" : "校验失败",
+            type
+        };
+    }
+
+    function renderTable(data) {
+        const body = $("packetTableBody");
+        const showAscii = $("showAscii").checked;
+        const showDecimal = $("showDecimal").checked;
+
+        if (!data.length) {
+            body.innerHTML =
+                '<tr><td colspan="5" class="packet-empty">没有数据</td></tr>';
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        data.forEach((byte, index) => {
+            const row = document.createElement("tr");
+
+            const values = [
+                index.toString().padStart(4, "0"),
+                byte.toString(16).padStart(2, "0").toUpperCase(),
+                showDecimal ? byte.toString(10) : "--",
+                showAscii ? formatAscii(byte) : "--",
+                formatBinary(byte)
+            ];
+
+            values.forEach((value, column) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+
+                if (column === 0) cell.className = "packet-offset";
+                if (column === 1) cell.className = "packet-hex";
+                if (column === 3) cell.className = "packet-ascii";
+
+                row.appendChild(cell);
+            });
+
+            fragment.appendChild(row);
+        });
+
+        body.replaceChildren(fragment);
+    }
+
+    function renderFrames(frames) {
+        const container = $("frameList");
+
+        if (!frames.length) {
+            container.innerHTML =
+                '<div class="packet-empty">未检测到符合条件的数据帧</div>';
+            return;
+        }
+
+        container.replaceChildren();
+
+        frames.forEach((frame, index) => {
+            const item = document.createElement("div");
+            item.className = "packet-frame-item";
+
+            const header = document.createElement("div");
+            header.className = "packet-frame-header";
+
+            const title = document.createElement("strong");
+            title.textContent = "FRAME " + String(index + 1).padStart(2, "0");
+
+            const status = document.createElement("span");
+            status.style.color = frame.complete ? "#6cc7a0" : "#e6b66e";
+            status.textContent = frame.complete ? "完整数据帧" : "不完整数据帧";
+
+            header.append(title, status);
+
+            const content = document.createElement("div");
+            content.className = "packet-frame-data";
+            content.textContent = formatHex(frame.data);
+
+            const meta = document.createElement("div");
+            meta.className = "packet-frame-meta";
+            meta.textContent =
+                "起始偏移: " + frame.start +
+                " | 结束位置: " + frame.end +
+                " | 长度: " + frame.data.length + " Bytes";
+
+            item.append(header, content, meta);
+            container.appendChild(item);
+        });
+    }
+
+    function renderChecksum(result) {
+        const element = $("checksumStatus");
+
+        if (!result.enabled) {
+            element.textContent = "未启用";
+            element.style.color = "#8295b1";
+            return;
+        }
+
+        element.textContent = result.valid ? "PASS" : "FAIL";
+        element.style.color = result.valid ? "#6cc7a0" : "#ef8585";
+    }
+
+    function parse() {
+        clearError();
+
+        try {
+            const data = parseHex($("hexInput").value);
+
+            const header = parseOptionalHex("frameHeader");
+            const tail = parseOptionalHex("frameTail");
+
+            const lengthValue = $("packetLength").value.trim();
+            const fixedLength = lengthValue ? Number(lengthValue) : 0;
+
+            if (lengthValue &&
+                (!Number.isInteger(fixedLength) || fixedLength <= 0)) {
+                throw new Error("固定帧长度必须是大于 0 的整数。");
+            }
+
+            if ($("splitFrames").checked && !header.length &&
+                !tail.length && !fixedLength) {
+                throw new Error("自动分包至少需要设置帧头、帧尾或固定帧长度。");
+            }
+
+            if (header.length && tail.length &&
+                header.length + tail.length > data.length) {
+                throw new Error("帧头和帧尾长度超过输入数据长度。");
+            }
+
+            const frames = findFrames(
+                data,
+                header,
+                tail,
+                fixedLength
+            );
+
+            let headerFound = true;
+
+            if (header.length) {
+                headerFound = findSequence(data, header, 0) >= 0;
+            }
+
+            let checksum = {
+                enabled: false,
+                valid: null,
+                message: "未启用校验"
+            };
+
+            if ($("checksumType").value !== "none") {
+                checksum = checkChecksum(data);
+            }
+
+            $("byteCount").textContent = data.length;
+            $("frameCount").textContent = frames.length;
+
+            $("headerStatus").textContent =
+                header.length
+                    ? (headerFound ? "FOUND" : "NOT FOUND")
+                    : "N/A";
+
+            $("headerStatus").style.color =
+                headerFound ? "#6cc7a0" : "#e6b66e";
+
+            renderChecksum(checksum);
+            renderTable(data);
+            renderFrames(frames);
+
+            $("hexView").textContent = formatHex(data);
+            $("hexLength").textContent = data.length + " BYTES";
+
+            const status = $("parseStatus");
+
+            if (checksum.enabled && !checksum.valid) {
+                status.textContent = "解析完成，校验失败";
+                status.className = "packet-status-value error";
+            } else if (header.length && !headerFound) {
+                status.textContent = "解析完成，未找到指定帧头";
+                status.className = "packet-status-value warning";
+            } else if (frames.some(frame => !frame.complete)) {
+                status.textContent = "解析完成，存在不完整数据帧";
+                status.className = "packet-status-value warning";
+            } else {
+                status.textContent = "解析成功";
+                status.className = "packet-status-value success";
+            }
+
+            lastResult = {
+                data,
+                frames,
+                checksum,
+                headerFound
+            };
+
+        } catch (error) {
+            showError(error.message || "数据解析失败。");
+        }
+    }
+
+    function buildReport() {
+        if (!lastResult) {
+            throw new Error("请先解析数据。");
+        }
+
+        const result = lastResult;
+        const lines = [];
+
+        lines.push("51 TOOLS - HEX PACKET PARSER");
+        lines.push("================================");
+        lines.push("Total Bytes: " + result.data.length);
+        lines.push("Frame Count: " + result.frames.length);
+        lines.push("Header Found: " + (result.headerFound ? "YES" : "NO"));
+        lines.push("Checksum: " + result.checksum.message);
+        lines.push("");
+
+        lines.push("[HEX DATA]");
+        lines.push(formatHex(result.data));
+        lines.push("");
+
+        lines.push("[BYTE ANALYSIS]");
+
+        result.data.forEach((byte, index) => {
+            lines.push(
+                "OFFSET " + index.toString().padStart(4, "0") +
+                " | HEX " + byte.toString(16).padStart(2, "0").toUpperCase() +
+                " | DEC " + byte +
+                " | ASCII " + formatAscii(byte) +
+                " | BIN " + formatBinary(byte)
+            );
+        });
+
+        lines.push("");
+        lines.push("[FRAMES]");
+
+        result.frames.forEach((frame, index) => {
+            lines.push("FRAME " + (index + 1));
+            lines.push("START: " + frame.start);
+            lines.push("LENGTH: " + frame.data.length);
+            lines.push("COMPLETE: " + frame.complete);
+            lines.push(formatHex(frame.data));
+            lines.push("");
+        });
+
+        if (result.checksum.enabled) {
+            lines.push("[CHECKSUM]");
+            lines.push("TYPE: " + result.checksum.type);
+            lines.push("CALCULATED: " +
+                result.checksum.calculated);
+            lines.push("RECEIVED: " +
+                result.checksum.received);
+            lines.push("RESULT: " +
+                result.checksum.message);
+        }
+
+        return lines.join("\n");
+    }
+
+    async function copyResult() {
+        try {
+            const report = buildReport();
+
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(report);
+            } else {
+                const temp = document.createElement("textarea");
+                temp.value = report;
+                temp.style.position = "fixed";
+                temp.style.opacity = "0";
+                document.body.appendChild(temp);
+                temp.select();
+
+                const success = document.execCommand("copy");
+                temp.remove();
+
+                if (!success) throw new Error("复制失败。");
+            }
+
+            const button = $("copyBtn");
+            const old = button.textContent;
+            button.textContent = "已复制";
+
+            setTimeout(() => button.textContent = old, 1200);
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    function exportResult() {
+        try {
+            const report = buildReport();
+
+            const blob = new Blob(
+                ["\uFEFF" + report],
+                { type: "text/plain;charset=utf-8" }
+            );
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "hex-packet-analysis.txt";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            URL.revokeObjectURL(url);
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    function clearAll() {
+        $("hexInput").value = "";
+        $("frameHeader").value = "";
+        $("frameTail").value = "";
+        $("packetLength").value = "";
+
+        $("checksumType").value = "none";
+        $("checksumStart").value = "0";
+        $("checksumPosition").value = "6";
+
+        $("byteCount").textContent = "0";
+        $("frameCount").textContent = "0";
+        $("headerStatus").textContent = "--";
+        $("checksumStatus").textContent = "--";
+
+        $("parseStatus").textContent = "等待输入数据";
+        $("parseStatus").className = "packet-status-value";
+
+        $("packetTableBody").innerHTML =
+            '<tr><td colspan="5" class="packet-empty">输入 HEX 数据并点击解析</td></tr>';
+
+        $("hexView").textContent = "--";
+        $("hexLength").textContent = "0 BYTES";
+
+        $("frameList").innerHTML =
+            '<div class="packet-empty">暂无识别结果</div>';
+
+        lastResult = null;
+        clearError();
+    }
+
+    // 预设数据
+
+    document.querySelectorAll("[data-preset]").forEach(button => {
+        button.addEventListener("click", () => {
+            $("hexInput").value = button.dataset.preset;
+            clearError();
+            parse();
+        });
+    });
+
+    // 操作事件
+
+    $("parseBtn").addEventListener("click", parse);
+    $("clearBtn").addEventListener("click", clearAll);
+    $("copyBtn").addEventListener("click", copyResult);
+    $("exportBtn").addEventListener("click", exportResult);
+
+    // 配置修改后重新解析
+    [
+        "showAscii",
+        "showDecimal",
+        "uppercase",
+        "frameHeader",
+        "frameTail",
+        "packetLength",
+        "checksumType",
+        "checksumStart",
+        "checksumPosition",
+        "splitFrames"
+    ].forEach(id => {
+        $(id).addEventListener("change", () => {
+            if ($("hexInput").value.trim()) {
+                parse();
+            }
+        });
+    });
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+})();
+</script>
+
+</body>
+</html>

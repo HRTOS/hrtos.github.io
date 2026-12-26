@@ -1,0 +1,1310 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="8051单片机串口波特率计算器，支持Timer1、Timer2、STC 1T/12T定时器配置，自动计算TH1、TL1、RCAP2H、RCAP2L及波特率误差。">
+    <title>UART 波特率计算器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .uart-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .uart-field {
+            min-width: 0;
+        }
+
+        .uart-field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aab7cb;
+            font-size: 12px;
+        }
+
+        .uart-input,
+        .uart-select {
+            width: 100%;
+            height: 41px;
+            padding: 0 12px;
+            border: 1px solid #293750;
+            border-radius: 7px;
+            outline: none;
+            background: #0b1220;
+            color: #e1eaf8;
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .uart-input:focus,
+        .uart-select:focus {
+            border-color: #578ee5;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .uart-input::placeholder {
+            color: #53627a;
+        }
+
+        .uart-field-hint {
+            margin-top: 6px;
+            color: #687993;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .uart-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .uart-preset {
+            padding: 7px 12px;
+            border: 1px solid #293750;
+            border-radius: 6px;
+            background: #111a29;
+            color: #9eacc2;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .uart-preset:hover,
+        .uart-preset.active {
+            border-color: #578ee5;
+            background: rgba(87,142,229,.1);
+            color: #b9d4ff;
+        }
+
+        .uart-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 23px;
+        }
+
+        .uart-toolbar .tool-btn {
+            min-width: 120px;
+        }
+
+        .uart-result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .uart-result-card {
+            padding: 17px;
+            border: 1px solid #263750;
+            border-radius: 9px;
+            background: linear-gradient(145deg, #121e31, #0d1625);
+        }
+
+        .uart-result-label {
+            color: #8092ad;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .uart-result-value {
+            margin-top: 10px;
+            color: #dceaff;
+            font-family: Consolas, monospace;
+            font-size: 23px;
+            font-weight: 650;
+            word-break: break-all;
+        }
+
+        .uart-result-unit {
+            margin-top: 5px;
+            color: #74849e;
+            font-size: 10px;
+        }
+
+        .uart-register-list {
+            margin-top: 20px;
+            border: 1px solid #263750;
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .uart-register-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid #263750;
+            background: #111c2d;
+        }
+
+        .uart-register-header strong {
+            color: #dce8fa;
+            font-size: 13px;
+        }
+
+        .uart-register-header span {
+            color: #7588a5;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .uart-register-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.2fr;
+            gap: 10px;
+            align-items: center;
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(38,55,80,.65);
+        }
+
+        .uart-register-row:last-child {
+            border-bottom: 0;
+        }
+
+        .uart-register-name {
+            color: #a9b9d0;
+            font-size: 12px;
+        }
+
+        .uart-register-value {
+            color: #8ebaff;
+            font-family: Consolas, monospace;
+            font-size: 15px;
+            font-weight: 650;
+        }
+
+        .uart-register-desc {
+            color: #687b97;
+            font-size: 10px;
+            text-align: right;
+        }
+
+        .uart-error {
+            display: none;
+            margin-top: 15px;
+            padding: 12px 14px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .uart-error.show {
+            display: block;
+        }
+
+        .uart-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            padding: 12px 14px;
+            border: 1px solid rgba(75,181,139,.17);
+            border-radius: 7px;
+            background: rgba(45,135,101,.05);
+        }
+
+        .uart-status-label {
+            color: #8fa99f;
+            font-size: 11px;
+        }
+
+        .uart-status-value {
+            color: #70d5a8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .uart-status.warning {
+            border-color: rgba(230,170,75,.2);
+            background: rgba(230,170,75,.05);
+        }
+
+        .uart-status.warning .uart-status-label,
+        .uart-status.warning .uart-status-value {
+            color: #e6b86e;
+        }
+
+        .uart-status.danger {
+            border-color: rgba(239,104,104,.2);
+            background: rgba(239,104,104,.05);
+        }
+
+        .uart-status.danger .uart-status-label,
+        .uart-status.danger .uart-status-value {
+            color: #ef8989;
+        }
+
+        .uart-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .uart-info-item {
+            padding: 15px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .uart-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .uart-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .uart-formula {
+            margin-top: 22px;
+            padding: 18px;
+            border: 1px solid #263750;
+            border-radius: 9px;
+            background: #0c1422;
+        }
+
+        .uart-formula h3 {
+            margin: 0 0 13px;
+            color: #d5e3f8;
+            font-size: 13px;
+        }
+
+        .uart-formula code {
+            display: block;
+            margin: 9px 0;
+            padding: 11px 13px;
+            border-radius: 6px;
+            background: #111e30;
+            color: #9fc5ff;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            overflow-x: auto;
+        }
+
+        .uart-formula p {
+            margin: 12px 0 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .uart-faq {
+            margin-top: 34px;
+        }
+
+        .uart-faq h2 {
+            margin-bottom: 16px;
+            font-size: 18px;
+            color: #dce7f7;
+        }
+
+        .uart-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .uart-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .uart-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width:760px) {
+            .uart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .uart-result-grid,
+            .uart-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .uart-register-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .uart-register-desc {
+                grid-column: 1 / -1;
+                text-align: left;
+            }
+
+            .uart-result-value {
+                font-size: 20px;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg, #0d1523 0%, #080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column > a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: color .2s,transform .2s;
+        }
+
+        .footer-column > a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">单片机工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">单片机工具</a>
+            <span>/</span>
+            <span>UART 波特率计算器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">MCU TOOL / 03</div>
+            <h1 class="tool-page-title">UART 波特率计算器</h1>
+            <p class="tool-page-description">
+                面向 8051 / MCS-51 单片机的串口波特率计算工具。
+                支持 Timer1 模式2、Timer2 自动重装载及自定义定时器时钟分频，
+                自动计算定时器重装载值、实际波特率和通信误差。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">波特率计算工作区</div>
+                    <span style="font-size:11px;color:#71819a;">UART CONFIGURATION</span>
+                </div>
+
+                <div class="uart-layout">
+
+                    <div class="uart-field">
+                        <label for="oscFreq">系统晶振频率（MHz）</label>
+                        <input class="uart-input" id="oscFreq" type="number"
+                               value="11.0592" min="0.001" step="any">
+                        <div class="uart-field-hint">
+                            例如：11.0592 MHz、12 MHz、24 MHz。
+                        </div>
+                    </div>
+
+                    <div class="uart-field">
+                        <label for="baudRate">目标波特率（bps）</label>
+                        <input class="uart-input" id="baudRate" type="number"
+                               value="9600" min="1" step="1">
+                        <div class="uart-field-hint">
+                            输入希望实现的串口通信速率。
+                        </div>
+                    </div>
+
+                    <div class="uart-field">
+                        <label for="timerMode">波特率发生方式</label>
+                        <select class="uart-select" id="timerMode">
+                            <option value="timer1">Timer1 模式2（8位自动重装载）</option>
+                            <option value="timer1-mode1">Timer1 模式1（16位软件重装载）</option>
+                            <option value="timer2">Timer2 自动重装载</option>
+                        </select>
+                    </div>
+
+                    <div class="uart-field">
+                        <label for="clockDiv">定时器时钟分频系数</label>
+                        <select class="uart-select" id="clockDiv">
+                            <option value="12">12T（经典8051）</option>
+                            <option value="6">6T</option>
+                            <option value="1">1T（STC增强型）</option>
+                            <option value="2">2T</option>
+                            <option value="4">4T</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+
+                    <div class="uart-field" id="customDivField" style="display:none;">
+                        <label for="customDiv">自定义分频系数</label>
+                        <input class="uart-input" id="customDiv" type="number"
+                               value="12" min="1" step="1">
+                        <div class="uart-field-hint">
+                            定时器计数频率 = 晶振频率 ÷ 分频系数。
+                        </div>
+                    </div>
+
+                    <div class="uart-field" id="timer2DivField" style="display:none;">
+                        <label for="timer2Factor">Timer2 波特率公式系数</label>
+                        <select class="uart-select" id="timer2Factor">
+                            <option value="16">16（标准8052）</option>
+                            <option value="32">32（特殊配置）</option>
+                        </select>
+                        <div class="uart-field-hint">
+                            Timer2 常见公式使用 16；请根据芯片手册确认。
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="uart-presets">
+                    <button class="uart-preset" data-baud="4800">4800</button>
+                    <button class="uart-preset active" data-baud="9600">9600</button>
+                    <button class="uart-preset" data-baud="19200">19200</button>
+                    <button class="uart-preset" data-baud="38400">38400</button>
+                    <button class="uart-preset" data-baud="57600">57600</button>
+                    <button class="uart-preset" data-baud="115200">115200</button>
+                </div>
+
+                <div class="uart-toolbar">
+                    <button class="tool-btn tool-btn-primary" id="calculateBtn">
+                        计算波特率
+                    </button>
+                    <button class="tool-btn" id="copyBtn">
+                        复制寄存器配置
+                    </button>
+                    <button class="tool-btn" id="resetBtn">
+                        恢复默认
+                    </button>
+                </div>
+
+                <div class="uart-error" id="errorBox"></div>
+
+            </div>
+
+            <div class="uart-result-grid">
+
+                <div class="uart-result-card">
+                    <div class="uart-result-label">ACTUAL BAUD RATE</div>
+                    <div class="uart-result-value" id="actualBaud">9600</div>
+                    <div class="uart-result-unit">实际波特率 / bps</div>
+                </div>
+
+                <div class="uart-result-card">
+                    <div class="uart-result-label">BAUD ERROR</div>
+                    <div class="uart-result-value" id="errorRate">0.00%</div>
+                    <div class="uart-result-unit">相对目标波特率误差</div>
+                </div>
+
+                <div class="uart-result-card">
+                    <div class="uart-result-label">TIMER FREQUENCY</div>
+                    <div class="uart-result-value" id="timerFreq">921.6K</div>
+                    <div class="uart-result-unit">定时器计数频率 / Hz</div>
+                </div>
+
+            </div>
+
+            <div class="uart-register-list">
+
+                <div class="uart-register-header">
+                    <strong>寄存器配置结果</strong>
+                    <span>REGISTER VALUES</span>
+                </div>
+
+                <div id="registerResults">
+                    <div class="uart-register-row">
+                        <div class="uart-register-name">TH1</div>
+                        <div class="uart-register-value">0xFD</div>
+                        <div class="uart-register-desc">Timer1 重装载值</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="uart-status" id="statusBox">
+                <span class="uart-status-label">通信误差评价</span>
+                <span class="uart-status-value" id="statusText">
+                    误差极小，适合常规通信
+                </span>
+            </div>
+
+            <div class="uart-formula">
+                <h3>波特率计算公式</h3>
+
+                <div id="formulaContent">
+                    <code>
+                        Baud = Fosc / (12 × 32 × (256 - TH1))
+                    </code>
+                </div>
+
+                <p>
+                    说明：以上公式中的 12 为定时器时钟分频系数，
+                    32 为串口模式1常用波特率分频系数。
+                    Timer1 模式2的计数重装载范围为 0～255。
+                </p>
+            </div>
+
+            <div class="uart-info-grid">
+
+                <div class="uart-info-item">
+                    <strong>Timer1 模式2</strong>
+                    <p>
+                        使用 8 位自动重装载定时器。
+                        经典 8051 串口模式1常用方案，
+                        通过 TH1 设置波特率。
+                    </p>
+                </div>
+
+                <div class="uart-info-item">
+                    <strong>Timer1 模式1</strong>
+                    <p>
+                        使用 16 位定时器。
+                        需要软件重新装载定时器初值，
+                        实际实现还需考虑中断延迟。
+                    </p>
+                </div>
+
+                <div class="uart-info-item">
+                    <strong>Timer2 自动重装载</strong>
+                    <p>
+                        8052 及部分增强型 8051 支持。
+                        可通过 RCAP2H 和 RCAP2L
+                        设置波特率重装载值。
+                    </p>
+                </div>
+
+            </div>
+
+            <section class="uart-faq">
+
+                <h2>使用说明</h2>
+
+                <div class="uart-faq-item">
+                    <h3>1. 为什么 8051 常用 11.0592 MHz 晶振？</h3>
+                    <p>
+                        11.0592 MHz 可以较好地整除多个常用串口波特率，
+                        例如 9600、19200、38400 等，
+                        能够获得较小的波特率误差。
+                        因此它在经典 8051 串口应用中非常常见。
+                    </p>
+                </div>
+
+                <div class="uart-faq-item">
+                    <h3>2. 1T 和 12T 有什么区别？</h3>
+                    <p>
+                        传统 8051 定时器通常每 12 个振荡周期计数一次，
+                        部分 STC 增强型芯片支持 1T、6T 等定时器时钟配置。
+                        具体分频方式需要参考芯片手册，
+                        不能仅凭 CPU 是 1T 就认定所有定时器都是 1T。
+                    </p>
+                </div>
+
+                <div class="uart-faq-item">
+                    <h3>3. 波特率误差多少才合适？</h3>
+                    <p>
+                        通常希望发送端和接收端的波特率误差尽量小。
+                        本工具将误差小于 1% 作为优秀参考，
+                        1%～2% 作为一般参考，超过 2% 时建议检查配置。
+                        实际容差还取决于通信双方时钟误差和串口采样机制。
+                    </p>
+                </div>
+
+                <div class="uart-faq-item">
+                    <h3>4. 为什么计算出的波特率和实际不一致？</h3>
+                    <p>
+                        常见原因包括定时器分频设置错误、
+                        串口 SMOD 位配置不同、
+                        Timer2 时钟选择不一致、
+                        晶振实际频率偏差，以及芯片内部时钟配置不同。
+                        请结合具体 MCU 数据手册核对。
+                    </p>
+                </div>
+
+                <div class="uart-faq-item">
+                    <h3>5. SMOD 位对波特率有什么影响？</h3>
+                    <p>
+                        在经典 8051 的串口模式1中，
+                        PCON 寄存器中的 SMOD 位可以使波特率加倍。
+                        本工具默认 SMOD=0。
+                        若使用 SMOD=1，计算时应将对应波特率系数减半。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const oscFreq = $("oscFreq");
+    const baudRate = $("baudRate");
+    const timerMode = $("timerMode");
+    const clockDiv = $("clockDiv");
+    const customDiv = $("customDiv");
+    const timer2Factor = $("timer2Factor");
+
+    const errorBox = $("errorBox");
+
+    let lastConfig = null;
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function getDivider() {
+        if (clockDiv.value === "custom") {
+            const value = Number(customDiv.value);
+
+            if (!Number.isInteger(value) || value < 1 || value > 65535) {
+                throw new Error("自定义分频系数必须为 1～65535 的整数。");
+            }
+
+            return value;
+        }
+
+        return Number(clockDiv.value);
+    }
+
+    function formatFrequency(value) {
+        if (value >= 1e6) {
+            return (value / 1e6).toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + "M";
+        }
+
+        if (value >= 1e3) {
+            return (value / 1e3).toFixed(3).replace(/0+$/, "").replace(/\.$/, "") + "K";
+        }
+
+        return value.toFixed(2);
+    }
+
+    function hex(value) {
+        return "0x" + value.toString(16).toUpperCase().padStart(2, "0");
+    }
+
+    function calculate() {
+        clearError();
+
+        try {
+            const fosc = Number(oscFreq.value) * 1e6;
+            const target = Number(baudRate.value);
+            const divider = getDivider();
+            const mode = timerMode.value;
+
+            if (!Number.isFinite(fosc) || fosc <= 0) {
+                throw new Error("请输入有效的系统晶振频率。");
+            }
+
+            if (!Number.isFinite(target) || target <= 0) {
+                throw new Error("请输入有效的目标波特率。");
+            }
+
+            const timerFrequency = fosc / divider;
+
+            let reload;
+            let actual;
+            let registers = [];
+            let formula = "";
+
+            if (mode === "timer1") {
+
+                // SMOD=0，串口模式1
+                // Baud = Ftimer / (32 * (256 - TH1))
+
+                reload = Math.round(
+                    256 - timerFrequency / (32 * target)
+                );
+
+                if (reload < 0 || reload > 255) {
+                    throw new Error(
+                        "Timer1 模式2无法实现该波特率。请调整晶振、分频或选择其他定时器模式。"
+                    );
+                }
+
+                const count = 256 - reload;
+
+                actual = timerFrequency / (32 * count);
+
+                registers = [
+                    ["TH1", hex(reload), "Timer1 自动重装载值"],
+                    ["TL1", hex(reload), "Timer1 初始计数值"],
+                    ["TMOD", "0x20", "Timer1 模式2（需结合其他配置）"],
+                    ["SMOD", "0", "默认波特率不加倍"]
+                ];
+
+                formula =
+                    "Baud = Ftimer / (32 × (256 - TH1))";
+
+            } else if (mode === "timer1-mode1") {
+
+                // 16位模式，按溢出周期计算
+                reload = Math.round(
+                    65536 - timerFrequency / (32 * target)
+                );
+
+                if (reload < 0 || reload > 65535) {
+                    throw new Error(
+                        "Timer1 模式1无法实现该波特率，请调整参数。"
+                    );
+                }
+
+                const count = 65536 - reload;
+
+                actual = timerFrequency / (32 * count);
+
+                const high = (reload >> 8) & 0xFF;
+                const low = reload & 0xFF;
+
+                registers = [
+                    ["TH1", hex(high), "16位重装载高字节"],
+                    ["TL1", hex(low), "16位重装载低字节"],
+                    ["TMOD", "0x10", "Timer1 模式1"],
+                    ["SMOD", "0", "默认波特率不加倍"]
+                ];
+
+                formula =
+                    "Baud = Ftimer / (32 × (65536 - (TH1 × 256 + TL1)))";
+
+            } else if (mode === "timer2") {
+
+                // 标准8052 Timer2
+                // Baud = Fosc / (32 * (65536 - RCAP2))
+                // 这里使用系统晶振直接参与标准Timer2公式
+
+                const factor = Number(timer2Factor.value);
+
+                reload = Math.round(
+                    65536 - fosc / (factor * target)
+                );
+
+                if (reload < 0 || reload > 65535) {
+                    throw new Error(
+                        "Timer2 无法实现该波特率，请调整晶振或波特率。"
+                    );
+                }
+
+                const count = 65536 - reload;
+
+                actual = fosc / (factor * count);
+
+                const high = (reload >> 8) & 0xFF;
+                const low = reload & 0xFF;
+
+                registers = [
+                    ["RCAP2H", hex(high), "Timer2 重装载高字节"],
+                    ["RCAP2L", hex(low), "Timer2 重装载低字节"],
+                    ["TH2", hex(high), "Timer2 初始高字节"],
+                    ["TL2", hex(low), "Timer2 初始低字节"]
+                ];
+
+                formula =
+                    "Baud = Fosc / (" + factor + " × (65536 - RCAP2))";
+            }
+
+            const error = Math.abs(actual - target) / target * 100;
+
+            lastConfig = {
+                mode,
+                target,
+                actual,
+                error,
+                divider,
+                timerFrequency,
+                reload,
+                registers,
+                formula
+            };
+
+            renderResult(lastConfig);
+
+        } catch (e) {
+            showError(e.message || "计算失败，请检查输入参数。");
+        }
+    }
+
+    function renderResult(config) {
+
+        $("actualBaud").textContent =
+            config.actual.toFixed(2);
+
+        $("errorRate").textContent =
+            config.error.toFixed(4) + "%";
+
+        $("timerFreq").textContent =
+            formatFrequency(config.timerFrequency);
+
+        $("registerResults").innerHTML =
+            config.registers.map(item => `
+                <div class="uart-register-row">
+                    <div class="uart-register-name">${item[0]}</div>
+                    <div class="uart-register-value">${item[1]}</div>
+                    <div class="uart-register-desc">${item[2]}</div>
+                </div>
+            `).join("");
+
+        $("formulaContent").innerHTML =
+            `<code>${config.formula}</code>`;
+
+        const statusBox = $("statusBox");
+        const statusText = $("statusText");
+
+        statusBox.classList.remove("warning", "danger");
+
+        if (config.error < 0.5) {
+            statusText.textContent = "优秀：波特率误差极小";
+        } else if (config.error < 1) {
+            statusText.textContent = "良好：适合常规串口通信";
+        } else if (config.error < 2) {
+            statusBox.classList.add("warning");
+            statusText.textContent = "注意：存在一定波特率误差";
+        } else {
+            statusBox.classList.add("danger");
+            statusText.textContent = "较大误差：建议调整参数";
+        }
+    }
+
+    function updateModeFields() {
+        $("customDivField").style.display =
+            clockDiv.value === "custom" ? "block" : "none";
+
+        $("timer2DivField").style.display =
+            timerMode.value === "timer2" ? "block" : "none";
+
+        calculate();
+    }
+
+    async function copyConfig() {
+        clearError();
+
+        if (!lastConfig) {
+            showError("请先执行波特率计算。");
+            return;
+        }
+
+        const config = lastConfig;
+
+        const text = [
+            "// 51 TOOLS UART Baud Configuration",
+            "// Target Baud: " + config.target,
+            "// Actual Baud: " + config.actual.toFixed(4),
+            "// Error: " + config.error.toFixed(4) + "%",
+            "// Timer Frequency: " + config.timerFrequency + " Hz",
+            "",
+            ...config.registers.map(
+                item => item[0] + " = " + item[1] + ";"
+            ),
+            "",
+            "// Formula: " + config.formula
+        ].join("\n");
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const temp = document.createElement("textarea");
+                temp.value = text;
+                temp.style.position = "fixed";
+                temp.style.opacity = "0";
+                document.body.appendChild(temp);
+                temp.select();
+
+                const success = document.execCommand("copy");
+                temp.remove();
+
+                if (!success) {
+                    throw new Error("复制失败，请手动复制。");
+                }
+            }
+
+            const button = $("copyBtn");
+            const oldText = button.textContent;
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = oldText;
+            }, 1200);
+
+        } catch (e) {
+            showError(e.message || "复制失败。");
+        }
+    }
+
+    function reset() {
+        oscFreq.value = "11.0592";
+        baudRate.value = "9600";
+        timerMode.value = "timer1";
+        clockDiv.value = "12";
+        customDiv.value = "12";
+        timer2Factor.value = "16";
+
+        document.querySelectorAll("[data-baud]").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.baud === "9600"
+            );
+        });
+
+        updateModeFields();
+    }
+
+    $("calculateBtn").addEventListener("click", calculate);
+    $("copyBtn").addEventListener("click", copyConfig);
+    $("resetBtn").addEventListener("click", reset);
+
+    timerMode.addEventListener("change", updateModeFields);
+    clockDiv.addEventListener("change", updateModeFields);
+
+    document.querySelectorAll("[data-baud]").forEach(button => {
+        button.addEventListener("click", () => {
+            baudRate.value = button.dataset.baud;
+
+            document.querySelectorAll("[data-baud]").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+            calculate();
+        });
+    });
+
+    [
+        oscFreq,
+        baudRate,
+        customDiv,
+        timer2Factor
+    ].forEach(input => {
+        input.addEventListener("change", calculate);
+    });
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+    updateModeFields();
+
+})();
+</script>
+
+</body>
+</html>

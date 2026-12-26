@@ -1,0 +1,1414 @@
+/* =========================================================
+   51 TOOLS — TOOL PAGE STYLES
+   File: assets/css/tool-page.css
+   Version: 1.0.0
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   01. Tool Page Variables
+   --------------------------------------------------------- */
+
+:root {
+    --tool-panel: #101a2a;
+    --tool-panel-light: #142137;
+    --tool-input: #0b1321;
+
+    --tool-border: rgba(148, 163, 184, 0.14);
+    --tool-border-hover: rgba(110, 168, 255, 0.38);
+
+    --tool-primary: #6ea8ff;
+    --tool-primary-bg: rgba(79, 145, 255, 0.11);
+
+    --tool-result: #0c1928;
+    --tool-result-border: rgba(69, 196, 154, 0.22);
+
+    --tool-radius: 12px;
+}
+
+
+/* ---------------------------------------------------------
+   02. Tool Page Layout
+   --------------------------------------------------------- */
+
+.tool-page {
+    min-height: calc(100vh - 72px);
+}
+
+.tool-page-container {
+    width: min(
+        calc(100% - 48px),
+        1100px
+    );
+
+    margin-inline: auto;
+}
+
+.tool-page-main {
+    padding: 48px 0 90px;
+}
+
+.tool-page-header {
+    max-width: 800px;
+    margin-bottom: 34px;
+}
+
+.tool-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    margin-bottom: 23px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.tool-breadcrumb a {
+    color: var(--text-muted);
+    transition: color var(--transition);
+}
+
+.tool-breadcrumb a:hover {
+    color: var(--accent);
+}
+
+.tool-breadcrumb .separator {
+    color: #45546b;
+}
+
+.tool-breadcrumb .current {
+    color: var(--text-secondary);
+}
+
+.tool-page-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 12px;
+
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.tool-page-label::before {
+    width: 16px;
+    height: 1px;
+
+    background: var(--accent);
+    content: "";
+}
+
+.tool-page-title {
+    margin: 0;
+
+    color: var(--text);
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 720;
+    line-height: 1.25;
+    letter-spacing: -1.3px;
+}
+
+.tool-page-description {
+    max-width: 690px;
+    margin: 14px 0 0;
+
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.tool-page-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    margin-top: 20px;
+}
+
+.tool-meta-tag {
+    padding: 4px 9px;
+
+    color: #8295b0;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--tool-border);
+    border-radius: 5px;
+
+    font-family: var(--font-mono);
+    font-size: 10px;
+}
+
+
+/* ---------------------------------------------------------
+   03. Workspace Layout
+   --------------------------------------------------------- */
+
+.tool-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.82fr);
+    gap: 18px;
+
+    align-items: start;
+}
+
+.tool-workspace.single-column {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.tool-workspace-wide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+    gap: 18px;
+
+    align-items: start;
+}
+
+.tool-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+}
+
+
+/* ---------------------------------------------------------
+   04. Panels
+   --------------------------------------------------------- */
+
+.tool-panel {
+    min-width: 0;
+    padding: 24px;
+
+    background: var(--tool-panel);
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-radius);
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.tool-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    margin-bottom: 22px;
+}
+
+.tool-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.tool-panel-icon {
+    display: grid;
+    place-items: center;
+
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+
+    color: var(--tool-primary);
+    background: var(--tool-primary-bg);
+    border: 1px solid rgba(110, 168, 255, 0.2);
+    border-radius: 9px;
+
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tool-panel-title {
+    margin: 0;
+
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.tool-panel-subtitle {
+    margin: 3px 0 0;
+
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.tool-panel-action {
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+
+    font-size: 11px;
+    cursor: pointer;
+
+    transition: color var(--transition);
+}
+
+.tool-panel-action:hover {
+    color: var(--accent);
+}
+
+
+/* ---------------------------------------------------------
+   05. Form Fields
+   --------------------------------------------------------- */
+
+.tool-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.tool-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.tool-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.tool-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.tool-label-hint {
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.tool-required {
+    color: var(--danger);
+}
+
+.tool-input,
+.tool-select,
+.tool-textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+
+    color: var(--text);
+    background: var(--tool-input);
+    border: 1px solid var(--tool-border);
+    border-radius: 8px;
+
+    outline: none;
+
+    font-size: 13px;
+
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition),
+        background var(--transition);
+}
+
+.tool-input,
+.tool-select {
+    min-height: 43px;
+    padding: 0 13px;
+}
+
+.tool-select {
+    cursor: pointer;
+}
+
+.tool-textarea {
+    min-height: 120px;
+    padding: 12px 13px;
+
+    line-height: 1.8;
+    resize: vertical;
+}
+
+.tool-input::placeholder,
+.tool-textarea::placeholder {
+    color: #52627a;
+}
+
+.tool-input:focus,
+.tool-select:focus,
+.tool-textarea:focus {
+    background: #0d1728;
+    border-color: rgba(110, 168, 255, 0.65);
+
+    box-shadow:
+        0 0 0 3px rgba(79, 145, 255, 0.08);
+}
+
+.tool-input:disabled,
+.tool-select:disabled,
+.tool-textarea:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.tool-input.mono,
+.tool-textarea.mono {
+    font-family: var(--font-mono);
+}
+
+.tool-field-hint {
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.tool-field-error {
+    color: var(--danger);
+    font-size: 11px;
+}
+
+
+/* ---------------------------------------------------------
+   06. Input With Unit
+   --------------------------------------------------------- */
+
+.tool-input-group {
+    display: flex;
+    align-items: stretch;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    background: var(--tool-input);
+    border: 1px solid var(--tool-border);
+    border-radius: 8px;
+
+    transition: border-color var(--transition);
+}
+
+.tool-input-group:focus-within {
+    border-color: rgba(110, 168, 255, 0.65);
+}
+
+.tool-input-group .tool-input {
+    flex: 1;
+    min-width: 0;
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+
+    box-shadow: none;
+}
+
+.tool-input-unit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 55px;
+    padding: 0 12px;
+
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.035);
+    border-left: 1px solid var(--tool-border);
+
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+
+/* ---------------------------------------------------------
+   07. Checkboxes / Radio
+   --------------------------------------------------------- */
+
+.tool-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+
+.tool-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.tool-option input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+
+    accent-color: #5797f5;
+    cursor: pointer;
+}
+
+.tool-option:hover {
+    color: var(--text);
+}
+
+
+/* ---------------------------------------------------------
+   08. Segmented Control
+   --------------------------------------------------------- */
+
+.tool-segment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    padding: 4px;
+
+    background: var(--tool-input);
+    border: 1px solid var(--tool-border);
+    border-radius: 9px;
+}
+
+.tool-segment button {
+    flex: 1;
+    min-height: 34px;
+    padding: 0 12px;
+
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+
+    font-size: 11px;
+
+    cursor: pointer;
+
+    transition: all var(--transition);
+}
+
+.tool-segment button:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.tool-segment button.active {
+    color: var(--accent);
+    background: rgba(79, 145, 255, 0.14);
+}
+
+
+/* ---------------------------------------------------------
+   09. Action Buttons
+   --------------------------------------------------------- */
+
+.tool-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 8px;
+}
+
+.tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 0 17px;
+
+    color: var(--text-secondary);
+    background: var(--tool-panel-light);
+    border: 1px solid var(--tool-border);
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background var(--transition),
+        color var(--transition),
+        border-color var(--transition),
+        transform var(--transition);
+}
+
+.tool-btn:hover {
+    color: var(--text);
+    background: #1a2a43;
+    border-color: var(--tool-border-hover);
+
+    transform: translateY(-1px);
+}
+
+.tool-btn:active {
+    transform: translateY(0);
+}
+
+.tool-btn-primary {
+    color: #fff;
+    background: #3478df;
+    border-color: #4389f1;
+}
+
+.tool-btn-primary:hover {
+    color: #fff;
+    background: #4389f1;
+    border-color: #5a9bfa;
+}
+
+.tool-btn-danger {
+    color: #f08c8c;
+    background: rgba(239, 119, 119, 0.07);
+    border-color: rgba(239, 119, 119, 0.2);
+}
+
+.tool-btn-danger:hover {
+    background: rgba(239, 119, 119, 0.13);
+    border-color: rgba(239, 119, 119, 0.4);
+}
+
+.tool-btn-block {
+    width: 100%;
+}
+
+.tool-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ---------------------------------------------------------
+   10. Result Panel
+   --------------------------------------------------------- */
+
+.tool-result-panel {
+    min-width: 0;
+    padding: 24px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(15, 35, 49, 0.92),
+            rgba(13, 25, 40, 0.96)
+        );
+
+    border: 1px solid var(--tool-result-border);
+    border-radius: var(--tool-radius);
+}
+
+.tool-result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 22px;
+}
+
+.tool-result-title {
+    margin: 0;
+
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.tool-result-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--success);
+    font-size: 10px;
+}
+
+.tool-result-status::before {
+    width: 6px;
+    height: 6px;
+
+    background: var(--success);
+    border-radius: 50%;
+
+    content: "";
+}
+
+.tool-result-main {
+    padding: 19px;
+
+    background: rgba(4, 13, 24, 0.55);
+    border: 1px solid rgba(69, 196, 154, 0.13);
+    border-radius: 9px;
+}
+
+.tool-result-label {
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.6px;
+}
+
+.tool-result-value {
+    overflow-wrap: anywhere;
+
+    margin-top: 9px;
+
+    color: #8eddbb;
+    font-family: var(--font-mono);
+    font-size: clamp(23px, 3vw, 32px);
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -0.7px;
+}
+
+.tool-result-unit {
+    margin-left: 7px;
+
+    color: #7da9a0;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.tool-result-description {
+    margin: 10px 0 0;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.tool-result-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    margin-top: 18px;
+}
+
+.tool-result-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid var(--tool-border);
+}
+
+.tool-result-item:last-child {
+    border-bottom: 0;
+}
+
+.tool-result-item-label {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.tool-result-item-value {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.tool-result-item-value.highlight {
+    color: var(--success);
+}
+
+
+/* ---------------------------------------------------------
+   11. Data Table
+   --------------------------------------------------------- */
+
+.tool-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+
+    border: 1px solid var(--tool-border);
+    border-radius: 9px;
+}
+
+.tool-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.tool-table th {
+    padding: 12px 14px;
+
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.035);
+
+    font-size: 10px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.tool-table td {
+    padding: 12px 14px;
+
+    color: var(--text-secondary);
+    border-top: 1px solid var(--tool-border);
+}
+
+.tool-table td.mono {
+    font-family: var(--font-mono);
+}
+
+.tool-table tr:hover td {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.tool-table .highlight {
+    color: var(--success);
+}
+
+
+/* ---------------------------------------------------------
+   12. Code / HEX Output
+   --------------------------------------------------------- */
+
+.tool-code-block {
+    position: relative;
+    overflow: hidden;
+
+    background: #080f1b;
+    border: 1px solid var(--tool-border);
+    border-radius: 9px;
+}
+
+.tool-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 14px;
+
+    background: rgba(255, 255, 255, 0.025);
+    border-bottom: 1px solid var(--tool-border);
+}
+
+.tool-code-language {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.8px;
+}
+
+.tool-code-copy {
+    padding: 4px 8px;
+
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.tool-code-copy:hover {
+    color: #fff;
+}
+
+.tool-code {
+    display: block;
+    max-height: 420px;
+    overflow: auto;
+
+    margin: 0;
+    padding: 16px;
+
+    color: #a9c7e8;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.85;
+
+    white-space: pre;
+    tab-size: 4;
+}
+
+.tool-code-inline {
+    padding: 2px 6px;
+
+    color: #9ec4ff;
+    background: rgba(79, 145, 255, 0.1);
+    border-radius: 4px;
+
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+}
+
+
+/* ---------------------------------------------------------
+   13. Notices / Messages
+   --------------------------------------------------------- */
+
+.tool-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    padding: 13px 15px;
+
+    background: rgba(79, 145, 255, 0.07);
+    border: 1px solid rgba(79, 145, 255, 0.18);
+    border-radius: 8px;
+}
+
+.tool-notice-icon {
+    flex: 0 0 auto;
+    color: var(--accent);
+    font-size: 14px;
+}
+
+.tool-notice-content {
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.tool-notice strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.tool-notice.success {
+    background: rgba(69, 196, 154, 0.06);
+    border-color: rgba(69, 196, 154, 0.2);
+}
+
+.tool-notice.success .tool-notice-icon {
+    color: var(--success);
+}
+
+.tool-notice.warning {
+    background: rgba(230, 182, 92, 0.06);
+    border-color: rgba(230, 182, 92, 0.2);
+}
+
+.tool-notice.warning .tool-notice-icon {
+    color: var(--warning);
+}
+
+.tool-notice.error {
+    background: rgba(239, 119, 119, 0.06);
+    border-color: rgba(239, 119, 119, 0.2);
+}
+
+.tool-notice.error .tool-notice-icon {
+    color: var(--danger);
+}
+
+
+/* ---------------------------------------------------------
+   14. Tool Information
+   --------------------------------------------------------- */
+
+.tool-info {
+    margin-top: 35px;
+}
+
+.tool-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.tool-info-card {
+    padding: 22px;
+
+    background: rgba(17, 26, 42, 0.65);
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-radius);
+}
+
+.tool-info-title {
+    margin: 0 0 12px;
+
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.tool-info-content {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.95;
+}
+
+.tool-info-content p {
+    margin: 0 0 10px;
+}
+
+.tool-info-content p:last-child {
+    margin-bottom: 0;
+}
+
+.tool-info-content ul,
+.tool-info-content ol {
+    padding-left: 20px;
+}
+
+.tool-info-content li {
+    margin-bottom: 7px;
+}
+
+.tool-info-content code {
+    padding: 2px 5px;
+
+    color: #a8c8f4;
+    background: rgba(79, 145, 255, 0.1);
+    border-radius: 4px;
+
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+}
+
+
+/* ---------------------------------------------------------
+   15. FAQ
+   --------------------------------------------------------- */
+
+.tool-faq {
+    margin-top: 42px;
+}
+
+.tool-faq-title {
+    margin: 0 0 20px;
+
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.tool-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tool-faq-item {
+    padding: 17px 19px;
+
+    background: rgba(17, 26, 42, 0.6);
+    border: 1px solid var(--tool-border);
+    border-radius: 9px;
+}
+
+.tool-faq-question {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.tool-faq-answer {
+    margin: 8px 0 0;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+
+/* ---------------------------------------------------------
+   16. Related Tools
+   --------------------------------------------------------- */
+
+.related-tools {
+    margin-top: 48px;
+}
+
+.related-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.related-tool {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 15px;
+
+    background: rgba(17, 26, 42, 0.65);
+    border: 1px solid var(--tool-border);
+    border-radius: 9px;
+
+    transition:
+        background var(--transition),
+        border-color var(--transition),
+        transform var(--transition);
+}
+
+.related-tool:hover {
+    background: var(--tool-panel-light);
+    border-color: var(--tool-border-hover);
+    transform: translateY(-2px);
+}
+
+.related-tool-icon {
+    display: grid;
+    place-items: center;
+
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+
+    color: var(--accent);
+    background: var(--tool-primary-bg);
+    border-radius: 8px;
+
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.related-tool-name {
+    overflow: hidden;
+
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.related-tool:hover .related-tool-name {
+    color: var(--text);
+}
+
+
+/* ---------------------------------------------------------
+   17. File Upload
+   --------------------------------------------------------- */
+
+.tool-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 175px;
+    padding: 25px;
+
+    background: rgba(7, 15, 27, 0.65);
+    border: 1px dashed rgba(110, 168, 255, 0.3);
+    border-radius: 10px;
+
+    text-align: center;
+    cursor: pointer;
+
+    transition:
+        background var(--transition),
+        border-color var(--transition);
+}
+
+.tool-upload:hover,
+.tool-upload.dragover {
+    background: rgba(79, 145, 255, 0.07);
+    border-color: var(--accent);
+}
+
+.tool-upload-icon {
+    color: var(--accent);
+    font-size: 27px;
+}
+
+.tool-upload-title {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tool-upload-description {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.tool-upload input[type="file"] {
+    display: none;
+}
+
+
+/* ---------------------------------------------------------
+   18. Progress
+   --------------------------------------------------------- */
+
+.tool-progress {
+    width: 100%;
+    height: 5px;
+    overflow: hidden;
+
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
+}
+
+.tool-progress-bar {
+    width: 0;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #3478df,
+        #73b0ff
+    );
+
+    border-radius: inherit;
+
+    transition: width 250ms ease;
+}
+
+.tool-progress-text {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 8px;
+
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+}
+
+
+/* ---------------------------------------------------------
+   19. Toast
+   --------------------------------------------------------- */
+
+.tool-toast-container {
+    position: fixed;
+    z-index: 9999;
+    right: 24px;
+    bottom: 24px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    pointer-events: none;
+}
+
+.tool-toast {
+    max-width: min(360px, calc(100vw - 40px));
+    padding: 12px 16px;
+
+    color: var(--text);
+    background: #18253a;
+    border: 1px solid var(--tool-border);
+    border-radius: 8px;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+
+    font-size: 12px;
+
+    animation: tool-toast-in 200ms ease-out;
+}
+
+.tool-toast.success {
+    border-left: 3px solid var(--success);
+}
+
+.tool-toast.error {
+    border-left: 3px solid var(--danger);
+}
+
+.tool-toast.warning {
+    border-left: 3px solid var(--warning);
+}
+
+@keyframes tool-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ---------------------------------------------------------
+   20. Utility Classes
+   --------------------------------------------------------- */
+
+.tool-mt-0 {
+    margin-top: 0 !important;
+}
+
+.tool-mt-8 {
+    margin-top: 8px !important;
+}
+
+.tool-mt-16 {
+    margin-top: 16px !important;
+}
+
+.tool-mt-24 {
+    margin-top: 24px !important;
+}
+
+.tool-mb-0 {
+    margin-bottom: 0 !important;
+}
+
+.tool-hidden {
+    display: none !important;
+}
+
+.tool-flex {
+    display: flex;
+}
+
+.tool-flex-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tool-text-right {
+    text-align: right;
+}
+
+.tool-text-center {
+    text-align: center;
+}
+
+.tool-mono {
+    font-family: var(--font-mono);
+}
+
+.tool-break {
+    overflow-wrap: anywhere;
+}
+
+
+/* ---------------------------------------------------------
+   21. Responsive
+   --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .tool-workspace,
+    .tool-workspace-wide {
+        grid-template-columns: 1fr;
+    }
+
+    .related-tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 640px) {
+    .tool-page-container {
+        width: calc(100% - 32px);
+    }
+
+    .tool-page-main {
+        padding: 32px 0 65px;
+    }
+
+    .tool-page-header {
+        margin-bottom: 25px;
+    }
+
+    .tool-page-title {
+        font-size: 30px;
+        letter-spacing: -0.8px;
+    }
+
+    .tool-page-description {
+        font-size: 12px;
+    }
+
+    .tool-panel,
+    .tool-result-panel {
+        padding: 18px;
+    }
+
+    .tool-panel-header {
+        margin-bottom: 18px;
+    }
+
+    .tool-form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .tool-result-value {
+        font-size: 25px;
+    }
+
+    .tool-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .related-tools-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tool-actions {
+        flex-direction: column;
+    }
+
+    .tool-actions .tool-btn {
+        width: 100%;
+    }
+
+    .tool-result-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .tool-result-item-value {
+        text-align: left;
+    }
+
+    .tool-toast-container {
+        right: 16px;
+        bottom: 16px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   22. Reduced Motion
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

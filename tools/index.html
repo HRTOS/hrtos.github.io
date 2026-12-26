@@ -1,0 +1,1219 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090e18">
+
+<title>51 Tools — 8051 Engineering Toolbox</title>
+<meta name="description" content="专业的8051 / MCS-51在线工程工具平台。提供数据转换、LCD字模生成、固件解析、定时器计算和通信协议工具。">
+<meta name="keywords" content="8051, MCS-51, 51单片机工具, HEX, CRC, LCD字模, 定时器计算">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="assets/css/tools.css">
+
+<style>
+:root {
+    --bg: #090e18;
+    --bg-secondary: #0c1320;
+    --surface: #111a29;
+    --surface-hover: #172338;
+    --border: rgba(155,180,220,.12);
+    --border-hover: rgba(105,155,255,.38);
+    --text: #edf3ff;
+    --muted: #8493aa;
+    --blue: #6b9cff;
+    --blue-light: #a3c1ff;
+    --green: #72d6b0;
+    --mono: "DM Mono", monospace;
+    --sans: "Inter", "Microsoft YaHei", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--bg);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input {
+    font: inherit;
+}
+
+/* Background */
+
+.site-background {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 50% -20%, rgba(48,95,175,.20), transparent 55%),
+        radial-gradient(ellipse at 90% 50%, rgba(31,70,125,.07), transparent 45%),
+        #090e18;
+}
+
+.site-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .19;
+    background-image:
+        linear-gradient(rgba(130,160,210,.075) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130,160,210,.075) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: linear-gradient(to bottom, black, transparent 80%);
+}
+
+/* Header */
+
+.header {
+    height: 76px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(9,14,24,.85);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+}
+
+.header-inner {
+    max-width: 1240px;
+    height: 100%;
+    padding: 0 28px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-symbol {
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(115,160,255,.45);
+    background: linear-gradient(145deg,#1e3e70,#10203a);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a9c8ff;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 0 25px rgba(60,120,240,.12);
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.brand-name small {
+    display: block;
+    color: #75859f;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    margin-top: 1px;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 33px;
+    margin-left: 75px;
+}
+
+.nav a {
+    color: #9ba9be;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    transition: color .2s;
+}
+
+.nav a:hover {
+    color: white;
+}
+
+.header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.version {
+    color: #65758e;
+    font-family: var(--mono);
+    font-size: 10px;
+}
+
+.header-button {
+    padding: 9px 16px;
+    border: 1px solid rgba(116,158,235,.35);
+    border-radius: 7px;
+    color: #b9d0ff;
+    background: rgba(48,91,160,.12);
+    font-size: 11px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.header-button:hover {
+    border-color: var(--blue);
+    background: rgba(48,91,160,.25);
+}
+
+/* Hero */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 108px 24px 90px;
+    text-align: center;
+}
+
+.hero-inner {
+    max-width: 900px;
+    margin: auto;
+    position: relative;
+    z-index: 1;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 13px;
+    border: 1px solid rgba(113,157,235,.23);
+    border-radius: 4px;
+    background: rgba(38,72,125,.15);
+    color: #a1bcf0;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.1px;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #69d5a6;
+    box-shadow: 0 0 10px #69d5a6;
+}
+
+.hero h1 {
+    margin: 31px 0 18px;
+    font-size: clamp(42px,6vw,72px);
+    font-weight: 800;
+    letter-spacing: -3.5px;
+    line-height: 1.08;
+}
+
+.hero h1 .highlight {
+    background: linear-gradient(100deg,#82adff,#c2d7ff 55%,#719cff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-description {
+    max-width: 620px;
+    margin: auto;
+    color: #8998af;
+    font-size: 14px;
+    line-height: 2;
+    font-weight: 400;
+}
+
+/* Search */
+
+.search-area {
+    max-width: 650px;
+    margin: 38px auto 0;
+}
+
+.search-box {
+    height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 9px 0 20px;
+    border: 1px solid rgba(135,164,215,.24);
+    border-radius: 9px;
+    background: rgba(18,29,47,.88);
+    box-shadow: 0 15px 55px rgba(0,0,0,.23);
+    transition: border .2s, box-shadow .2s;
+}
+
+.search-box:focus-within {
+    border-color: rgba(112,157,255,.65);
+    box-shadow: 0 0 0 3px rgba(79,131,230,.10);
+}
+
+.search-symbol {
+    color: #7f94b4;
+    font-size: 20px;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: white;
+    font-size: 13px;
+}
+
+.search-box input::placeholder {
+    color: #65758d;
+}
+
+.search-box button {
+    height: 43px;
+    padding: 0 19px;
+    border: 0;
+    border-radius: 6px;
+    background: #477fe0;
+    color: white;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.search-box button:hover {
+    background: #6395f0;
+}
+
+.search-hints {
+    margin-top: 17px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 10px;
+    color: #64758f;
+}
+
+.search-hints a {
+    color: #94a8c8;
+    transition: color .2s;
+}
+
+.search-hints a:hover {
+    color: #a9c7ff;
+}
+
+/* Technical metrics */
+
+.hero-metrics {
+    margin: 63px auto 0;
+    padding-top: 25px;
+    max-width: 700px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+}
+
+.metric {
+    text-align: center;
+    border-right: 1px solid var(--border);
+}
+
+.metric:last-child {
+    border: none;
+}
+
+.metric strong {
+    display: block;
+    font-family: var(--mono);
+    font-size: 23px;
+    font-weight: 500;
+    color: #d9e6ff;
+}
+
+.metric span {
+    display: block;
+    margin-top: 4px;
+    color: #71819a;
+    font-size: 10px;
+    letter-spacing: .5px;
+}
+
+/* Main content */
+
+.container {
+    max-width: 1180px;
+    padding: 0 25px;
+    margin: auto;
+}
+
+.section {
+    padding-top: 56px;
+}
+
+.section-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 23px;
+}
+
+.section-label {
+    color: #6f9eea;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.section-title {
+    margin: 7px 0 0;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -.6px;
+}
+
+.section-description {
+    margin: 6px 0 0;
+    color: #77869d;
+    font-size: 12px;
+}
+
+.more-link {
+    color: #88aef4;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.more-link:hover {
+    color: white;
+}
+
+/* Category cards */
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 13px;
+}
+
+.category-card {
+    min-height: 170px;
+    position: relative;
+    overflow: hidden;
+    padding: 22px 19px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: linear-gradient(145deg,rgba(20,32,51,.95),rgba(14,23,37,.95));
+    transition: .25s;
+}
+
+.category-card::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -55px;
+    width: 110px;
+    height: 110px;
+    border: 1px solid rgba(108,152,235,.09);
+    border-radius: 50%;
+    box-shadow: 0 0 0 15px rgba(108,152,235,.025),
+                0 0 0 30px rgba(108,152,235,.02);
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-hover);
+    background: linear-gradient(145deg,#192b46,#111e31);
+}
+
+.category-number {
+    color: #59739b;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.category-icon {
+    width: 39px;
+    height: 39px;
+    margin: 16px 0 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #a6c5ff;
+    background: rgba(68,119,207,.14);
+    border: 1px solid rgba(100,150,230,.15);
+    font-family: var(--mono);
+    font-size: 15px;
+}
+
+.category-card h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.category-card p {
+    margin: 5px 0 0;
+    color: #74849d;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* Tool cards */
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 13px;
+}
+
+.tool-card {
+    display: flex;
+    gap: 13px;
+    min-height: 115px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(16,26,42,.8);
+    transition: .2s;
+}
+
+.tool-card:hover {
+    border-color: var(--border-hover);
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+}
+
+.tool-icon {
+    flex-shrink: 0;
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    color: #a9c7ff;
+    background: rgba(68,119,207,.13);
+    border: 1px solid rgba(100,150,230,.13);
+    font-family: var(--mono);
+    font-size: 11px;
+}
+
+.tool-info h3 {
+    margin: 1px 0 6px;
+    color: #dce7f8;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.tool-info p {
+    margin: 0;
+    color: #74849c;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.tool-arrow {
+    margin-left: auto;
+    color: #546b8e;
+    font-size: 15px;
+    align-self: flex-start;
+    transition: .2s;
+}
+
+.tool-card:hover .tool-arrow {
+    color: #a7c6ff;
+    transform: translate(2px,-2px);
+}
+
+/* Intro panel */
+
+.intro-panel {
+    position: relative;
+    overflow: hidden;
+    margin-top: 75px;
+    padding: 36px 40px;
+    border: 1px solid rgba(104,148,223,.20);
+    border-radius: 10px;
+    background:
+        radial-gradient(ellipse at 90% 50%,rgba(53,101,176,.13),transparent 50%),
+        linear-gradient(120deg,#101c30,#101827);
+}
+
+.intro-panel::after {
+    content: "8051";
+    position: absolute;
+    right: 35px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(110,155,230,.055);
+    font-family: var(--mono);
+    font-size: 100px;
+    font-weight: 500;
+    pointer-events: none;
+}
+
+.intro-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+}
+
+.intro-panel h2 {
+    margin: 0 0 10px;
+    font-size: 21px;
+    letter-spacing: -.5px;
+}
+
+.intro-panel p {
+    margin: 0;
+    color: #8292ab;
+    font-size: 12px;
+    line-height: 2;
+}
+
+.intro-tags {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 21px;
+}
+
+.intro-tags span {
+    padding: 6px 10px;
+    color: #9cb8e9;
+    border: 1px solid rgba(106,150,221,.18);
+    background: rgba(57,98,162,.10);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 9px;
+}
+
+/* Footer */
+
+.footer {
+    margin-top: 85px;
+    border-top: 1px solid var(--border);
+    background: rgba(9,14,24,.7);
+}
+
+.footer-inner {
+    max-width: 1180px;
+    min-height: 105px;
+    padding: 25px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.footer-brand {
+    color: #d8e4f8;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.footer-subtitle {
+    margin-top: 4px;
+    color: #65758d;
+    font-size: 10px;
+}
+
+.footer-links {
+    display: flex;
+    gap: 23px;
+    color: #8292a9;
+    font-size: 10px;
+}
+
+.footer-links a:hover {
+    color: #a9c7ff;
+}
+
+.copyright {
+    color: #56667e;
+    font-family: var(--mono);
+    font-size: 9px;
+}
+
+/* Responsive */
+
+@media(max-width:950px) {
+    .category-grid {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .tools-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .nav {
+        margin-left: 35px;
+        gap: 20px;
+    }
+}
+
+@media(max-width:600px) {
+    .header {
+        height: 65px;
+    }
+
+    .header-inner {
+        padding: 0 16px;
+    }
+
+    .nav,
+    .version {
+        display: none;
+    }
+
+    .hero {
+        padding: 75px 17px 55px;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+        letter-spacing: -2px;
+    }
+
+    .hero-description {
+        font-size: 12px;
+    }
+
+    .search-box {
+        height: 56px;
+        padding-left: 12px;
+        gap: 8px;
+    }
+
+    .search-box input {
+        font-size: 11px;
+    }
+
+    .search-box button {
+        padding: 0 12px;
+        font-size: 10px;
+    }
+
+    .hero-metrics {
+        margin-top: 45px;
+    }
+
+    .metric strong {
+        font-size: 18px;
+    }
+
+    .metric span {
+        font-size: 8px;
+    }
+
+    .container {
+        padding: 0 16px;
+    }
+
+    .section {
+        padding-top: 43px;
+    }
+
+    .section-title {
+        font-size: 20px;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2,1fr);
+        gap: 9px;
+    }
+
+    .category-card {
+        min-height: 150px;
+        padding: 16px;
+    }
+
+    .tools-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .tool-card {
+        min-height: 95px;
+    }
+
+    .intro-panel {
+        padding: 25px 20px;
+        margin-top: 50px;
+    }
+
+    .intro-panel::after {
+        font-size: 65px;
+        right: 10px;
+    }
+
+    .footer-inner {
+        padding: 25px 18px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="site-background"></div>
+
+<!-- ================= HEADER ================= -->
+
+<header class="header">
+    <div class="header-inner">
+
+        <a href="index.html" class="brand">
+            <div class="brand-symbol">51</div>
+            <div class="brand-name">
+                51 TOOLS
+                <small>ENGINEERING TOOLBOX</small>
+            </div>
+        </a>
+
+        <nav class="nav">
+            <a href="#categories">CATEGORIES</a>
+            <a href="#popular">TOOLS</a>
+            <a href="#about">ABOUT</a>
+        </nav>
+
+        <div class="header-right">
+            <span class="version">MCS-51 / ONLINE</span>
+            <a href="all.html" class="header-button">ALL TOOLS ↗</a>
+        </div>
+
+    </div>
+</header>
+
+
+<main>
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <div class="hero-inner">
+
+        <div class="eyebrow">
+            <span class="status-dot"></span>
+            TOOLS FOR 8051 ENGINEERS
+        </div>
+
+        <h1>
+            ENGINEERING TOOLS<br>
+            FOR <span class="highlight">8051.</span>
+        </h1>
+
+        <p class="hero-description">
+            专注于 8051 / MCS-51 单片机开发的在线工程工具平台。<br>
+            从数据处理到硬件计算，从固件分析到通信协议，<br>
+            为嵌入式开发提供简单、直接、可靠的辅助工具。
+        </p>
+
+        <div class="search-area">
+
+            <form class="search-box" id="searchForm">
+
+                <span class="search-symbol">⌕</span>
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search tools... 例如 CRC、HEX、Timer、UART"
+                    aria-label="搜索工具"
+                    autocomplete="off"
+                >
+
+                <button type="submit">SEARCH ↗</button>
+
+            </form>
+
+            <div class="search-hints">
+                <span>POPULAR:</span>
+                <a href="code/hex-dec-bin-converter.html">HEX CONVERTER</a>
+                <a href="mcu/timer-calculator.html">TIMER</a>
+                <a href="protocol/crc-calculator.html">CRC</a>
+                <a href="display/font-generator.html">FONT GENERATOR</a>
+            </div>
+
+        </div>
+
+        <div class="hero-metrics">
+
+            <div class="metric">
+                <strong>8051</strong>
+                <span>CORE ARCHITECTURE</span>
+            </div>
+
+            <div class="metric">
+                <strong>05</strong>
+                <span>TOOL CATEGORIES</span>
+            </div>
+
+            <div class="metric">
+                <strong>WEB</strong>
+                <span>NO INSTALLATION</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CATEGORIES ================= -->
+
+<section class="container section" id="categories">
+
+    <div class="section-top">
+        <div>
+            <div class="section-label">01 / CATEGORIES</div>
+            <h2 class="section-title">工具分类</h2>
+            <p class="section-description">
+                按照工程任务组织工具，快速定位所需功能。
+            </p>
+        </div>
+
+        <a href="all.html" class="more-link">EXPLORE ALL ↗</a>
+    </div>
+
+
+    <div class="category-grid">
+
+        <a href="code/index.html" class="category-card">
+            <div class="category-number">CATEGORY / 01</div>
+            <div class="category-icon">0x</div>
+            <h3>代码与数据</h3>
+            <p>Code & Data Processing</p>
+        </a>
+
+
+        <a href="display/index.html" class="category-card">
+            <div class="category-number">CATEGORY / 02</div>
+            <div class="category-icon">LCD</div>
+            <h3>显示与字模</h3>
+            <p>Display & Font Generator</p>
+        </a>
+
+
+        <a href="firmware/index.html" class="category-card">
+            <div class="category-number">CATEGORY / 03</div>
+            <div class="category-icon">BIN</div>
+            <h3>固件与文件</h3>
+            <p>Firmware & File Tools</p>
+        </a>
+
+
+        <a href="mcu/index.html" class="category-card">
+            <div class="category-number">CATEGORY / 04</div>
+            <div class="category-icon">MCU</div>
+            <h3>单片机计算</h3>
+            <p>Microcontroller Calculator</p>
+        </a>
+
+
+        <a href="protocol/index.html" class="category-card">
+            <div class="category-number">CATEGORY / 05</div>
+            <div class="category-icon">CRC</div>
+            <h3>通信与协议</h3>
+            <p>Communication & Protocol</p>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= POPULAR TOOLS ================= -->
+
+<section class="container section" id="popular">
+
+    <div class="section-top">
+
+        <div>
+            <div class="section-label">02 / SELECTED TOOLS</div>
+            <h2 class="section-title">精选工程工具</h2>
+            <p class="section-description">
+                常用开发功能，一步直达。
+            </p>
+        </div>
+
+        <a href="all.html" class="more-link">VIEW ALL TOOLS ↗</a>
+
+    </div>
+
+
+    <div class="tools-grid">
+
+        <a href="code/hex-dec-bin-converter.html" class="tool-card">
+            <div class="tool-icon">0x</div>
+            <div class="tool-info">
+                <h3>进制转换器</h3>
+                <p>HEX / DEC / BIN 多进制转换</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="code/bitwise-calculator.html" class="tool-card">
+            <div class="tool-icon">AND</div>
+            <div class="tool-info">
+                <h3>位运算计算器</h3>
+                <p>AND / OR / XOR / SHIFT</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="display/font-generator.html" class="tool-card">
+            <div class="tool-icon">FONT</div>
+            <div class="tool-info">
+                <h3>字模生成器</h3>
+                <p>生成 LCD 点阵字模数据</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="display/lcd-image-to-hex.html" class="tool-card">
+            <div class="tool-icon">LCD</div>
+            <div class="tool-info">
+                <h3>LCD 图片转 HEX</h3>
+                <p>图片转换为显示数据</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="firmware/intel-hex-viewer.html" class="tool-card">
+            <div class="tool-icon">HEX</div>
+            <div class="tool-info">
+                <h3>Intel HEX 查看器</h3>
+                <p>解析固件文件与地址信息</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="mcu/timer-calculator.html" class="tool-card">
+            <div class="tool-icon">TMR</div>
+            <div class="tool-info">
+                <h3>定时器计算器</h3>
+                <p>定时初值与溢出时间计算</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="mcu/uart-baud-calculator.html" class="tool-card">
+            <div class="tool-icon">UART</div>
+            <div class="tool-info">
+                <h3>串口波特率计算</h3>
+                <p>串口通信参数辅助计算</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="protocol/crc-calculator.html" class="tool-card">
+            <div class="tool-icon">CRC</div>
+            <div class="tool-info">
+                <h3>CRC 计算器</h3>
+                <p>常用 CRC 算法在线计算</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="protocol/modbus-rtu-crc16.html" class="tool-card">
+            <div class="tool-icon">RTU</div>
+            <div class="tool-info">
+                <h3>Modbus RTU CRC16</h3>
+                <p>Modbus RTU 数据校验</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="protocol/hex-packet-parser.html" class="tool-card">
+            <div class="tool-icon">PKT</div>
+            <div class="tool-info">
+                <h3>HEX 数据包解析</h3>
+                <p>十六进制数据快速分析</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="firmware/bin-hex-converter.html" class="tool-card">
+            <div class="tool-icon">BIN</div>
+            <div class="tool-info">
+                <h3>BIN / HEX 转换</h3>
+                <p>固件格式转换工具</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+
+        <a href="code/ascii-hex-converter.html" class="tool-card">
+            <div class="tool-icon">ASC</div>
+            <div class="tool-info">
+                <h3>ASCII / HEX 转换</h3>
+                <p>文本与十六进制数据转换</p>
+            </div>
+            <span class="tool-arrow">↗</span>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= ABOUT ================= -->
+
+<section class="container" id="about">
+
+    <div class="intro-panel">
+
+        <div class="intro-content">
+
+            <div class="section-label">03 / ABOUT THE PLATFORM</div>
+
+            <h2>Built for 8051 Engineering.</h2>
+
+            <p>
+                51 Tools 是一个专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                我们关注真实的开发需求，将日常开发中常用的数据处理、硬件计算、
+                固件分析和通信协议功能整合在一起。
+                无需安装额外软件，打开浏览器即可使用。
+            </p>
+
+            <div class="intro-tags">
+                <span>MCS-51</span>
+                <span>STC MCU</span>
+                <span>EMBEDDED</span>
+                <span>ENGINEERING</span>
+                <span>ONLINE TOOLS</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer">
+
+    <div class="footer-inner">
+
+        <div>
+            <div class="footer-brand">51 TOOLS</div>
+            <div class="footer-subtitle">
+                Engineering Tools for 8051 Microcontrollers.
+            </div>
+        </div>
+
+        <div class="footer-links">
+            <a href="all.html">All Tools</a>
+            <a href="https://hrtos.com/" target="_blank" rel="noopener noreferrer">HRTOS</a>
+        </div>
+
+        <div class="copyright">
+            © <span id="year">2026</span> 51 TOOLS
+        </div>
+
+    </div>
+
+</footer>
+
+
+<!-- ================= SCRIPTS ================= -->
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/search.js"></script>
+<script src="assets/js/tools.js"></script>
+
+<script>
+(function() {
+
+    // 自动更新年份
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+    // 搜索跳转
+    const form = document.getElementById("searchForm");
+    const input = document.getElementById("searchInput");
+
+    form.addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const keyword = input.value.trim();
+
+        if (!keyword) {
+            input.focus();
+            return;
+        }
+
+        window.location.href =
+            "all.html?q=" + encodeURIComponent(keyword);
+
+    });
+
+})();
+</script>
+
+</body>
+</html>

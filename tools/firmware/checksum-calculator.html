@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CRC / Checksum 校验计算器 - 51 TOOLS</title>
+    <meta name="description" content="在线 CRC 和 Checksum 校验计算器，支持 CRC16 MODBUS、CRC16 CCITT-FALSE、CRC32、SUM8、SUM16、XOR8。可上传固件文件或输入 HEX 数据计算校验值。">
+    <meta name="keywords" content="CRC计算器,CRC16,CRC32,MODBUS CRC,Checksum,校验和计算,8051,单片机,固件校验">
+    <meta name="author" content="51 TOOLS">
+    <meta name="robots" content="index, follow">
+
+    <link rel="canonical" href="https://hrtos.com/firmware/checksum-calculator.html">
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        :root {
+            --tool-bg: #0b0e14;
+            --tool-panel: #111722;
+            --tool-panel-2: #151d2a;
+            --tool-border: #263244;
+            --tool-text: #e7edf7;
+            --tool-muted: #8996aa;
+            --tool-accent: #55a6ff;
+            --tool-accent-2: #2678d8;
+            --tool-green: #42d6a4;
+            --tool-red: #ff7373;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--tool-bg);
+            color: var(--tool-text);
+        }
+
+        .checksum-page {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 36px 24px 80px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            align-items: center;
+            color: var(--tool-muted);
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb a {
+            color: var(--tool-muted);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--tool-accent);
+        }
+
+        .breadcrumb span {
+            color: #536176;
+        }
+
+        .tool-hero {
+            margin-bottom: 30px;
+        }
+
+        .tool-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 11px;
+            border: 1px solid rgba(85, 166, 255, .25);
+            border-radius: 5px;
+            background: rgba(85, 166, 255, .07);
+            color: var(--tool-accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .tool-kicker::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--tool-green);
+            box-shadow: 0 0 10px rgba(66, 214, 164, .7);
+        }
+
+        .tool-hero h1 {
+            margin: 0 0 13px;
+            color: #f2f6fc;
+            font-size: clamp(28px, 4vw, 40px);
+            font-weight: 750;
+            letter-spacing: -1.2px;
+        }
+
+        .tool-hero p {
+            max-width: 760px;
+            margin: 0;
+            color: var(--tool-muted);
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .privacy-note {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 18px;
+            color: #91a0b5;
+            font-size: 12px;
+        }
+
+        .privacy-note svg {
+            color: var(--tool-green);
+            flex-shrink: 0;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid var(--tool-border);
+            border-radius: 10px;
+            background: var(--tool-panel);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 21px;
+            border-bottom: 1px solid var(--tool-border);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e8eef8;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .panel-title .number {
+            display: grid;
+            place-items: center;
+            width: 25px;
+            height: 25px;
+            border-radius: 6px;
+            background: rgba(85, 166, 255, .12);
+            color: var(--tool-accent);
+            font-size: 12px;
+        }
+
+        .panel-body {
+            padding: 21px;
+        }
+
+        .section-label {
+            display: block;
+            margin-bottom: 10px;
+            color: #b8c4d5;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .input-tabs {
+            display: flex;
+            gap: 5px;
+            padding: 4px;
+            margin-bottom: 20px;
+            border: 1px solid var(--tool-border);
+            border-radius: 7px;
+            background: #0c121b;
+        }
+
+        .input-tab {
+            flex: 1;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--tool-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .input-tab.active {
+            background: #1c2c42;
+            color: #8ec5ff;
+            box-shadow: inset 0 0 0 1px rgba(85, 166, 255, .2);
+        }
+
+        .input-tab:hover:not(.active) {
+            color: var(--tool-text);
+        }
+
+        .input-mode {
+            display: none;
+        }
+
+        .input-mode.active {
+            display: block;
+        }
+
+        .drop-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 190px;
+            padding: 24px;
+            border: 1px dashed #3a4b62;
+            border-radius: 8px;
+            background: rgba(85, 166, 255, .025);
+            text-align: center;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--tool-accent);
+            background: rgba(85, 166, 255, .07);
+        }
+
+        .upload-icon {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            margin-bottom: 14px;
+            border: 1px solid #30425b;
+            border-radius: 10px;
+            background: #172337;
+            color: var(--tool-accent);
+        }
+
+        .drop-title {
+            margin-bottom: 7px;
+            color: #e0e9f5;
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .drop-desc {
+            color: var(--tool-muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .drop-desc strong {
+            color: var(--tool-accent);
+            font-weight: 600;
+        }
+
+        .file-info {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-top: 13px;
+            padding: 13px;
+            border: 1px solid var(--tool-border);
+            border-radius: 7px;
+            background: #0d141e;
+        }
+
+        .file-info.visible {
+            display: flex;
+        }
+
+        .file-icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 7px;
+            background: rgba(85, 166, 255, .12);
+            color: var(--tool-accent);
+        }
+
+        .file-details {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .file-name {
+            overflow: hidden;
+            color: #e3ebf7;
+            font-size: 13px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-size {
+            margin-top: 5px;
+            color: var(--tool-muted);
+            font-size: 11px;
+        }
+
+        .remove-file {
+            padding: 6px 9px;
+            border: 1px solid #39475a;
+            border-radius: 5px;
+            background: transparent;
+            color: #9aa9bd;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .remove-file:hover {
+            border-color: var(--tool-red);
+            color: var(--tool-red);
+        }
+
+        .hex-input {
+            width: 100%;
+            min-height: 190px;
+            padding: 15px;
+            resize: vertical;
+            border: 1px solid var(--tool-border);
+            border-radius: 7px;
+            outline: none;
+            background: #0b111a;
+            color: #b9d8ff;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            transition: .2s;
+        }
+
+        .hex-input:focus {
+            border-color: var(--tool-accent);
+            box-shadow: 0 0 0 3px rgba(85, 166, 255, .08);
+        }
+
+        .hex-input::placeholder {
+            color: #536176;
+        }
+
+        .input-hint {
+            margin-top: 9px;
+            color: var(--tool-muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .divider-line {
+            height: 1px;
+            margin: 23px 0;
+            background: var(--tool-border);
+        }
+
+        .algorithm-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .algorithm-option {
+            position: relative;
+        }
+
+        .algorithm-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .algorithm-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 57px;
+            padding: 11px;
+            border: 1px solid var(--tool-border);
+            border-radius: 7px;
+            background: #0e151f;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .algorithm-card:hover {
+            border-color: #4a6380;
+        }
+
+        .algorithm-option input:checked + .algorithm-card {
+            border-color: var(--tool-accent);
+            background: rgba(85, 166, 255, .08);
+            box-shadow: inset 0 0 0 1px rgba(85, 166, 255, .12);
+        }
+
+        .algorithm-radio {
+            display: grid;
+            place-items: center;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            border: 1px solid #607087;
+            border-radius: 50%;
+        }
+
+        .algorithm-option input:checked + .algorithm-card .algorithm-radio {
+            border: 4px solid var(--tool-accent);
+        }
+
+        .algorithm-name {
+            color: #dce6f4;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .algorithm-desc {
+            margin-top: 4px;
+            color: var(--tool-muted);
+            font-size: 10px;
+        }
+
+        .algorithm-tag {
+            margin-left: auto;
+            padding: 3px 5px;
+            border-radius: 3px;
+            background: #1b2737;
+            color: #93a9c5;
+            font-family: monospace;
+            font-size: 10px;
+        }
+
+        .options-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+            margin-top: 20px;
+        }
+
+        .field-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b8c4d5;
+            font-size: 12px;
+        }
+
+        .field-control {
+            width: 100%;
+            min-height: 39px;
+            padding: 8px 11px;
+            border: 1px solid var(--tool-border);
+            border-radius: 6px;
+            outline: none;
+            background: #0d141e;
+            color: #dce6f4;
+            font-size: 12px;
+        }
+
+        .field-control:focus {
+            border-color: var(--tool-accent);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 43px;
+            padding: 0 18px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, #3998f4, #2675d3);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(38, 117, 211, .18);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            border-color: var(--tool-border);
+            background: #151e2b;
+            color: #aebbd0;
+        }
+
+        .btn-secondary:hover {
+            border-color: #526780;
+            color: #fff;
+        }
+
+        .result-panel {
+            position: sticky;
+            top: 20px;
+        }
+
+        .result-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+            color: var(--tool-muted);
+            text-align: center;
+        }
+
+        .result-empty-icon {
+            display: grid;
+            place-items: center;
+            width: 54px;
+            height: 54px;
+            margin-bottom: 15px;
+            border: 1px solid #2d3c51;
+            border-radius: 12px;
+            background: #162235;
+            color: #6d94c1;
+        }
+
+        .result-empty strong {
+            margin-bottom: 7px;
+            color: #c6d2e2;
+            font-size: 14px;
+        }
+
+        .result-empty span {
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .result-content {
+            display: none;
+        }
+
+        .result-content.visible {
+            display: block;
+        }
+
+        .result-summary {
+            padding: 17px;
+            border: 1px solid rgba(66, 214, 164, .2);
+            border-radius: 8px;
+            background: rgba(66, 214, 164, .045);
+        }
+
+        .result-summary-label {
+            margin-bottom: 10px;
+            color: #92a99f;
+            font-size: 11px;
+        }
+
+        .result-value-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .result-value {
+            min-width: 0;
+            flex: 1;
+            overflow-wrap: anywhere;
+            color: var(--tool-green);
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: clamp(21px, 3vw, 28px);
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .copy-result {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            border: 1px solid #365a51;
+            border-radius: 6px;
+            background: #152820;
+            color: #8de2c2;
+            cursor: pointer;
+        }
+
+        .copy-result:hover {
+            border-color: var(--tool-green);
+        }
+
+        .result-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .meta-chip {
+            padding: 5px 8px;
+            border: 1px solid #2d4b43;
+            border-radius: 4px;
+            color: #9db9ae;
+            font-size: 10px;
+        }
+
+        .result-details {
+            margin-top: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #202b3a;
+            font-size: 12px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: 0;
+        }
+
+        .detail-label {
+            color: var(--tool-muted);
+        }
+
+        .detail-value {
+            color: #d8e2ef;
+            font-family: "Consolas", "Courier New", monospace;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .result-actions .btn {
+            flex: 1;
+            min-height: 38px;
+            padding: 0 10px;
+            font-size: 11px;
+        }
+
+        .result-error {
+            display: none;
+            margin-top: 13px;
+            padding: 11px 13px;
+            border: 1px solid rgba(255, 115, 115, .25);
+            border-radius: 6px;
+            background: rgba(255, 115, 115, .06);
+            color: #ff9999;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .result-error.visible {
+            display: block;
+        }
+
+        .info-section {
+            margin-top: 26px;
+            padding: 26px;
+            border: 1px solid var(--tool-border);
+            border-radius: 10px;
+            background: var(--tool-panel);
+        }
+
+        .info-section h2 {
+            margin: 0 0 18px;
+            color: #e6edf7;
+            font-size: 17px;
+        }
+
+        .info-section p {
+            margin: 0 0 13px;
+            color: #9ba9bc;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .info-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        .algorithm-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .algorithm-table th,
+        .algorithm-table td {
+            padding: 12px 13px;
+            border-bottom: 1px solid #263244;
+            text-align: left;
+        }
+
+        .algorithm-table th {
+            background: #151f2d;
+            color: #aebbd0;
+            font-weight: 650;
+        }
+
+        .algorithm-table td {
+            color: #aab7c9;
+        }
+
+        .algorithm-table td:first-child {
+            color: #d8e4f2;
+            font-family: monospace;
+        }
+
+        .algorithm-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .faq-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .faq-item {
+            padding: 15px 16px;
+            border: 1px solid var(--tool-border);
+            border-radius: 7px;
+            background: #0e151f;
+        }
+
+        .faq-item h3 {
+            margin: 0 0 8px;
+            color: #dce6f4;
+            font-size: 13px;
+        }
+
+        .faq-item p {
+            margin: 0;
+            color: var(--tool-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .site-footer {
+            margin-top: 50px;
+            border-top: 1px solid var(--tool-border);
+            background: #0a0d13;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 35px 24px;
+        }
+
+        .footer-brand .brand-name {
+            color: #e6edf7;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .footer-brand p {
+            margin: 8px 0 0;
+            color: #64738a;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            justify-content: flex-end;
+            gap: 18px;
+        }
+
+        .footer-links a {
+            color: #8997aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--tool-accent);
+        }
+
+        .footer-bottom {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 16px 24px 22px;
+            border-top: 1px solid #1c2532;
+            color: #59677b;
+            font-size: 11px;
+        }
+
+        @media (max-width: 850px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .result-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .checksum-page {
+                padding: 25px 15px 55px;
+            }
+
+            .panel-body {
+                padding: 16px;
+            }
+
+            .panel-header {
+                padding: 15px 16px;
+            }
+
+            .algorithm-list {
+                grid-template-columns: 1fr;
+            }
+
+            .options-row {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                padding: 28px 18px;
+            }
+
+            .footer-links {
+                justify-content: flex-start;
+            }
+
+            .info-section {
+                padding: 19px;
+            }
+
+            .algorithm-table {
+                min-width: 550px;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="site-logo">
+            <span class="brand-name">51 TOOLS</span>
+        </a>
+
+        <nav class="main-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">固件工具</a>
+        </nav>
+    </div>
+</header>
+
+<main class="checksum-page">
+
+    <div class="breadcrumb">
+        <a href="../index.html">首页</a>
+        <span>/</span>
+        <a href="../all.html">全部工具</a>
+        <span>/</span>
+        <a href="index.html">固件工具</a>
+        <span>/</span>
+        <span>CRC / Checksum 计算器</span>
+    </div>
+
+    <section class="tool-hero">
+        <div class="tool-kicker">FIRMWARE ENGINEERING</div>
+
+        <h1>CRC / Checksum 校验计算器</h1>
+
+        <p>
+            面向嵌入式开发与固件工程的在线校验工具。
+            支持常见 CRC 算法、累加校验和及异或校验，
+            可直接上传 BIN / HEX 等固件文件，也可以输入十六进制数据进行计算。
+        </p>
+
+        <div class="privacy-note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <rect x="4" y="10" width="16" height="11" rx="2"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+            本地浏览器计算 · 文件不会上传服务器
+        </div>
+    </section>
+
+    <div class="workspace">
+
+        <!-- 输入与算法配置 -->
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="number">01</span>
+                    数据输入与算法配置
+                </div>
+                <span style="color:#75849a;font-size:11px;">INPUT</span>
+            </div>
+
+            <div class="panel-body">
+
+                <div class="section-label">选择数据来源</div>
+
+                <div class="input-tabs">
+                    <button class="input-tab active" data-mode="file" type="button">
+                        上传文件
+                    </button>
+                    <button class="input-tab" data-mode="hex" type="button">
+                        HEX 数据
+                    </button>
+                </div>
+
+                <!-- 文件输入 -->
+                <div class="input-mode active" id="fileMode">
+                    <label class="drop-zone" id="dropZone" for="fileInput">
+                        <div class="upload-icon">
+                            <svg width="23" height="23" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor"
+                                 stroke-width="1.7">
+                                <path d="M12 16V4m-5 5 5-5 5 5"/>
+                                <path d="M4 16v4h16v-4"/>
+                            </svg>
+                        </div>
+
+                        <div class="drop-title">点击选择文件，或将文件拖放到这里</div>
+
+                        <div class="drop-desc">
+                            支持 BIN、HEX、DAT、固件及其他二进制文件<br>
+                            <strong>不限制文件扩展名</strong>
+                        </div>
+
+                        <input type="file" id="fileInput" hidden>
+                    </label>
+
+                    <div class="file-info" id="fileInfo">
+                        <div class="file-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z"/>
+                                <path d="M13 3v7h7M8 15h8M8 18h8"/>
+                            </svg>
+                        </div>
+
+                        <div class="file-details">
+                            <div class="file-name" id="fileName">未选择文件</div>
+                            <div class="file-size" id="fileSize">-</div>
+                        </div>
+
+                        <button type="button" class="remove-file" id="removeFile">
+                            移除
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HEX 输入 -->
+                <div class="input-mode" id="hexMode">
+                    <textarea
+                        class="hex-input"
+                        id="hexInput"
+                        spellcheck="false"
+                        placeholder="例如：
+
+01 03 00 00 00 0A C5 CD
+
+也可以输入：
+0x01, 0x03, 0x00, 0x00
+
+空格、换行、逗号均可作为分隔符。"></textarea>
+
+                    <div class="input-hint">
+                        输入十六进制字节，支持空格、换行、逗号分隔及 0x 前缀。
+                        每个字节必须为两位十六进制数。
+                    </div>
+                </div>
+
+                <div class="divider-line"></div>
+
+                <div class="section-label">选择校验算法</div>
+
+                <div class="algorithm-list">
+
+                    <label class="algorithm-option">
+                        <input type="radio" name="algorithm" value="modbus" checked>
+                        <div class="algorithm-card">
+                            <span class="algorithm-radio"></span>
+                            <div>
+                                <div class="algorithm-name">CRC-16 / MODBUS</div>
+                                <div class="algorithm-desc">多项式 0x8005 · 反射算法</div>
+                            </div>
+                            <span class="algorithm-tag">16-bit</span>
+                        </div>
+                    </label>
+
+                    <label class="algorithm-option">
+                        <input type="radio" name="algorithm" value="ccitt">
+                        <div class="algorithm-card">
+                            <span class="algorithm-radio"></span>
+                            <div>
+                                <div class="algorithm-name">CRC-16 / CCITT-FALSE</div>
+                                <div class="algorithm-desc">多项式 0x1021 · 初始值 FFFF</div>
+                            </div>
+                            <span class="algorithm-tag">16-bit</span>
+                        </div>
+                    </label>
+
+                    <label class="algorithm-option">
+                        <input type="radio" name="algorithm" value="crc32">
+                        <div class="algorithm-card">
+                            <span class="algorithm-radio"></span>
+                            <div>
+                                <div class="algorithm-name">CRC-32 / IEEE</div>
+                                <div class="algorithm-desc">多项式 0x04C11DB7</div>
+                            </div>
+                            <span class="algorithm-tag">32-bit</span>
+                        </div>
+                    </label>
+
+                    <label class="algorithm-option">
+                        <input type="radio" name="algorithm" value="sum8">
+                        <div class="algorithm-card">
+                            <span class="algorithm-radio"></span>
+                            <div>
+                                <div class="algorithm-name">SUM-8</div>
+                                <div class="algorithm-desc">字节累加 · 取低 8 位</div>
+                            </div>
+                            <span class="algorithm-tag">8-bit</span>
+                        </div>
+                    </label>
+
+                    <label class="algorithm-option">
+                        <input type="radio" name="algorithm" value="sum16">
+                        <div class="algorithm-card">
+                            <span class="algorithm-radio"></span>
+                            <div>
+                                <div class="algorithm-name">SUM-16</div>
+                                <div class="algorithm-desc">字节累加 · 取低 16 位</div>
+                            </div>
+                            <span class="algorithm-tag">16-bit</span>
+                        </div>
+                    </label>
+
+                    <label class="algorithm-option">
+                        <input type="radio" name="algorithm" value="xor8">
+                        <div class="algorithm-card">
+                            <span class="algorithm-radio"></span>
+                            <div>
+                                <div class="algorithm-name">XOR-8</div>
+                                <div class="algorithm-desc">逐字节异或运算</div>
+                            </div>
+                            <span class="algorithm-tag">8-bit</span>
+                        </div>
+                    </label>
+
+                </div>
+
+                <div class="options-row">
+                    <div class="field-group">
+                        <label for="outputFormat">结果格式</label>
+                        <select class="field-control" id="outputFormat">
+                            <option value="upper">大写 HEX</option>
+                            <option value="lower">小写 HEX</option>
+                            <option value="decimal">十进制</option>
+                            <option value="binary">二进制</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="byteOrder">字节顺序显示</label>
+                        <select class="field-control" id="byteOrder">
+                            <option value="normal">正常顺序</option>
+                            <option value="reverse">反转字节</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button type="button" class="btn btn-primary" id="calculateBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16v16H4z"/>
+                            <path d="M8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2"/>
+                        </svg>
+                        计算校验值
+                    </button>
+
+                    <button type="button" class="btn btn-secondary" id="resetBtn">
+                        重置
+                    </button>
+                </div>
+
+                <div class="result-error" id="errorMessage"></div>
+
+            </div>
+        </section>
+
+        <!-- 计算结果 -->
+        <section class="panel result-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="number">02</span>
+                    校验计算结果
+                </div>
+                <span style="color:#75849a;font-size:11px;">RESULT</span>
+            </div>
+
+            <div class="panel-body">
+
+                <div class="result-empty" id="resultEmpty">
+                    <div class="result-empty-icon">
+                        <svg width="25" height="25" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="1.6">
+                            <path d="M12 3v18M3 12h18"/>
+                            <circle cx="12" cy="12" r="9"/>
+                        </svg>
+                    </div>
+                    <strong>等待计算</strong>
+                    <span>
+                        上传文件或输入 HEX 数据<br>
+                        选择校验算法后开始计算
+                    </span>
+                </div>
+
+                <div class="result-content" id="resultContent">
+
+                    <div class="result-summary">
+                        <div class="result-summary-label">校验计算值</div>
+
+                        <div class="result-value-row">
+                            <div class="result-value" id="resultValue">0000</div>
+
+                            <button class="copy-result" type="button"
+                                    id="copyResult" title="复制校验值">
+                                <svg width="16" height="16" viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.8">
+                                    <rect x="8" y="8" width="12" height="12" rx="2"/>
+                                    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="result-meta">
+                            <span class="meta-chip" id="resultAlgorithm">CRC-16/MODBUS</span>
+                            <span class="meta-chip" id="resultBits">16 BIT</span>
+                        </div>
+                    </div>
+
+                    <div class="result-details">
+                        <div class="detail-row">
+                            <span class="detail-label">输入数据长度</span>
+                            <span class="detail-value" id="dataLength">0 Bytes</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">算法</span>
+                            <span class="detail-value" id="detailAlgorithm">-</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">十六进制</span>
+                            <span class="detail-value" id="hexResult">-</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">十进制</span>
+                            <span class="detail-value" id="decimalResult">-</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">二进制</span>
+                            <span class="detail-value" id="binaryResult">-</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">原始结果</span>
+                            <span class="detail-value" id="rawResult">-</span>
+                        </div>
+                    </div>
+
+                    <div class="result-actions">
+                        <button type="button" class="btn btn-secondary" id="copyHexBtn">
+                            复制 HEX
+                        </button>
+
+                        <button type="button" class="btn btn-secondary" id="downloadBtn">
+                            导出报告
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 算法说明 -->
+    <section class="info-section">
+        <h2>支持的校验算法</h2>
+
+        <div class="table-wrap">
+            <table class="algorithm-table">
+                <thead>
+                    <tr>
+                        <th>算法</th>
+                        <th>位宽</th>
+                        <th>多项式 / 运算</th>
+                        <th>初始值</th>
+                        <th>常见用途</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>CRC-16/MODBUS</td>
+                        <td>16 bit</td>
+                        <td>0x8005（反射 0xA001）</td>
+                        <td>0xFFFF</td>
+                        <td>Modbus RTU</td>
+                    </tr>
+
+                    <tr>
+                        <td>CRC-16/CCITT-FALSE</td>
+                        <td>16 bit</td>
+                        <td>0x1021</td>
+                        <td>0xFFFF</td>
+                        <td>通信协议、数据帧</td>
+                    </tr>
+
+                    <tr>
+                        <td>CRC-32/IEEE</td>
+                        <td>32 bit</td>
+                        <td>0x04C11DB7</td>
+                        <td>0xFFFFFFFF</td>
+                        <td>固件、文件完整性</td>
+                    </tr>
+
+                    <tr>
+                        <td>SUM-8</td>
+                        <td>8 bit</td>
+                        <td>字节累加取低 8 位</td>
+                        <td>0x00</td>
+                        <td>简单数据帧</td>
+                    </tr>
+
+                    <tr>
+                        <td>SUM-16</td>
+                        <td>16 bit</td>
+                        <td>字节累加取低 16 位</td>
+                        <td>0x0000</td>
+                        <td>简单数据帧</td>
+                    </tr>
+
+                    <tr>
+                        <td>XOR-8</td>
+                        <td>8 bit</td>
+                        <td>逐字节 XOR</td>
+                        <td>0x00</td>
+                        <td>串口通信、简单校验</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 使用说明 -->
+    <section class="info-section">
+        <h2>如何使用 CRC / Checksum 计算器</h2>
+
+        <p>
+            <strong>1. 输入数据：</strong>
+            可以直接上传 BIN、HEX、DAT 等二进制文件，也可以在 HEX 输入框中填写十六进制字节。
+        </p>
+
+        <p>
+            <strong>2. 选择算法：</strong>
+            根据目标设备或通信协议选择对应的 CRC 或 Checksum 算法。
+            不同 CRC 算法可能具有不同的多项式、初始值、输入反射和输出异或参数，不能仅凭位宽判断是否兼容。
+        </p>
+
+        <p>
+            <strong>3. 执行计算：</strong>
+            点击计算按钮，工具会在本地读取数据并生成校验结果。
+        </p>
+
+        <p>
+            <strong>4. 使用结果：</strong>
+            可以复制 HEX 校验值，或者导出文本报告，用于固件验证、程序调试和通信数据分析。
+        </p>
+    </section>
+
+    <!-- FAQ -->
+    <section class="info-section">
+        <h2>常见问题</h2>
+
+        <div class="faq-list">
+
+            <div class="faq-item">
+                <h3>CRC-16/MODBUS 和 CRC-16/CCITT 有什么区别？</h3>
+                <p>
+                    两者使用不同的多项式和计算方式。MODBUS CRC 使用反射算法，
+                    多项式反射形式为 0xA001，初始值为 0xFFFF；
+                    CCITT-FALSE 使用 0x1021，初始值同样为 0xFFFF，
+                    但计算方向和反射设置不同，因此结果通常不一样。
+                </p>
+            </div>
+
+            <div class="faq-item">
+                <h3>为什么 CRC 计算结果和设备显示的值不一样？</h3>
+                <p>
+                    请检查数据范围、初始值、多项式、输入输出反射、最终异或值以及字节排列方式。
+                    还需要确认设备是否将 CRC 校验字段本身包含在计算范围内。
+                </p>
+            </div>
+
+            <div class="faq-item">
+                <h3>CRC-16/MODBUS 的结果为什么经常是低字节在前？</h3>
+                <p>
+                    MODBUS RTU 协议通常按低字节、高字节的顺序发送 CRC 字段。
+                    例如计算结果为 0xCDC5 时，发送顺序通常是 C5 CD。
+                    本工具默认显示计算得到的数值，不会自动改变协议数据的发送顺序。
+                </p>
+            </div>
+
+            <div class="faq-item">
+                <h3>上传的固件文件会被发送到服务器吗？</h3>
+                <p>
+                    不会。本工具通过浏览器 File API 读取文件，
+                    使用 JavaScript 在本地内存中完成计算，不需要将固件文件上传到服务器。
+                </p>
+            </div>
+
+            <div class="faq-item">
+                <h3>为什么 SUM-8 和 XOR-8 不能替代 CRC？</h3>
+                <p>
+                    SUM 和 XOR 的计算简单、资源开销小，但对某些数据错误的检测能力有限。
+                    CRC 利用多项式运算检测数据变化，通常具有更强的错误检测能力。
+                    应根据通信协议或固件格式的要求选择算法。
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+
+        <div class="footer-brand">
+            <span class="brand-name">51 TOOLS</span>
+            <p>ENGINEERING TOOLBOX FOR 8051</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="../index.html">首页</a>
+            <a href="../all.html">全部工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="index.html">固件工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 51 TOOLS. Engineering tools for 8051 developers.
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = (id) => document.getElementById(id);
+
+    let selectedFile = null;
+    let activeMode = "file";
+    let lastResult = null;
+
+    const fileInput = $("fileInput");
+    const dropZone = $("dropZone");
+    const fileInfo = $("fileInfo");
+    const hexInput = $("hexInput");
+
+    // --------------------------------------------------
+    // 输入模式切换
+    // --------------------------------------------------
+
+    document.querySelectorAll(".input-tab").forEach(tab => {
+        tab.addEventListener("click", function () {
+            activeMode = this.dataset.mode;
+
+            document.querySelectorAll(".input-tab").forEach(item => {
+                item.classList.toggle("active", item === this);
+            });
+
+            $("fileMode").classList.toggle("active", activeMode === "file");
+            $("hexMode").classList.toggle("active", activeMode === "hex");
+
+            hideError();
+        });
+    });
+
+    // --------------------------------------------------
+    // 文件选择
+    // --------------------------------------------------
+
+    fileInput.addEventListener("change", function () {
+        if (this.files && this.files.length > 0) {
+            setFile(this.files[0]);
+        }
+    });
+
+    function setFile(file) {
+        if (!file) return;
+
+        selectedFile = file;
+
+        $("fileName").textContent = file.name;
+        $("fileSize").textContent = formatSize(file.size);
+
+        fileInfo.classList.add("visible");
+        hideError();
+    }
+
+    function removeFile() {
+        selectedFile = null;
+        fileInput.value = "";
+        fileInfo.classList.remove("visible");
+    }
+
+    $("removeFile").addEventListener("click", removeFile);
+
+    dropZone.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        dropZone.classList.add("dragover");
+    });
+
+    dropZone.addEventListener("dragleave", function () {
+        dropZone.classList.remove("dragover");
+    });
+
+    dropZone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        dropZone.classList.remove("dragover");
+
+        const files = event.dataTransfer.files;
+
+        if (files.length > 0) {
+            setFile(files[0]);
+        }
+    });
+
+    function formatSize(size) {
+        if (size < 1024) {
+            return size + " Bytes";
+        }
+
+        if (size < 1024 * 1024) {
+            return (size / 1024).toFixed(2) + " KB";
+        }
+
+        return (size / 1024 / 1024).toFixed(2) + " MB";
+    }
+
+    // --------------------------------------------------
+    // HEX 文本解析
+    // --------------------------------------------------
+
+    function parseHex(text) {
+        let input = text.trim();
+
+        if (!input) {
+            throw new Error("请输入 HEX 数据。");
+        }
+
+        // 允许逗号、空格、换行及常见分隔符
+        input = input.replace(/[,，;；:]+/g, " ");
+
+        const tokens = input.split(/\s+/).filter(Boolean);
+
+        const bytes = [];
+
+        for (const token of tokens) {
+            const value = token.replace(/^0x/i, "");
+
+            if (!/^[0-9a-fA-F]{1,2}$/.test(value)) {
+                throw new Error(
+                    "无效的 HEX 字节：" + token +
+                    "。请确保每个字节是 00 至 FF 范围内的十六进制数。"
+                );
+            }
+
+            bytes.push(parseInt(value, 16));
+        }
+
+        return new Uint8Array(bytes);
+    }
+
+    // --------------------------------------------------
+    // CRC-16 / MODBUS
+    // Poly reflected: 0xA001
+    // Init: 0xFFFF
+    // --------------------------------------------------
+
+    function crc16Modbus(data) {
+        let crc = 0xFFFF;
+
+        for (let i = 0; i < data.length; i++) {
+            crc ^= data[i];
+
+            for (let bit = 0; bit < 8; bit++) {
+                if (crc & 1) {
+                    crc = (crc >>> 1) ^ 0xA001;
+                } else {
+                    crc >>>= 1;
+                }
+            }
+        }
+
+        return crc & 0xFFFF;
+    }
+
+    // --------------------------------------------------
+    // CRC-16 / CCITT-FALSE
+    // Poly: 0x1021
+    // Init: 0xFFFF
+    // RefIn: false, RefOut: false
+    // XorOut: 0x0000
+    // --------------------------------------------------
+
+    function crc16CCITT(data) {
+        let crc = 0xFFFF;
+
+        for (let i = 0; i < data.length; i++) {
+            crc ^= data[i] << 8;
+
+            for (let bit = 0; bit < 8; bit++) {
+                if (crc & 0x8000) {
+                    crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                } else {
+                    crc = (crc << 1) & 0xFFFF;
+                }
+            }
+        }
+
+        return crc & 0xFFFF;
+    }
+
+    // --------------------------------------------------
+    // CRC-32 / IEEE
+    // Reflected poly: 0xEDB88320
+    // Init: 0xFFFFFFFF
+    // XorOut: 0xFFFFFFFF
+    // --------------------------------------------------
+
+    function crc32IEEE(data) {
+        let crc = 0xFFFFFFFF;
+
+        for (let i = 0; i < data.length; i++) {
+            crc ^= data[i];
+
+            for (let bit = 0; bit < 8; bit++) {
+                if (crc & 1) {
+                    crc = (crc >>> 1) ^ 0xEDB88320;
+                } else {
+                    crc >>>= 1;
+                }
+            }
+        }
+
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    // --------------------------------------------------
+    // SUM-8
+    // --------------------------------------------------
+
+    function sum8(data) {
+        let sum = 0;
+
+        for (let i = 0; i < data.length; i++) {
+            sum += data[i];
+        }
+
+        return sum & 0xFF;
+    }
+
+    // --------------------------------------------------
+    // SUM-16
+    // --------------------------------------------------
+
+    function sum16(data) {
+        let sum = 0;
+
+        for (let i = 0; i < data.length; i++) {
+            sum += data[i];
+        }
+
+        return sum & 0xFFFF;
+    }
+
+    // --------------------------------------------------
+    // XOR-8
+    // --------------------------------------------------
+
+    function xor8(data) {
+        let result = 0;
+
+        for (let i = 0; i < data.length; i++) {
+            result ^= data[i];
+        }
+
+        return result & 0xFF;
+    }
+
+    // --------------------------------------------------
+    // 算法配置
+    // --------------------------------------------------
+
+    const algorithms = {
+        modbus: {
+            name: "CRC-16/MODBUS",
+            bits: 16,
+            calculate: crc16Modbus
+        },
+
+        ccitt: {
+            name: "CRC-16/CCITT-FALSE",
+            bits: 16,
+            calculate: crc16CCITT
+        },
+
+        crc32: {
+            name: "CRC-32/IEEE",
+            bits: 32,
+            calculate: crc32IEEE
+        },
+
+        sum8: {
+            name: "SUM-8",
+            bits: 8,
+            calculate: sum8
+        },
+
+        sum16: {
+            name: "SUM-16",
+            bits: 16,
+            calculate: sum16
+        },
+
+        xor8: {
+            name: "XOR-8",
+            bits: 8,
+            calculate: xor8
+        }
+    };
+
+    function getSelectedAlgorithm() {
+        const selected = document.querySelector(
+            'input[name="algorithm"]:checked'
+        );
+
+        return selected ? selected.value : "modbus";
+    }
+
+    // --------------------------------------------------
+    // 格式化结果
+    // --------------------------------------------------
+
+    function toHex(value, bits) {
+        const width = bits / 4;
+
+        return value.toString(16).toUpperCase().padStart(width, "0");
+    }
+
+    function toBinary(value, bits) {
+        return value.toString(2).padStart(bits, "0");
+    }
+
+    function formatOutput(value, bits) {
+        const format = $("outputFormat").value;
+        let output = toHex(value, bits);
+
+        if (format === "lower") {
+            output = output.toLowerCase();
+        } else if (format === "decimal") {
+            output = String(value);
+        } else if (format === "binary") {
+            output = toBinary(value, bits);
+        }
+
+        if (
+            $("byteOrder").value === "reverse" &&
+            format !== "decimal" &&
+            format !== "binary"
+        ) {
+            const bytes = output.match(/.{2}/g) || [];
+            output = bytes.reverse().join("");
+        }
+
+        return output;
+    }
+
+    // --------------------------------------------------
+    // 数据读取
+    // --------------------------------------------------
+
+    async function getInputData() {
+        if (activeMode === "hex") {
+            return parseHex(hexInput.value);
+        }
+
+        if (!selectedFile) {
+            throw new Error("请先选择一个需要计算的文件。");
+        }
+
+        const buffer = await selectedFile.arrayBuffer();
+
+        return new Uint8Array(buffer);
+    }
+
+    // --------------------------------------------------
+    // 执行计算
+    // --------------------------------------------------
+
+    $("calculateBtn").addEventListener("click", async function () {
+        hideError();
+
+        const button = this;
+        button.disabled = true;
+        button.textContent = "正在计算...";
+
+        try {
+            const data = await getInputData();
+
+            if (data.length === 0) {
+                throw new Error("输入数据为空，无法计算。");
+            }
+
+            const algorithmKey = getSelectedAlgorithm();
+            const algorithm = algorithms[algorithmKey];
+
+            const value = algorithm.calculate(data);
+
+            const hex = toHex(value, algorithm.bits);
+            const decimal = String(value);
+            const binary = toBinary(value, algorithm.bits);
+            const displayValue = formatOutput(value, algorithm.bits);
+
+            lastResult = {
+                value,
+                hex,
+                decimal,
+                binary,
+                displayValue,
+                bits: algorithm.bits,
+                algorithm: algorithm.name,
+                algorithmKey,
+                length: data.length,
+                fileName: activeMode === "file"
+                    ? selectedFile.name
+                    : "HEX 输入数据"
+            };
+
+            renderResult(lastResult);
+
+        } catch (error) {
+            showError(error.message || "计算失败，请检查输入数据。");
+        } finally {
+            button.disabled = false;
+
+            button.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16v16H4z"/>
+                    <path d="M8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2"/>
+                </svg>
+                计算校验值
+            `;
+        }
+    });
+
+    // --------------------------------------------------
+    // 显示结果
+    // --------------------------------------------------
+
+    function renderResult(result) {
+        $("resultEmpty").style.display = "none";
+        $("resultContent").classList.add("visible");
+
+        $("resultValue").textContent = result.displayValue;
+        $("resultAlgorithm").textContent = result.algorithm;
+        $("resultBits").textContent = result.bits + " BIT";
+
+        $("dataLength").textContent =
+            formatSize(result.length) +
+            " (" + result.length + " Bytes)";
+
+        $("detailAlgorithm").textContent = result.algorithm;
+        $("hexResult").textContent = "0x" + result.hex;
+        $("decimalResult").textContent = result.decimal;
+        $("binaryResult").textContent = result.binary;
+        $("rawResult").textContent = "0x" + result.hex;
+    }
+
+    // --------------------------------------------------
+    // 错误提示
+    // --------------------------------------------------
+
+    function showError(message) {
+        const box = $("errorMessage");
+
+        box.textContent = message;
+        box.classList.add("visible");
+    }
+
+    function hideError() {
+        $("errorMessage").textContent = "";
+        $("errorMessage").classList.remove("visible");
+    }
+
+    // --------------------------------------------------
+    // 复制功能
+    // --------------------------------------------------
+
+    async function copyText(text, button) {
+        try {
+            await navigator.clipboard.writeText(text);
+
+            if (button) {
+                const original = button.innerHTML;
+
+                button.textContent = "已复制";
+
+                setTimeout(() => {
+                    button.innerHTML = original;
+                }, 1200);
+            }
+        } catch (error) {
+            // 兼容不支持 Clipboard API 的环境
+            const textarea = document.createElement("textarea");
+
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand("copy");
+
+                if (button) {
+                    const original = button.innerHTML;
+
+                    button.textContent = "已复制";
+
+                    setTimeout(() => {
+                        button.innerHTML = original;
+                    }, 1200);
+                }
+            } finally {
+                textarea.remove();
+            }
+        }
+    }
+
+    $("copyResult").addEventListener("click", function () {
+        if (!lastResult) return;
+
+        copyText(lastResult.displayValue, this);
+    });
+
+    $("copyHexBtn").addEventListener("click", function () {
+        if (!lastResult) return;
+
+        copyText("0x" + lastResult.hex, this);
+    });
+
+    // --------------------------------------------------
+    // 导出报告
+    // --------------------------------------------------
+
+    $("downloadBtn").addEventListener("click", function () {
+        if (!lastResult) return;
+
+        const result = lastResult;
+
+        const report = [
+            "51 TOOLS - CRC / Checksum Calculation Report",
+            "============================================",
+            "",
+            "Data Source : " + result.fileName,
+            "Data Length : " + result.length + " Bytes",
+            "Algorithm   : " + result.algorithm,
+            "",
+            "HEX         : 0x" + result.hex,
+            "Decimal     : " + result.decimal,
+            "Binary      : " + result.binary,
+            "Display     : " + result.displayValue,
+            "",
+            "============================================",
+            "Generated by 51 TOOLS",
+            "https://hrtos.com"
+        ].join("\r\n");
+
+        const blob = new Blob(
+            [report],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "checksum-report.txt";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    });
+
+    // --------------------------------------------------
+    // 重置
+    // --------------------------------------------------
+
+    $("resetBtn").addEventListener("click", function () {
+        removeFile();
+
+        hexInput.value = "";
+
+        document.querySelector(
+            'input[name="algorithm"][value="modbus"]'
+        ).checked = true;
+
+        $("outputFormat").value = "upper";
+        $("byteOrder").value = "normal";
+
+        lastResult = null;
+
+        $("resultContent").classList.remove("visible");
+        $("resultEmpty").style.display = "flex";
+
+        hideError();
+    });
+
+})();
+</script>
+
+</body>
+</html>

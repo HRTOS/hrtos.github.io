@@ -1,0 +1,1139 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 ASCII 与 HEX 十六进制转换工具，支持 UTF-8、GBK、GB2312、ASCII 编码，适用于 8051 单片机和嵌入式开发。">
+    <title>ASCII / HEX 转换器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .converter-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .converter-panel {
+            min-width: 0;
+        }
+
+        .converter-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .converter-panel-header h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary, #e8edf6);
+        }
+
+        .converter-panel-header span {
+            font-size: 11px;
+            color: var(--text-muted, #7d8ba3);
+            letter-spacing: .08em;
+        }
+
+        .converter-textarea {
+            width: 100%;
+            min-height: 220px;
+            resize: vertical;
+            padding: 16px;
+            border: 1px solid var(--border, #26334a);
+            border-radius: 9px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .converter-textarea:focus {
+            border-color: #578ee5;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .converter-textarea::placeholder {
+            color: #53627a;
+        }
+
+        .converter-options {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-top: 15px;
+        }
+
+        .converter-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            color: #aab7cb;
+        }
+
+        .converter-option input {
+            accent-color: #6ea8ff;
+        }
+
+        .converter-select {
+            min-width: 130px;
+            padding: 8px 10px;
+            border: 1px solid #26334a;
+            border-radius: 6px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 12px;
+        }
+
+        .converter-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+            margin: 20px 0;
+        }
+
+        .converter-toolbar .tool-btn {
+            min-width: 112px;
+        }
+
+        .converter-toolbar .tool-btn-primary {
+            min-width: 150px;
+        }
+
+        .converter-swap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid #293750;
+            border-radius: 7px;
+            background: #111b2c;
+            color: #9eb8df;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .converter-swap:hover {
+            border-color: #6ea8ff;
+            color: #fff;
+            transform: rotate(180deg);
+        }
+
+        .converter-result-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 11px;
+            color: #74849e;
+            font-size: 11px;
+        }
+
+        .converter-result-info strong {
+            color: #9eb8df;
+            font-weight: 500;
+        }
+
+        .converter-error {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 13px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .converter-error.show {
+            display: block;
+        }
+
+        .converter-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .converter-preset {
+            padding: 7px 11px;
+            border: 1px solid #27354b;
+            border-radius: 6px;
+            background: #111a29;
+            color: #9eacc2;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .converter-preset:hover {
+            border-color: #5b91e4;
+            color: #dceaff;
+        }
+
+        .converter-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .converter-info-item {
+            padding: 15px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .converter-info-item strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .converter-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .converter-faq {
+            margin-top: 34px;
+        }
+
+        .converter-faq h2 {
+            margin-bottom: 16px;
+            font-size: 18px;
+            color: #dce7f7;
+        }
+
+        .converter-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .converter-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .converter-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width:760px) {
+            .converter-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .converter-textarea {
+                min-height: 170px;
+            }
+
+            .converter-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+/* =========================================
+   51 TOOLS — Professional Footer
+========================================= */
+
+.site-footer {
+    position: relative;
+    margin-top: 100px;
+    background:
+        linear-gradient(180deg, #0d1523 0%, #080e18 100%);
+    border-top: 1px solid rgba(135, 164, 205, .13);
+    color: #dce6f5;
+    overflow: hidden;
+}
+
+.site-footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(900px, 90%);
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(110, 168, 255, .45),
+        transparent
+    );
+}
+
+.footer-main {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+    gap: 55px;
+    padding-top: 65px;
+    padding-bottom: 65px;
+}
+
+/* 品牌 */
+
+.footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: #f0f5ff;
+    text-decoration: none;
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: .08em;
+}
+
+.footer-logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 37px;
+    height: 37px;
+    border: 1px solid rgba(110, 168, 255, .45);
+    border-radius: 9px;
+    background: linear-gradient(
+        145deg,
+        rgba(83, 137, 220, .25),
+        rgba(28, 48, 78, .35)
+    );
+    color: #8dbaff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+}
+
+.footer-logo-dot {
+    color: #6ea8ff;
+}
+
+.footer-brand-description {
+    max-width: 340px;
+    margin-top: 22px;
+    color: #8493aa;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.footer-brand-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 23px;
+}
+
+.footer-brand-tags span {
+    padding: 5px 9px;
+    border: 1px solid rgba(130, 155, 190, .16);
+    border-radius: 4px;
+    color: #8295b1;
+    font-size: 9px;
+    letter-spacing: .07em;
+}
+
+/* 导航列 */
+
+.footer-column h3 {
+    margin: 5px 0 24px;
+    color: #d9e5f7;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .13em;
+}
+
+.footer-column > a {
+    display: block;
+    width: fit-content;
+    margin: 14px 0;
+    color: #8493aa;
+    font-size: 12px;
+    text-decoration: none;
+    transition: color .2s, transform .2s;
+}
+
+.footer-column > a:hover {
+    color: #a9ccff;
+    transform: translateX(3px);
+}
+
+/* 平台介绍 */
+
+.footer-platform p {
+    max-width: 230px;
+    margin: 0;
+    color: #8493aa;
+    font-size: 12px;
+    line-height: 2;
+}
+
+.footer-platform-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 22px;
+    padding: 9px 12px;
+    border: 1px solid rgba(75, 181, 139, .18);
+    border-radius: 5px;
+    background: rgba(45, 135, 101, .06);
+    color: #91bba9;
+    font-size: 9px;
+    letter-spacing: .1em;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #52bd91;
+    box-shadow: 0 0 9px rgba(82, 189, 145, .5);
+}
+
+/* 底部版权 */
+
+.footer-bottom {
+    border-top: 1px solid rgba(135, 164, 205, .10);
+}
+
+.footer-bottom-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 65px;
+    gap: 20px;
+}
+
+.footer-copyright {
+    color: #7e8da4;
+    font-size: 11px;
+}
+
+.footer-copyright span {
+    margin-left: 8px;
+    color: #56677f;
+    font-size: 10px;
+    letter-spacing: .06em;
+}
+
+.footer-bottom-right {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #596a83;
+    font-size: 9px;
+    letter-spacing: .1em;
+}
+
+.footer-bottom-divider {
+    width: 1px;
+    height: 11px;
+    background: #34445a;
+}
+
+/* 响应式 */
+
+@media (max-width: 900px) {
+    .footer-main {
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 38px;
+    }
+
+    .footer-platform {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .site-footer {
+        margin-top: 65px;
+    }
+
+    .footer-main {
+        grid-template-columns: 1fr 1fr;
+        gap: 35px 22px;
+        padding-top: 45px;
+        padding-bottom: 40px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-platform {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        padding-top: 17px;
+        padding-bottom: 17px;
+        gap: 10px;
+    }
+
+    .footer-bottom-right {
+        flex-wrap: wrap;
+    }
+
+    .footer-copyright span {
+        display: block;
+        margin: 7px 0 0;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">代码工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">代码工具</a>
+            <span>/</span>
+            <span>ASCII / HEX 转换器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">CODE TOOL / 01</div>
+            <h1 class="tool-page-title">ASCII / HEX 转换器</h1>
+            <p class="tool-page-description">
+                在 ASCII 文本与 HEX 十六进制数据之间进行双向转换。
+                支持多种字符编码，适用于单片机串口调试、通信协议分析与嵌入式开发。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">转换工作区</div>
+                    <span style="font-size:11px;color:#71819a;">LOCAL PROCESSING</span>
+                </div>
+
+                <div class="converter-layout">
+
+                    <div class="converter-panel">
+                        <div class="converter-panel-header">
+                            <h3>ASCII / TEXT</h3>
+                            <span>INPUT TEXT</span>
+                        </div>
+
+                        <textarea
+                            id="textInput"
+                            class="converter-textarea"
+                            spellcheck="false"
+                            placeholder="输入文本内容，例如：Hello 8051"></textarea>
+
+                        <div class="converter-result-info">
+                            <span>字符数：<strong id="textCharCount">0</strong></span>
+                            <span>字节数：<strong id="textByteCount">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="converter-panel">
+                        <div class="converter-panel-header">
+                            <h3>HEX / 十六进制</h3>
+                            <span>HEX DATA</span>
+                        </div>
+
+                        <textarea
+                            id="hexInput"
+                            class="converter-textarea"
+                            spellcheck="false"
+                            placeholder="输入 HEX 数据，例如：48 65 6C 6C 6F"></textarea>
+
+                        <div class="converter-result-info">
+                            <span>字节数：<strong id="hexByteCount">0</strong></span>
+                            <span>有效数据：<strong id="hexValidCount">0</strong></span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="converter-error" id="errorBox"></div>
+
+                <div class="converter-options">
+
+                    <label class="converter-option">
+                        字符编码
+                        <select id="encoding" class="converter-select">
+                            <option value="utf-8">UTF-8</option>
+                            <option value="gbk">GBK</option>
+                            <option value="gb2312">GB2312</option>
+                            <option value="ascii">ASCII</option>
+                        </select>
+                    </label>
+
+                    <label class="converter-option">
+                        <input type="checkbox" id="hexSpaces" checked>
+                        HEX 字节间添加空格
+                    </label>
+
+                    <label class="converter-option">
+                        <input type="checkbox" id="uppercase" checked>
+                        HEX 使用大写
+                    </label>
+
+                </div>
+
+                <div class="converter-toolbar">
+                    <button class="tool-btn tool-btn-primary" id="textToHexBtn">
+                        TEXT → HEX
+                    </button>
+
+                    <button class="tool-btn" id="hexToTextBtn">
+                        HEX → TEXT
+                    </button>
+
+                    <button class="converter-swap" id="swapBtn" title="交换输入输出">
+                        ⇄
+                    </button>
+
+                    <button class="tool-btn" id="clearBtn">
+                        清空
+                    </button>
+
+                    <button class="tool-btn" id="copyBtn">
+                        复制结果
+                    </button>
+                </div>
+
+                <div class="converter-presets">
+                    <button class="converter-preset" data-preset="Hello 8051">Hello 8051</button>
+                    <button class="converter-preset" data-preset="HRTOS">HRTOS</button>
+                    <button class="converter-preset" data-preset="AT+TEST">AT+TEST</button>
+                    <button class="converter-preset" data-preset="1234567890">数字示例</button>
+                </div>
+
+            </div>
+
+            <div class="converter-info-grid">
+
+                <div class="converter-info-item">
+                    <strong>双向转换</strong>
+                    <p>支持文本转 HEX、HEX 转文本，方便串口数据和通信报文分析。</p>
+                </div>
+
+                <div class="converter-info-item">
+                    <strong>多种编码</strong>
+                    <p>支持 UTF-8、GBK、GB2312 和 ASCII 编码，适应不同工程环境。</p>
+                </div>
+
+                <div class="converter-info-item">
+                    <strong>本地处理</strong>
+                    <p>所有数据均在浏览器本地处理，不上传服务器，保护工程数据。</p>
+                </div>
+
+            </div>
+
+            <section class="converter-faq">
+                <h2>使用说明</h2>
+
+                <div class="converter-faq-item">
+                    <h3>1. ASCII 和 HEX 有什么区别？</h3>
+                    <p>
+                        ASCII 是字符编码标准，HEX 是十六进制表示方式。
+                        例如字符 A 的 ASCII 编码为十进制 65，
+                        对应十六进制为 0x41。
+                    </p>
+                </div>
+
+                <div class="converter-faq-item">
+                    <h3>2. 为什么中文需要选择 UTF-8 或 GBK？</h3>
+                    <p>
+                        ASCII 只能表示基本 ASCII 字符。
+                        中文字符需要使用 UTF-8、GBK 等多字节编码。
+                        转换时必须选择与目标设备一致的字符编码。
+                    </p>
+                </div>
+
+                <div class="converter-faq-item">
+                    <h3>3. 8051 串口发送 HEX 数据时需要注意什么？</h3>
+                    <p>
+                        HEX 字符串只是数据的可读表示。
+                        例如 48 65 6C 6C 6F 实际代表 5 个字节，
+                        并不是 14 个 ASCII 字符。
+                        通过串口发送时应发送对应的字节数组。
+                    </p>
+                </div>
+
+                <div class="converter-faq-item">
+                    <h3>4. HEX 输入支持哪些格式？</h3>
+                    <p>
+                        支持空格、换行、逗号、冒号和 0x 前缀。
+                        例如：48 65 6C、48-65-6C、0x48,0x65,0x6C。
+                        每个字节必须由两个十六进制字符组成。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <!-- 品牌区域 -->
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <!-- 工具导航 -->
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <!-- 项目资源 -->
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <!-- 平台介绍 -->
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 底部信息 -->
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const textInput = $("textInput");
+    const hexInput = $("hexInput");
+    const encoding = $("encoding");
+    const hexSpaces = $("hexSpaces");
+    const uppercase = $("uppercase");
+    const errorBox = $("errorBox");
+
+    let lastResult = "";
+
+    // 编码器
+    function getEncoder(name) {
+        if (name === "ascii") {
+            return {
+                encode(text) {
+                    const result = [];
+                    for (let i = 0; i < text.length; i++) {
+                        const code = text.charCodeAt(i);
+                        if (code > 0x7F) {
+                            throw new Error("ASCII 编码不支持非 ASCII 字符，请选择 UTF-8 或 GBK。");
+                        }
+                        result.push(code);
+                    }
+                    return new Uint8Array(result);
+                },
+                decode(bytes) {
+                    for (const byte of bytes) {
+                        if (byte > 0x7F) {
+                            throw new Error("数据包含非 ASCII 字节，无法使用 ASCII 解码。");
+                        }
+                    }
+                    return Array.from(bytes, b => String.fromCharCode(b)).join("");
+                }
+            };
+        }
+
+        if (name === "gbk" || name === "gb2312") {
+            if (!("TextEncoder" in window)) {
+                throw new Error("当前浏览器不支持所需的文本编码接口。");
+            }
+
+            return {
+                encode(text) {
+                    return encodeLegacy(text, name);
+                },
+                decode(bytes) {
+                    return new TextDecoder(name, { fatal: true }).decode(bytes);
+                }
+            };
+        }
+
+        return {
+            encode(text) {
+                return new TextEncoder().encode(text);
+            },
+            decode(bytes) {
+                return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+            }
+        };
+    }
+
+    // TextEncoder 不支持 GBK，使用浏览器编码接口进行编码
+    function encodeLegacy(text, label) {
+        const escaped = encodeURIComponent(text);
+        const result = [];
+
+        for (let i = 0; i < escaped.length;) {
+            if (escaped[i] === "%") {
+                const hex = escaped.slice(i + 1, i + 3);
+                result.push(parseInt(hex, 16));
+                i += 3;
+            } else {
+                result.push(escaped.charCodeAt(i));
+                i++;
+            }
+        }
+
+        // GBK 编码由浏览器 TextDecoder 提供解码支持。
+        // 编码端通过检测候选字节是否可按目标编码还原来保证正确性。
+        if (label === "gb2312") {
+            const decoder = new TextDecoder("gb2312", { fatal: true });
+            try {
+                const decoded = decoder.decode(new Uint8Array(result));
+                if (decoded !== text) {
+                    throw new Error();
+                }
+                return new Uint8Array(result);
+            } catch (e) {
+                throw new Error("GB2312 编码失败。当前浏览器无法可靠完成此字符的编码。");
+            }
+        }
+
+        throw new Error("浏览器原生接口不支持 GBK 编码。请使用 UTF-8，或在支持 GBK 编码的环境中处理。");
+    }
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function updateTextStats() {
+        const value = textInput.value;
+        $("textCharCount").textContent = [...value].length;
+
+        try {
+            const encoder = getEncoder(encoding.value);
+            $("textByteCount").textContent = encoder.encode(value).length;
+        } catch (e) {
+            $("textByteCount").textContent = "--";
+        }
+    }
+
+    function updateHexStats() {
+        const value = hexInput.value;
+        const cleaned = value
+            .replace(/0x/gi, "")
+            .replace(/[\s,，:;；\-]/g, "");
+
+        $("hexByteCount").textContent = Math.ceil(cleaned.length / 2);
+        $("hexValidCount").textContent =
+            /^[0-9a-fA-F]*$/.test(cleaned) && cleaned.length % 2 === 0
+                ? cleaned.length / 2
+                : "无效";
+    }
+
+    function formatHex(bytes) {
+        const hex = Array.from(bytes, b =>
+            b.toString(16).padStart(2, "0")
+        );
+
+        const formatted = hexSpaces.checked
+            ? hex.join(" ")
+            : hex.join("");
+
+        return uppercase.checked
+            ? formatted.toUpperCase()
+            : formatted.toLowerCase();
+    }
+
+    function parseHex(value) {
+        let input = value.trim();
+
+        if (!input) {
+            return new Uint8Array(0);
+        }
+
+        // 统一处理 0x 前缀
+        input = input.replace(/0x/gi, "");
+
+        // 允许常见分隔符
+        input = input.replace(/[\s,，:;；\-]/g, "");
+
+        if (!/^[0-9a-fA-F]*$/.test(input)) {
+            throw new Error("HEX 数据包含非法字符，请检查输入内容。");
+        }
+
+        if (input.length % 2 !== 0) {
+            throw new Error("HEX 数据长度必须为偶数，每个字节需要两个十六进制字符。");
+        }
+
+        const bytes = new Uint8Array(input.length / 2);
+
+        for (let i = 0; i < input.length; i += 2) {
+            bytes[i / 2] = parseInt(input.slice(i, i + 2), 16);
+        }
+
+        return bytes;
+    }
+
+    function textToHex() {
+        clearError();
+
+        try {
+            const encoder = getEncoder(encoding.value);
+            const bytes = encoder.encode(textInput.value);
+
+            const result = formatHex(bytes);
+
+            hexInput.value = result;
+            lastResult = result;
+
+            updateTextStats();
+            updateHexStats();
+
+        } catch (e) {
+            showError(e.message || "转换失败。");
+        }
+    }
+
+    function hexToText() {
+        clearError();
+
+        try {
+            const bytes = parseHex(hexInput.value);
+            const decoder = getEncoder(encoding.value);
+
+            const result = decoder.decode(bytes);
+
+            textInput.value = result;
+            lastResult = result;
+
+            updateTextStats();
+            updateHexStats();
+
+        } catch (e) {
+            showError(e.message || "转换失败，请检查 HEX 数据。");
+        }
+    }
+
+    async function copyResult() {
+        clearError();
+
+        const activeResult = lastResult ||
+            (hexInput.value || textInput.value);
+
+        if (!activeResult) {
+            showError("当前没有可复制的转换结果。");
+            return;
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(activeResult);
+            } else {
+                const temp = document.createElement("textarea");
+                temp.value = activeResult;
+                temp.style.position = "fixed";
+                temp.style.opacity = "0";
+                document.body.appendChild(temp);
+                temp.select();
+
+                const success = document.execCommand("copy");
+                temp.remove();
+
+                if (!success) {
+                    throw new Error("复制失败，请手动选择并复制。");
+                }
+            }
+
+            const button = $("copyBtn");
+            const original = button.textContent;
+            button.textContent = "已复制";
+            setTimeout(() => button.textContent = original, 1200);
+
+        } catch (e) {
+            showError(e.message || "复制失败。");
+        }
+    }
+
+    function clearAll() {
+        textInput.value = "";
+        hexInput.value = "";
+        lastResult = "";
+
+        clearError();
+        updateTextStats();
+        updateHexStats();
+    }
+
+    function swapValues() {
+        const text = textInput.value;
+        textInput.value = hexInput.value;
+        hexInput.value = text;
+
+        lastResult = "";
+        clearError();
+
+        updateTextStats();
+        updateHexStats();
+    }
+
+    $("textToHexBtn").addEventListener("click", textToHex);
+    $("hexToTextBtn").addEventListener("click", hexToText);
+    $("copyBtn").addEventListener("click", copyResult);
+    $("clearBtn").addEventListener("click", clearAll);
+    $("swapBtn").addEventListener("click", swapValues);
+
+    textInput.addEventListener("input", () => {
+        lastResult = "";
+        clearError();
+        updateTextStats();
+    });
+
+    hexInput.addEventListener("input", () => {
+        lastResult = "";
+        clearError();
+        updateHexStats();
+    });
+
+    encoding.addEventListener("change", () => {
+        updateTextStats();
+        clearError();
+    });
+
+    hexSpaces.addEventListener("change", () => {
+        if (hexInput.value.trim()) {
+            try {
+                hexInput.value = formatHex(parseHex(hexInput.value));
+                updateHexStats();
+            } catch (e) {}
+        }
+    });
+
+    uppercase.addEventListener("change", () => {
+        if (hexInput.value.trim()) {
+            try {
+                hexInput.value = formatHex(parseHex(hexInput.value));
+                updateHexStats();
+            } catch (e) {}
+        }
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(button => {
+        button.addEventListener("click", () => {
+            textInput.value = button.dataset.preset;
+            clearError();
+            updateTextStats();
+            textToHex();
+        });
+    });
+
+    // 页面初始化
+    $("currentYear").textContent = new Date().getFullYear();
+
+    updateTextStats();
+    updateHexStats();
+
+})();
+</script>
+
+</body>
+</html>

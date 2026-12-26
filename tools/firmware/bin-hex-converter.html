@@ -1,0 +1,1612 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 BIN 与 Intel HEX 固件格式转换工具，支持二进制文件转换、HEX 文件解析、校验和验证及固件下载，适用于 8051 单片机开发。">
+    <title>BIN / HEX 固件转换器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .firmware-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 5px;
+            border: 1px solid #26334a;
+            border-radius: 9px;
+            background: #0b1220;
+            margin-bottom: 24px;
+        }
+
+        .firmware-tab {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: #8291a9;
+            font-size: 12px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .firmware-tab.active {
+            border-color: rgba(110,168,255,.3);
+            background: rgba(75,125,205,.15);
+            color: #a9ccff;
+        }
+
+        .firmware-tab:hover {
+            color: #dceaff;
+        }
+
+        .firmware-section {
+            display: none;
+        }
+
+        .firmware-section.active {
+            display: block;
+        }
+
+        .firmware-upload {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 205px;
+            padding: 30px;
+            border: 1px dashed #405575;
+            border-radius: 10px;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(74,125,200,.10), transparent 65%),
+                #0b1220;
+            text-align: center;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .firmware-upload:hover,
+        .firmware-upload.dragover {
+            border-color: #6ea8ff;
+            background: rgba(65,110,180,.09);
+        }
+
+        .firmware-upload-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(110,168,255,.25);
+            border-radius: 12px;
+            background: rgba(75,125,205,.13);
+            color: #8dbaff;
+            font-size: 22px;
+        }
+
+        .firmware-upload strong {
+            color: #dce7f7;
+            font-size: 14px;
+        }
+
+        .firmware-upload p {
+            margin: 9px 0 0;
+            color: #75859e;
+            font-size: 11px;
+        }
+
+        .firmware-upload input {
+            display: none;
+        }
+
+        .firmware-file-info {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+            padding: 13px 15px;
+            border: 1px solid #273750;
+            border-radius: 7px;
+            background: #111a29;
+        }
+
+        .firmware-file-info.show {
+            display: flex;
+        }
+
+        .firmware-file-name {
+            color: #d7e5f9;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        .firmware-file-size {
+            color: #8295b1;
+            font-size: 11px;
+        }
+
+        .firmware-options {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .firmware-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #aab7cb;
+            font-size: 12px;
+        }
+
+        .firmware-option input {
+            accent-color: #6ea8ff;
+        }
+
+        .firmware-option select,
+        .firmware-option input[type="number"] {
+            min-width: 100px;
+            padding: 8px 10px;
+            border: 1px solid #26334a;
+            border-radius: 6px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 12px;
+        }
+
+        .firmware-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 22px;
+        }
+
+        .firmware-toolbar .tool-btn {
+            min-width: 115px;
+        }
+
+        .firmware-toolbar .tool-btn-primary {
+            min-width: 165px;
+        }
+
+        .firmware-result {
+            display: none;
+            margin-top: 24px;
+            padding: 20px;
+            border: 1px solid rgba(75,181,139,.2);
+            border-radius: 9px;
+            background: rgba(45,135,101,.055);
+        }
+
+        .firmware-result.show {
+            display: block;
+        }
+
+        .firmware-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .firmware-result-header strong {
+            color: #a5d9c2;
+            font-size: 13px;
+        }
+
+        .firmware-result-header span {
+            color: #6eaa92;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .firmware-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .firmware-stat {
+            padding: 13px;
+            border: 1px solid #293b4d;
+            border-radius: 7px;
+            background: rgba(11,18,32,.55);
+        }
+
+        .firmware-stat span {
+            display: block;
+            margin-bottom: 7px;
+            color: #7f91a8;
+            font-size: 10px;
+        }
+
+        .firmware-stat strong {
+            color: #dce8fa;
+            font-family: Consolas, monospace;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .firmware-error {
+            display: none;
+            margin-top: 15px;
+            padding: 12px 14px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .firmware-error.show {
+            display: block;
+        }
+
+        .firmware-preview {
+            margin-top: 22px;
+        }
+
+        .firmware-preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 11px;
+        }
+
+        .firmware-preview-header strong {
+            color: #cbd8eb;
+            font-size: 12px;
+        }
+
+        .firmware-preview-header span {
+            color: #74849e;
+            font-size: 10px;
+        }
+
+        .firmware-preview textarea {
+            width: 100%;
+            min-height: 220px;
+            padding: 15px;
+            resize: vertical;
+            border: 1px solid #26334a;
+            border-radius: 8px;
+            outline: none;
+            background: #080f1c;
+            color: #a9c9f3;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .firmware-preview textarea:focus {
+            border-color: #578ee5;
+        }
+
+        .firmware-preview-info {
+            margin-top: 9px;
+            color: #72839c;
+            font-size: 10px;
+        }
+
+        .firmware-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .firmware-info-item {
+            padding: 16px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .firmware-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .firmware-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .firmware-faq {
+            margin-top: 35px;
+        }
+
+        .firmware-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .firmware-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .firmware-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .firmware-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width:760px) {
+            .firmware-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .firmware-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .firmware-upload {
+                min-height: 175px;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg,#0d1523 0%,#080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column>a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: color .2s,transform .2s;
+        }
+
+        .footer-column>a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1/-1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1/-1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">固件工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">固件工具</a>
+            <span>/</span>
+            <span>BIN / HEX 转换器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">FIRMWARE TOOL / 01</div>
+            <h1 class="tool-page-title">BIN / HEX 固件转换器</h1>
+            <p class="tool-page-description">
+                在 BIN 二进制固件与 Intel HEX 文件之间进行双向转换。
+                支持地址设置、记录长度配置、HEX 格式校验和验证，
+                适用于 8051 单片机固件处理与嵌入式开发。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">固件转换工作区</div>
+                    <span style="font-size:11px;color:#71819a;">LOCAL PROCESSING</span>
+                </div>
+
+                <div class="firmware-tabs">
+                    <button class="firmware-tab active" data-tab="binToHex">
+                        BIN → Intel HEX
+                    </button>
+                    <button class="firmware-tab" data-tab="hexToBin">
+                        Intel HEX → BIN
+                    </button>
+                </div>
+
+                <!-- BIN TO HEX -->
+
+                <div class="firmware-section active" id="binToHex">
+
+                    <label class="firmware-upload" id="binDrop">
+                        <span class="firmware-upload-icon">↑</span>
+                        <strong>选择 BIN 固件文件</strong>
+                        <p>点击选择文件，或将 BIN 文件拖放到此处</p>
+                        <p>支持 .bin 文件</p>
+                        <input type="file" id="binFile" accept=".bin,.rom,.dat,application/octet-stream">
+                    </label>
+
+                    <div class="firmware-file-info" id="binFileInfo">
+                        <div>
+                            <div class="firmware-file-name" id="binFileName">-</div>
+                            <div class="firmware-file-size" id="binFileSize">-</div>
+                        </div>
+                        <button class="tool-btn" id="removeBinBtn">移除</button>
+                    </div>
+
+                    <div class="firmware-options">
+
+                        <label class="firmware-option">
+                            起始地址
+                            <input type="text" id="startAddress" value="0000" maxlength="8" style="width:110px;">
+                        </label>
+
+                        <label class="firmware-option">
+                            每行数据
+                            <select id="recordLength">
+                                <option value="16">16 Bytes</option>
+                                <option value="32">32 Bytes</option>
+                                <option value="64">64 Bytes</option>
+                            </select>
+                        </label>
+
+                    </div>
+
+                    <div class="firmware-toolbar">
+                        <button class="tool-btn tool-btn-primary" id="binToHexBtn">
+                            生成 Intel HEX
+                        </button>
+                        <button class="tool-btn" id="clearBinBtn">
+                            清空
+                        </button>
+                    </div>
+
+                    <div class="firmware-preview" id="binPreview" style="display:none;">
+                        <div class="firmware-preview-header">
+                            <strong>Intel HEX 输出</strong>
+                            <span id="binHexPreviewCount">0 RECORDS</span>
+                        </div>
+                        <textarea id="binHexOutput" spellcheck="false" readonly></textarea>
+                        <div class="firmware-preview-info">
+                            标准 Intel HEX 格式 · 含 EOF 结束记录
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- HEX TO BIN -->
+
+                <div class="firmware-section" id="hexToBin">
+
+                    <label class="firmware-upload" id="hexDrop">
+                        <span class="firmware-upload-icon">↓</span>
+                        <strong>选择 Intel HEX 文件</strong>
+                        <p>点击选择文件，或将 HEX 文件拖放到此处</p>
+                        <p>支持 .hex / .ihx 文件</p>
+                        <input type="file" id="hexFile" accept=".hex,.ihx,.mcs,.txt">
+                    </label>
+
+                    <div class="firmware-file-info" id="hexFileInfo">
+                        <div>
+                            <div class="firmware-file-name" id="hexFileName">-</div>
+                            <div class="firmware-file-size" id="hexFileSize">-</div>
+                        </div>
+                        <button class="tool-btn" id="removeHexBtn">移除</button>
+                    </div>
+
+                    <div class="firmware-options">
+                        <label class="firmware-option">
+                            BIN 空洞填充值
+                            <select id="fillValue">
+                                <option value="255">0xFF</option>
+                                <option value="0">0x00</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="firmware-toolbar">
+                        <button class="tool-btn tool-btn-primary" id="hexToBinBtn">
+                            生成 BIN 文件
+                        </button>
+                        <button class="tool-btn" id="clearHexBtn">
+                            清空
+                        </button>
+                    </div>
+
+                    <div class="firmware-preview" id="hexPreview" style="display:none;">
+                        <div class="firmware-preview-header">
+                            <strong>HEX 文件解析结果</strong>
+                            <span id="hexPreviewCount">0 RECORDS</span>
+                        </div>
+                        <textarea id="hexTextOutput" spellcheck="false" readonly></textarea>
+                        <div class="firmware-preview-info">
+                            已完成记录结构与校验和检查
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="firmware-error" id="firmwareError"></div>
+
+                <div class="firmware-result" id="firmwareResult">
+                    <div class="firmware-result-header">
+                        <strong id="resultTitle">转换完成</strong>
+                        <span>CONVERSION SUCCESSFUL</span>
+                    </div>
+
+                    <div class="firmware-stats">
+                        <div class="firmware-stat">
+                            <span>文件大小</span>
+                            <strong id="resultSize">0 B</strong>
+                        </div>
+                        <div class="firmware-stat">
+                            <span>数据记录</span>
+                            <strong id="resultRecords">0</strong>
+                        </div>
+                        <div class="firmware-stat">
+                            <span>起始地址</span>
+                            <strong id="resultAddress">0000</strong>
+                        </div>
+                    </div>
+
+                    <div class="firmware-toolbar">
+                        <button class="tool-btn tool-btn-primary" id="downloadBtn">
+                            下载转换文件
+                        </button>
+                        <button class="tool-btn" id="copyHexBtn" style="display:none;">
+                            复制 HEX 内容
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="firmware-info-grid">
+
+                <div class="firmware-info-item">
+                    <strong>标准 Intel HEX</strong>
+                    <p>
+                        按照 Intel HEX 文件格式生成记录，
+                        包含地址、数据长度、记录类型和校验和。
+                    </p>
+                </div>
+
+                <div class="firmware-info-item">
+                    <strong>双向固件转换</strong>
+                    <p>
+                        支持 BIN 转 HEX 以及 HEX 转 BIN，
+                        满足不同烧录工具和固件处理需求。
+                    </p>
+                </div>
+
+                <div class="firmware-info-item">
+                    <strong>本地安全处理</strong>
+                    <p>
+                        所有文件均在浏览器本地处理，
+                        不上传服务器，保护固件数据。
+                    </p>
+                </div>
+
+            </div>
+
+            <section class="firmware-faq">
+                <h2>使用说明</h2>
+
+                <div class="firmware-faq-item">
+                    <h3>1. BIN 和 Intel HEX 有什么区别？</h3>
+                    <p>
+                        BIN 是原始二进制文件，不包含地址、校验和等记录信息。
+                        Intel HEX 是一种文本格式，使用记录描述数据地址、
+                        数据内容及校验和。两种格式常用于单片机固件存储与烧录。
+                    </p>
+                </div>
+
+                <div class="firmware-faq-item">
+                    <h3>2. 什么是 Intel HEX 校验和？</h3>
+                    <p>
+                        Intel HEX 每条记录都包含一个校验和字节。
+                        校验和为记录长度、地址字节、记录类型和数据字节
+                        累加后取低 8 位，再按二进制补码计算。
+                        包含校验和的整条记录，各字节之和的低 8 位应为 0。
+                    </p>
+                </div>
+
+                <div class="firmware-faq-item">
+                    <h3>3. 起始地址有什么作用？</h3>
+                    <p>
+                        BIN 文件本身不包含存储地址。
+                        转换为 Intel HEX 时，需要指定 BIN 数据在目标存储空间中的起始地址。
+                        例如设置为 0x0000，表示第一个字节对应地址 0x0000。
+                    </p>
+                </div>
+
+                <div class="firmware-faq-item">
+                    <h3>4. HEX 转 BIN 时为什么需要填充值？</h3>
+                    <p>
+                        Intel HEX 允许数据记录分布在不连续的地址区域。
+                        转换成连续 BIN 文件时，地址之间的空洞需要填充。
+                        可以选择 0xFF 或 0x00 作为填充值。
+                    </p>
+                </div>
+
+                <div class="firmware-faq-item">
+                    <h3>5. 是否支持扩展地址记录？</h3>
+                    <p>
+                        支持 Intel HEX 的 00 数据记录、01 文件结束记录、
+                        02 扩展段地址记录和 04 扩展线性地址记录。
+                        不支持的记录类型会提示错误，不会静默忽略。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    let binBuffer = null;
+    let hexText = "";
+    let outputBlob = null;
+    let outputName = "";
+    let outputType = "";
+
+    const errorBox = $("firmwareError");
+    const resultBox = $("firmwareResult");
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function hideResult() {
+        resultBox.classList.remove("show");
+        outputBlob = null;
+    }
+
+    function formatSize(size) {
+        if (size < 1024) return size + " B";
+        if (size < 1024 * 1024)
+            return (size / 1024).toFixed(2) + " KB";
+        return (size / 1024 / 1024).toFixed(2) + " MB";
+    }
+
+    function formatAddress(address) {
+        return address.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function parseAddress(value) {
+        const text = value.trim().replace(/^0x/i, "");
+
+        if (!/^[0-9a-fA-F]{1,8}$/.test(text)) {
+            throw new Error("起始地址格式错误，请输入有效的十六进制地址。");
+        }
+
+        const address = parseInt(text, 16);
+
+        if (address > 0xFFFFFFFF) {
+            throw new Error("地址超出支持范围。");
+        }
+
+        return address;
+    }
+
+    function setResult(title, size, records, address) {
+        $("resultTitle").textContent = title;
+        $("resultSize").textContent = formatSize(size);
+        $("resultRecords").textContent = records;
+        $("resultAddress").textContent = formatAddress(address);
+
+        resultBox.classList.add("show");
+    }
+
+    function createIntelRecord(address, type, data) {
+        const bytes = [
+            data.length,
+            (address >> 8) & 0xFF,
+            address & 0xFF,
+            type,
+            ...data
+        ];
+
+        const sum = bytes.reduce((a, b) => a + b, 0);
+        const checksum = (-sum) & 0xFF;
+
+        return ":" + [
+            ...bytes,
+            checksum
+        ].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function binToIntelHex(buffer, startAddress, recordLength) {
+        const bytes = new Uint8Array(buffer);
+        const lines = [];
+
+        let address = startAddress;
+        let offset = 0;
+        let records = 0;
+
+        while (offset < bytes.length) {
+
+            if (address > 0xFFFFFFFF) {
+                throw new Error("固件数据超出 Intel HEX 32 位地址范围。");
+            }
+
+            const upper = Math.floor(address / 0x10000);
+            const lower = address & 0xFFFF;
+
+            if (lower === 0 && upper > 0) {
+                lines.push(
+                    createIntelRecord(0, 4, [
+                        (upper >> 8) & 0xFF,
+                        upper & 0xFF
+                    ])
+                );
+            }
+
+            const boundary = 0x10000 - lower;
+            const length = Math.min(
+                recordLength,
+                bytes.length - offset,
+                boundary
+            );
+
+            const data = Array.from(
+                bytes.slice(offset, offset + length)
+            );
+
+            lines.push(
+                createIntelRecord(lower, 0, data)
+            );
+
+            offset += length;
+            address += length;
+            records++;
+        }
+
+        lines.push(createIntelRecord(0, 1, []));
+
+        return {
+            text: lines.join("\r\n") + "\r\n",
+            records,
+            startAddress
+        };
+    }
+
+    function parseIntelHex(text) {
+        const lines = text
+            .replace(/^\uFEFF/, "")
+            .split(/\r?\n/);
+
+        const memory = new Map();
+
+        let upperAddress = 0;
+        let records = 0;
+        let startAddress = null;
+        let eofFound = false;
+        let segmentAddress = null;
+        let linearAddress = null;
+
+        for (let i = 0; i < lines.length; i++) {
+
+            const line = lines[i].trim();
+
+            if (!line) continue;
+
+            if (eofFound) {
+                throw new Error(
+                    "第 " + (i + 1) + " 行：EOF 结束记录之后仍存在数据。"
+                );
+            }
+
+            if (!line.startsWith(":")) {
+                throw new Error(
+                    "第 " + (i + 1) + " 行：缺少 Intel HEX 起始符 ':'。"
+                );
+            }
+
+            const hex = line.slice(1);
+
+            if (!/^[0-9a-fA-F]+$/.test(hex) || hex.length % 2 !== 0) {
+                throw new Error(
+                    "第 " + (i + 1) + " 行：HEX 数据格式错误。"
+                );
+            }
+
+            const bytes = [];
+
+            for (let j = 0; j < hex.length; j += 2) {
+                bytes.push(parseInt(hex.slice(j, j + 2), 16));
+            }
+
+            if (bytes.length < 5) {
+                throw new Error(
+                    "第 " + (i + 1) + " 行：记录长度不足。"
+                );
+            }
+
+            const count = bytes[0];
+            const address = (bytes[1] << 8) | bytes[2];
+            const type = bytes[3];
+
+            if (bytes.length !== count + 5) {
+                throw new Error(
+                    "第 " + (i + 1) + " 行：数据长度与记录长度不一致。"
+                );
+            }
+
+            const sum = bytes.reduce((a, b) => a + b, 0);
+
+            if ((sum & 0xFF) !== 0) {
+                throw new Error(
+                    "第 " + (i + 1) + " 行：校验和错误。"
+                );
+            }
+
+            const data = bytes.slice(4, 4 + count);
+
+            switch (type) {
+
+                case 0x00: {
+                    const base = upperAddress + address;
+
+                    if (base + count > 0x100000000) {
+                        throw new Error(
+                            "第 " + (i + 1) + " 行：数据地址超出 32 位范围。"
+                        );
+                    }
+
+                    for (let j = 0; j < count; j++) {
+                        const currentAddress = base + j;
+
+                        if (memory.has(currentAddress)) {
+                            throw new Error(
+                                "第 " + (i + 1) + " 行：存在重复数据地址 0x" +
+                                currentAddress.toString(16).toUpperCase() + "。"
+                            );
+                        }
+
+                        memory.set(currentAddress, data[j]);
+                    }
+
+                    records++;
+                    break;
+                }
+
+                case 0x01:
+                    if (count !== 0 || address !== 0) {
+                        throw new Error(
+                            "第 " + (i + 1) + " 行：EOF 记录格式错误。"
+                        );
+                    }
+
+                    eofFound = true;
+                    break;
+
+                case 0x02:
+                    if (count !== 2 || address !== 0) {
+                        throw new Error(
+                            "第 " + (i + 1) + " 行：扩展段地址记录格式错误。"
+                        );
+                    }
+
+                    upperAddress =
+                        ((data[0] << 8) | data[1]) << 4;
+
+                    segmentAddress = upperAddress;
+                    linearAddress = null;
+                    break;
+
+                case 0x03:
+                    if (count !== 4 || address !== 0) {
+                        throw new Error(
+                            "第 " + (i + 1) + " 行：起始段地址记录格式错误。"
+                        );
+                    }
+
+                    startAddress =
+                        (((data[0] << 8) | data[1]) << 4) +
+                        ((data[2] << 8) | data[3]);
+                    break;
+
+                case 0x04:
+                    if (count !== 2 || address !== 0) {
+                        throw new Error(
+                            "第 " + (i + 1) + " 行：扩展线性地址记录格式错误。"
+                        );
+                    }
+
+                    upperAddress =
+                        ((data[0] << 8) | data[1]) * 0x10000;
+
+                    linearAddress = upperAddress;
+                    segmentAddress = null;
+                    break;
+
+                case 0x05:
+                    if (count !== 4 || address !== 0) {
+                        throw new Error(
+                            "第 " + (i + 1) + " 行：起始线性地址记录格式错误。"
+                        );
+                    }
+
+                    startAddress =
+                        data[0] * 0x1000000 +
+                        data[1] * 0x10000 +
+                        data[2] * 0x100 +
+                        data[3];
+                    break;
+
+                default:
+                    throw new Error(
+                        "第 " + (i + 1) +
+                        " 行：不支持的 Intel HEX 记录类型 0x" +
+                        type.toString(16).toUpperCase().padStart(2, "0") + "。"
+                    );
+            }
+        }
+
+        if (!eofFound) {
+            throw new Error("HEX 文件缺少 EOF 文件结束记录。");
+        }
+
+        if (memory.size === 0) {
+            throw new Error("HEX 文件中没有有效的数据记录。");
+        }
+
+        const addresses = Array.from(memory.keys());
+
+        const minAddress = Math.min(...addresses);
+        const maxAddress = Math.max(...addresses);
+
+        const length = maxAddress - minAddress + 1;
+
+        return {
+            memory,
+            records,
+            minAddress,
+            maxAddress,
+            length,
+            startAddress,
+            segmentAddress,
+            linearAddress
+        };
+    }
+
+    function createDownload(blob, filename, type) {
+        outputBlob = blob;
+        outputName = filename;
+        outputType = type;
+    }
+
+    function downloadOutput() {
+        if (!outputBlob) return;
+
+        const url = URL.createObjectURL(outputBlob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = outputName;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function readFile(file) {
+        return await file.arrayBuffer();
+    }
+
+    // 文件拖放
+
+    function setupDrop(dropId, inputId, callback) {
+        const drop = $(dropId);
+        const input = $(inputId);
+
+        ["dragenter", "dragover"].forEach(event => {
+            drop.addEventListener(event, e => {
+                e.preventDefault();
+                drop.classList.add("dragover");
+            });
+        });
+
+        ["dragleave", "drop"].forEach(event => {
+            drop.addEventListener(event, e => {
+                e.preventDefault();
+                drop.classList.remove("dragover");
+            });
+        });
+
+        drop.addEventListener("drop", e => {
+            const file = e.dataTransfer.files[0];
+            if (file) callback(file);
+        });
+
+        input.addEventListener("change", () => {
+            if (input.files[0]) callback(input.files[0]);
+        });
+    }
+
+    async function loadBin(file) {
+        clearError();
+        hideResult();
+
+        if (file.size === 0) {
+            showError("BIN 文件为空，无法进行转换。");
+            return;
+        }
+
+        try {
+            binBuffer = await readFile(file);
+
+            $("binFileName").textContent = file.name;
+            $("binFileSize").textContent = formatSize(file.size);
+            $("binFileInfo").classList.add("show");
+            $("binPreview").style.display = "none";
+
+        } catch (e) {
+            showError("无法读取 BIN 文件。");
+        }
+    }
+
+    async function loadHex(file) {
+        clearError();
+        hideResult();
+
+        try {
+            if (file.size > 100 * 1024 * 1024) {
+                throw new Error("HEX 文件过大，暂不支持超过 100 MB 的文件。");
+            }
+
+            hexText = await file.text();
+
+            $("hexFileName").textContent = file.name;
+            $("hexFileSize").textContent = formatSize(file.size);
+            $("hexFileInfo").classList.add("show");
+            $("hexPreview").style.display = "none";
+
+        } catch (e) {
+            showError(e.message || "无法读取 HEX 文件。");
+        }
+    }
+
+    // BIN -> HEX
+
+    function convertBinToHex() {
+        clearError();
+        hideResult();
+
+        if (!binBuffer) {
+            showError("请先选择 BIN 固件文件。");
+            return;
+        }
+
+        try {
+            const startAddress = parseAddress(
+                $("startAddress").value
+            );
+
+            const recordLength = parseInt(
+                $("recordLength").value,
+                10
+            );
+
+            if (startAddress + binBuffer.byteLength > 0x100000000) {
+                throw new Error("BIN 文件超出 Intel HEX 支持的 32 位地址范围。");
+            }
+
+            const result = binToIntelHex(
+                binBuffer,
+                startAddress,
+                recordLength
+            );
+
+            $("binHexOutput").value = result.text;
+            $("binHexPreviewCount").textContent =
+                result.records + " DATA RECORDS";
+
+            $("binPreview").style.display = "block";
+
+            const blob = new Blob(
+                [result.text],
+                { type: "text/plain;charset=utf-8" }
+            );
+
+            createDownload(
+                blob,
+                "firmware.hex",
+                "hex"
+            );
+
+            $("copyHexBtn").style.display = "inline-flex";
+
+            setResult(
+                "BIN 转 Intel HEX 成功",
+                blob.size,
+                result.records,
+                startAddress
+            );
+
+        } catch (e) {
+            showError(e.message || "BIN 转 HEX 失败。");
+        }
+    }
+
+    // HEX -> BIN
+
+    function convertHexToBin() {
+        clearError();
+        hideResult();
+
+        if (!hexText) {
+            showError("请先选择 Intel HEX 文件。");
+            return;
+        }
+
+        try {
+            const result = parseIntelHex(hexText);
+
+            if (result.length > 100 * 1024 * 1024) {
+                throw new Error("转换后的 BIN 文件超过 100 MB，已停止转换。");
+            }
+
+            const fill = parseInt($("fillValue").value, 10);
+
+            const bin = new Uint8Array(result.length);
+            bin.fill(fill);
+
+            for (const [address, value] of result.memory) {
+                bin[address - result.minAddress] = value;
+            }
+
+            const blob = new Blob(
+                [bin],
+                { type: "application/octet-stream" }
+            );
+
+            createDownload(
+                blob,
+                "firmware.bin",
+                "bin"
+            );
+
+            const previewLines = [
+                "Intel HEX 解析成功",
+                "",
+                "数据记录数: " + result.records,
+                "起始地址: 0x" + formatAddress(result.minAddress),
+                "结束地址: 0x" + formatAddress(result.maxAddress),
+                "BIN 文件大小: " + formatSize(bin.length),
+                "空洞填充值: 0x" + fill.toString(16).toUpperCase().padStart(2, "0"),
+                "",
+                "数据已按地址映射到连续 BIN 文件。"
+            ];
+
+            $("hexTextOutput").value = previewLines.join("\n");
+            $("hexPreviewCount").textContent =
+                result.records + " DATA RECORDS";
+
+            $("hexPreview").style.display = "block";
+
+            $("copyHexBtn").style.display = "none";
+
+            setResult(
+                "Intel HEX 转 BIN 成功",
+                bin.length,
+                result.records,
+                result.minAddress
+            );
+
+        } catch (e) {
+            showError(e.message || "HEX 转 BIN 失败。");
+        }
+    }
+
+    function removeBin() {
+        binBuffer = null;
+        $("binFile").value = "";
+        $("binFileInfo").classList.remove("show");
+        $("binPreview").style.display = "none";
+        $("binHexOutput").value = "";
+        hideResult();
+        clearError();
+    }
+
+    function removeHex() {
+        hexText = "";
+        $("hexFile").value = "";
+        $("hexFileInfo").classList.remove("show");
+        $("hexPreview").style.display = "none";
+        $("hexTextOutput").value = "";
+        hideResult();
+        clearError();
+    }
+
+    // TAB
+
+    document.querySelectorAll(".firmware-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+
+            document.querySelectorAll(".firmware-tab").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            document.querySelectorAll(".firmware-section").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            tab.classList.add("active");
+            $(tab.dataset.tab).classList.add("active");
+
+            clearError();
+            hideResult();
+        });
+    });
+
+    // Events
+
+    setupDrop("binDrop", "binFile", loadBin);
+    setupDrop("hexDrop", "hexFile", loadHex);
+
+    $("binToHexBtn").addEventListener("click", convertBinToHex);
+    $("hexToBinBtn").addEventListener("click", convertHexToBin);
+
+    $("removeBinBtn").addEventListener("click", removeBin);
+    $("removeHexBtn").addEventListener("click", removeHex);
+
+    $("clearBinBtn").addEventListener("click", () => {
+        removeBin();
+    });
+
+    $("clearHexBtn").addEventListener("click", () => {
+        removeHex();
+    });
+
+    $("downloadBtn").addEventListener("click", downloadOutput);
+
+    $("copyHexBtn").addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(
+                $("binHexOutput").value
+            );
+
+            const button = $("copyHexBtn");
+            const original = button.textContent;
+
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = original;
+            }, 1200);
+
+        } catch (e) {
+            showError("复制失败，请手动选择并复制 HEX 内容。");
+        }
+    });
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1369 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 LCD OLED 字模生成器，支持 ASCII、中文点阵预览，8x8、16x16、24x24、32x32 字模生成，支持 C 数组和 HEX 输出，适用于 8051 单片机开发。">
+    <title>LCD / OLED 字模生成器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .font-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 310px;
+            gap: 20px;
+        }
+
+        .font-main {
+            min-width: 0;
+        }
+
+        .font-settings {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .font-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 115px;
+        }
+
+        .font-field label {
+            color: #9aaac1;
+            font-size: 11px;
+        }
+
+        .font-select,
+        .font-input {
+            width: 100%;
+            min-height: 36px;
+            padding: 8px 10px;
+            border: 1px solid #293750;
+            border-radius: 6px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 12px;
+        }
+
+        .font-select:focus,
+        .font-input:focus {
+            border-color: #578ee5;
+        }
+
+        .font-editor {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 210px;
+            gap: 18px;
+        }
+
+        .font-canvas-panel {
+            min-width: 0;
+            padding: 18px;
+            border: 1px solid #26344a;
+            border-radius: 9px;
+            background: #0b1220;
+        }
+
+        .font-panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .font-panel-heading strong {
+            color: #dce8fa;
+            font-size: 13px;
+        }
+
+        .font-panel-heading span {
+            color: #71819a;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .font-canvas-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 330px;
+            overflow: auto;
+            border: 1px solid #202d42;
+            border-radius: 7px;
+            background-color: #080e18;
+            background-image:
+                linear-gradient(rgba(90,120,160,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(90,120,160,.035) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        #fontCanvas {
+            display: block;
+            max-width: 100%;
+            image-rendering: pixelated;
+            cursor: crosshair;
+            touch-action: manipulation;
+        }
+
+        .font-canvas-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 13px;
+            color: #71819a;
+            font-size: 11px;
+        }
+
+        .font-canvas-info strong {
+            color: #8fbaff;
+            font-weight: 500;
+        }
+
+        .font-preview-side {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .font-preview-box {
+            padding: 15px;
+            border: 1px solid #26344a;
+            border-radius: 8px;
+            background: #0b1220;
+        }
+
+        .font-preview-box h3 {
+            margin: 0 0 14px;
+            color: #cbd9ec;
+            font-size: 12px;
+        }
+
+        .font-preview-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 130px;
+            border: 1px solid #263a48;
+            border-radius: 6px;
+            background: #071712;
+        }
+
+        .font-preview-screen canvas {
+            max-width: 100%;
+            image-rendering: pixelated;
+        }
+
+        .font-preview-label {
+            margin-top: 11px;
+            color: #7e91a7;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .font-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .font-tools .tool-btn {
+            min-width: 90px;
+        }
+
+        .font-character-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 17px;
+        }
+
+        .font-character-presets button {
+            min-width: 38px;
+            padding: 8px 10px;
+            border: 1px solid #293750;
+            border-radius: 5px;
+            background: #111b2c;
+            color: #b2c4df;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .font-character-presets button:hover {
+            border-color: #6299ed;
+            color: #fff;
+        }
+
+        .font-output-panel {
+            margin-top: 24px;
+        }
+
+        .font-output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 13px;
+        }
+
+        .font-output-header h3 {
+            margin: 0;
+            color: #dce8fa;
+            font-size: 14px;
+        }
+
+        .font-output-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .font-output-tab {
+            padding: 7px 12px;
+            border: 1px solid #293750;
+            border-radius: 5px;
+            background: #111b2c;
+            color: #899ab3;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .font-output-tab.active {
+            border-color: #528de4;
+            background: rgba(82,141,228,.13);
+            color: #a9ccff;
+        }
+
+        .font-output {
+            width: 100%;
+            min-height: 210px;
+            padding: 16px;
+            resize: vertical;
+            border: 1px solid #26344a;
+            border-radius: 8px;
+            outline: none;
+            background: #080e18;
+            color: #9fc4ff;
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .font-output:focus {
+            border-color: #578ee5;
+        }
+
+        .font-output-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            color: #73849c;
+            font-size: 11px;
+        }
+
+        .font-output-info strong {
+            color: #9eb8df;
+            font-weight: 500;
+        }
+
+        .font-status {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 13px;
+            border: 1px solid rgba(75,181,139,.2);
+            border-radius: 6px;
+            background: rgba(45,135,101,.07);
+            color: #91c5ac;
+            font-size: 12px;
+        }
+
+        .font-status.show {
+            display: block;
+        }
+
+        .font-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .font-info-item {
+            padding: 16px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .font-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .font-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .font-faq {
+            margin-top: 35px;
+        }
+
+        .font-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .font-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .font-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .font-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .font-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #aab7cb;
+            font-size: 11px;
+        }
+
+        .font-checkbox input {
+            accent-color: #6ea8ff;
+        }
+
+        @media(max-width:900px) {
+            .font-workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .font-preview-side {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:760px) {
+            .font-editor {
+                grid-template-columns: 1fr;
+            }
+
+            .font-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .font-preview-side {
+                grid-template-columns: 1fr;
+            }
+
+            .font-canvas-wrap {
+                min-height: 260px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">显示工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">显示工具</a>
+            <span>/</span>
+            <span>字模生成器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">DISPLAY TOOL / 01</div>
+            <h1 class="tool-page-title">LCD / OLED 字模生成器</h1>
+            <p class="tool-page-description">
+                在线生成 LCD、OLED 和点阵屏幕使用的字符字模。
+                支持自定义点阵尺寸、扫描方向、取模方式及 C 数组输出，
+                方便 8051 单片机及嵌入式显示驱动开发。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">字模生成工作区</div>
+                    <span style="font-size:11px;color:#71819a;">FONT GENERATOR</span>
+                </div>
+
+                <div class="font-workspace">
+
+                    <div class="font-main">
+
+                        <div class="font-settings">
+
+                            <div class="font-field">
+                                <label for="fontWidth">字模宽度</label>
+                                <select id="fontWidth" class="font-select">
+                                    <option value="8">8 Pixels</option>
+                                    <option value="12">12 Pixels</option>
+                                    <option value="16" selected>16 Pixels</option>
+                                    <option value="24">24 Pixels</option>
+                                    <option value="32">32 Pixels</option>
+                                </select>
+                            </div>
+
+                            <div class="font-field">
+                                <label for="fontHeight">字模高度</label>
+                                <select id="fontHeight" class="font-select">
+                                    <option value="8">8 Pixels</option>
+                                    <option value="12">12 Pixels</option>
+                                    <option value="16" selected>16 Pixels</option>
+                                    <option value="24">24 Pixels</option>
+                                    <option value="32">32 Pixels</option>
+                                </select>
+                            </div>
+
+                            <div class="font-field">
+                                <label for="scanMode">扫描方向</label>
+                                <select id="scanMode" class="font-select">
+                                    <option value="row">横向扫描</option>
+                                    <option value="column">纵向扫描</option>
+                                </select>
+                            </div>
+
+                            <div class="font-field">
+                                <label for="bitMode">取模方式</label>
+                                <select id="bitMode" class="font-select">
+                                    <option value="row">逐行式</option>
+                                    <option value="column">逐列式</option>
+                                </select>
+                            </div>
+
+                            <div class="font-field">
+                                <label for="fontPolarity">像素极性</label>
+                                <select id="fontPolarity" class="font-select">
+                                    <option value="positive">阳码</option>
+                                    <option value="negative">阴码</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="font-editor">
+
+                            <div class="font-canvas-panel">
+
+                                <div class="font-panel-heading">
+                                    <strong>点阵编辑器</strong>
+                                    <span id="canvasSize">16 × 16 DOTS</span>
+                                </div>
+
+                                <div class="font-canvas-wrap">
+                                    <canvas id="fontCanvas"></canvas>
+                                </div>
+
+                                <div class="font-canvas-info">
+                                    <span>已点亮：<strong id="pixelCount">0</strong></span>
+                                    <span>总像素：<strong id="totalPixels">256</strong></span>
+                                </div>
+
+                                <div class="font-tools">
+                                    <button class="tool-btn tool-btn-primary" id="generateBtn">
+                                        生成字模
+                                    </button>
+                                    <button class="tool-btn" id="invertBtn">
+                                        反转像素
+                                    </button>
+                                    <button class="tool-btn" id="clearGridBtn">
+                                        清空点阵
+                                    </button>
+                                    <button class="tool-btn" id="resetGridBtn">
+                                        重置示例
+                                    </button>
+                                </div>
+
+                                <div class="font-character-presets">
+                                    <button data-char="A">A</button>
+                                    <button data-char="B">B</button>
+                                    <button data-char="C">C</button>
+                                    <button data-char="0">0</button>
+                                    <button data-char="1">1</button>
+                                    <button data-char="8">8</button>
+                                    <button data-char="中">中</button>
+                                    <button data-char="文">文</button>
+                                </div>
+
+                            </div>
+
+                            <div class="font-preview-side">
+
+                                <div class="font-preview-box">
+                                    <h3>显示效果预览</h3>
+                                    <div class="font-preview-screen">
+                                        <canvas id="previewCanvas"></canvas>
+                                    </div>
+                                    <div class="font-preview-label">
+                                        OLED / LCD DISPLAY
+                                    </div>
+                                </div>
+
+                                <div class="font-preview-box">
+                                    <h3>字符输入</h3>
+                                    <input
+                                        type="text"
+                                        id="characterInput"
+                                        class="font-input"
+                                        value="A"
+                                        maxlength="2"
+                                        placeholder="输入字符">
+
+                                    <div style="margin-top:12px;">
+                                        <button class="tool-btn tool-btn-primary"
+                                            id="loadCharBtn" style="width:100%;">
+                                            加载字符
+                                        </button>
+                                    </div>
+
+                                    <div style="margin-top:14px;">
+                                        <label class="font-checkbox">
+                                            <input type="checkbox" id="showGrid" checked>
+                                            显示网格线
+                                        </label>
+                                        <label class="font-checkbox" style="margin-top:10px;">
+                                            <input type="checkbox" id="autoUpdate" checked>
+                                            自动更新字模
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="font-output-panel">
+
+                            <div class="font-output-header">
+                                <h3>字模数据输出</h3>
+
+                                <div class="font-output-tabs">
+                                    <button class="font-output-tab active"
+                                        data-format="c">C ARRAY</button>
+                                    <button class="font-output-tab"
+                                        data-format="hex">HEX</button>
+                                    <button class="font-output-tab"
+                                        data-format="binary">BINARY</button>
+                                </div>
+                            </div>
+
+                            <textarea
+                                id="fontOutput"
+                                class="font-output"
+                                spellcheck="false"
+                                readonly
+                                placeholder="生成的字模数据将在这里显示..."></textarea>
+
+                            <div class="font-output-info">
+                                <span>数据长度：<strong id="outputBytes">0 Bytes</strong></span>
+                                <span>数据格式：<strong id="outputFormat">C ARRAY</strong></span>
+                            </div>
+
+                            <div class="font-tools">
+                                <button class="tool-btn tool-btn-primary" id="copyBtn">
+                                    复制代码
+                                </button>
+                                <button class="tool-btn" id="downloadBtn">
+                                    下载 .h 文件
+                                </button>
+                            </div>
+
+                            <div class="font-status" id="statusBox"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="font-info-grid">
+
+                <div class="font-info-item">
+                    <strong>灵活点阵尺寸</strong>
+                    <p>
+                        支持 8×8、12×12、16×16、24×24 和 32×32
+                        点阵，可根据 LCD、OLED 显示设备选择合适尺寸。
+                    </p>
+                </div>
+
+                <div class="font-info-item">
+                    <strong>多种取模格式</strong>
+                    <p>
+                        支持逐行、逐列扫描以及阴码、阳码转换，
+                        方便适配不同显示控制器和驱动程序。
+                    </p>
+                </div>
+
+                <div class="font-info-item">
+                    <strong>嵌入式代码输出</strong>
+                    <p>
+                        可输出 C 语言数组、HEX 和二进制数据，
+                        方便直接集成到 8051 单片机工程中。
+                    </p>
+                </div>
+
+            </div>
+
+            <section class="font-faq">
+                <h2>使用说明</h2>
+
+                <div class="font-faq-item">
+                    <h3>1. 什么是字模？</h3>
+                    <p>
+                        字模是将字符或图形转换为点阵像素数据后得到的二进制数据。
+                        显示控制器根据这些数据控制屏幕像素的亮灭，
+                        从而显示对应的字符或图形。
+                    </p>
+                </div>
+
+                <div class="font-faq-item">
+                    <h3>2. 什么是逐行取模和逐列取模？</h3>
+                    <p>
+                        逐行取模按照从上到下、从左到右的顺序组织像素数据；
+                        逐列取模则按照列方向组织数据。
+                        不同 LCD 和 OLED 驱动程序可能采用不同的数据排列方式，
+                        使用前需要确认驱动程序的字模格式。
+                    </p>
+                </div>
+
+                <div class="font-faq-item">
+                    <h3>3. 阴码和阳码有什么区别？</h3>
+                    <p>
+                        阳码通常使用 1 表示点亮像素，0 表示熄灭像素；
+                        阴码则反转像素数据，使用 0 表示点亮，1 表示熄灭。
+                        具体定义应以显示驱动程序的实现为准。
+                    </p>
+                </div>
+
+                <div class="font-faq-item">
+                    <h3>4. 如何在 8051 单片机中使用生成的字模？</h3>
+                    <p>
+                        将生成的 C 数组复制到单片机工程中，
+                        根据显示驱动程序的数据格式进行调用。
+                        对于 Keil C51，可以使用 code 关键字将字模数组放置在程序存储器中，
+                        例如 unsigned char code FontData[]。
+                    </p>
+                </div>
+
+                <div class="font-faq-item">
+                    <h3>5. 为什么中文字符需要更大的字模？</h3>
+                    <p>
+                        中文字符结构通常比 ASCII 字符复杂，
+                        需要更多像素才能清晰显示。
+                        常见中文点阵规格包括 12×12、16×16、24×24 和 32×32。
+                        本工具提供点阵编辑功能，可手动绘制和调整字符。
+                    </p>
+                </div>
+
+                <div class="font-faq-item">
+                    <h3>6. 数据会上传到服务器吗？</h3>
+                    <p>
+                        不会。本工具完全在浏览器本地运行，
+                        字符编辑、字模转换和代码生成均在本地完成，
+                        不会将输入内容上传到服务器。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const canvas = $("fontCanvas");
+    const ctx = canvas.getContext("2d");
+    const previewCanvas = $("previewCanvas");
+    const previewCtx = previewCanvas.getContext("2d");
+
+    const widthSelect = $("fontWidth");
+    const heightSelect = $("fontHeight");
+    const scanSelect = $("scanMode");
+    const bitSelect = $("bitMode");
+    const polaritySelect = $("fontPolarity");
+
+    const output = $("fontOutput");
+    const statusBox = $("statusBox");
+
+    let width = 16;
+    let height = 16;
+    let pixels = [];
+    let outputFormat = "c";
+    let currentBytes = [];
+    let lastCharacter = "A";
+
+    const CELL = 24;
+    const GAP = 1;
+
+    function createGrid(w, h) {
+        width = w;
+        height = h;
+        pixels = Array.from(
+            { length: h },
+            () => Array(w).fill(0)
+        );
+
+        canvas.width = w * CELL;
+        canvas.height = h * CELL;
+
+        $("canvasSize").textContent = w + " × " + h + " DOTS";
+        $("totalPixels").textContent = w * h;
+
+        drawGrid();
+        updateStats();
+        drawPreview();
+    }
+
+    function drawGrid() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const showGrid = $("showGrid").checked;
+
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const active = pixels[y][x];
+
+                ctx.fillStyle = active ? "#76aaff" : "#172338";
+
+                ctx.fillRect(
+                    x * CELL + GAP,
+                    y * CELL + GAP,
+                    CELL - GAP * 2,
+                    CELL - GAP * 2
+                );
+
+                if (showGrid) {
+                    ctx.strokeStyle = "#31415a";
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(
+                        x * CELL + 0.5,
+                        y * CELL + 0.5,
+                        CELL - 1,
+                        CELL - 1
+                    );
+                }
+            }
+        }
+
+        drawPreview();
+    }
+
+    function drawPreview() {
+        const scale = Math.max(
+            3,
+            Math.min(9, Math.floor(180 / Math.max(width, height)))
+        );
+
+        previewCanvas.width = width * scale;
+        previewCanvas.height = height * scale;
+
+        previewCtx.fillStyle = "#071712";
+        previewCtx.fillRect(
+            0, 0,
+            previewCanvas.width,
+            previewCanvas.height
+        );
+
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const active = pixels[y][x];
+
+                const invert = polaritySelect.value === "negative";
+                const visible = invert ? !active : !!active;
+
+                if (visible) {
+                    previewCtx.fillStyle = "#72e6a8";
+                    previewCtx.fillRect(
+                        x * scale,
+                        y * scale,
+                        scale,
+                        scale
+                    );
+                }
+            }
+        }
+    }
+
+    function updateStats() {
+        let count = 0;
+
+        pixels.forEach(row => {
+            row.forEach(value => {
+                if (value) count++;
+            });
+        });
+
+        $("pixelCount").textContent = count;
+    }
+
+    function setPixel(x, y, value) {
+        if (
+            x < 0 || x >= width ||
+            y < 0 || y >= height
+        ) return;
+
+        pixels[y][x] = value;
+        drawGrid();
+        updateStats();
+
+        if ($("autoUpdate").checked) {
+            generateFont();
+        }
+    }
+
+    function togglePixel(event) {
+        const rect = canvas.getBoundingClientRect();
+
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+
+        const x = Math.floor(
+            (event.clientX - rect.left) * scaleX / CELL
+        );
+
+        const y = Math.floor(
+            (event.clientY - rect.top) * scaleY / CELL
+        );
+
+        if (
+            x >= 0 && x < width &&
+            y >= 0 && y < height
+        ) {
+            setPixel(x, y, pixels[y][x] ? 0 : 1);
+        }
+    }
+
+    canvas.addEventListener("click", togglePixel);
+
+    function loadCharacter(char) {
+        if (!char) return;
+
+        lastCharacter = char;
+        $("characterInput").value = char;
+
+        const tempCanvas = document.createElement("canvas");
+        const tempCtx = tempCanvas.getContext("2d");
+
+        tempCanvas.width = width;
+        tempCanvas.height = height;
+
+        tempCtx.clearRect(0, 0, width, height);
+        tempCtx.fillStyle = "#000";
+        tempCtx.fillRect(0, 0, width, height);
+
+        tempCtx.fillStyle = "#fff";
+        tempCtx.textAlign = "center";
+        tempCtx.textBaseline = "middle";
+
+        const fontSize = Math.min(width, height) * 0.88;
+
+        tempCtx.font = fontSize + 'px "Microsoft YaHei", "SimHei", sans-serif';
+
+        tempCtx.fillText(
+            char,
+            width / 2,
+            height / 2 + 0.5
+        );
+
+        const image = tempCtx.getImageData(
+            0, 0, width, height
+        );
+
+        pixels = Array.from(
+            { length: height },
+            (_, y) => Array.from(
+                { length: width },
+                (_, x) => image.data[(y * width + x) * 4 + 3] > 80 ? 1 : 0
+            )
+        );
+
+        drawGrid();
+        updateStats();
+        generateFont();
+    }
+
+    function getBytes() {
+        const bytes = [];
+        const scan = scanSelect.value;
+        const bitMode = bitSelect.value;
+        const negative = polaritySelect.value === "negative";
+
+        function getBit(x, y) {
+            let bit = pixels[y][x] ? 1 : 0;
+
+            if (negative) {
+                bit = bit ? 0 : 1;
+            }
+
+            return bit;
+        }
+
+        if (bitMode === "row") {
+
+            if (scan === "row") {
+
+                for (let y = 0; y < height; y += 8) {
+                    for (let x = 0; x < width; x++) {
+
+                        let value = 0;
+
+                        for (let b = 0; b < 8; b++) {
+                            const py = y + b;
+
+                            if (py < height) {
+                                value |= getBit(x, py) << (7 - b);
+                            }
+                        }
+
+                        bytes.push(value);
+                    }
+                }
+
+            } else {
+
+                for (let x = 0; x < width; x += 8) {
+                    for (let y = 0; y < height; y++) {
+
+                        let value = 0;
+
+                        for (let b = 0; b < 8; b++) {
+                            const px = x + b;
+
+                            if (px < width) {
+                                value |= getBit(px, y) << (7 - b);
+                            }
+                        }
+
+                        bytes.push(value);
+                    }
+                }
+            }
+
+        } else {
+
+            if (scan === "row") {
+
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < width; x += 8) {
+
+                        let value = 0;
+
+                        for (let b = 0; b < 8; b++) {
+                            const px = x + b;
+
+                            if (px < width) {
+                                value |= getBit(px, y) << (7 - b);
+                            }
+                        }
+
+                        bytes.push(value);
+                    }
+                }
+
+            } else {
+
+                for (let x = 0; x < width; x++) {
+                    for (let y = 0; y < height; y += 8) {
+
+                        let value = 0;
+
+                        for (let b = 0; b < 8; b++) {
+                            const py = y + b;
+
+                            if (py < height) {
+                                value |= getBit(x, py) << (7 - b);
+                            }
+                        }
+
+                        bytes.push(value);
+                    }
+                }
+            }
+        }
+
+        return bytes;
+    }
+
+    function formatC(bytes) {
+        const name = "Font_" + lastCharacter
+            .replace(/[^\w]/g, "_");
+
+        let result = "/* Character: " + lastCharacter + " */\n";
+        result += "/* Size: " + width + "x" + height + " */\n";
+        result += "/* Data: " + bytes.length + " Bytes */\n\n";
+
+        result += "unsigned char code " + name + "[] = {\n    ";
+
+        result += bytes.map((value, index) => {
+            const item = "0x" + value.toString(16)
+                .padStart(2, "0").toUpperCase();
+
+            return item + (
+                index === bytes.length - 1 ? "" : ", "
+            );
+        }).join("");
+
+        result += "\n};";
+
+        return result;
+    }
+
+    function formatHex(bytes) {
+        const lines = [];
+
+        for (let i = 0; i < bytes.length; i += 16) {
+            lines.push(
+                bytes.slice(i, i + 16)
+                    .map(v => v.toString(16).padStart(2, "0").toUpperCase())
+                    .join(" ")
+            );
+        }
+
+        return lines.join("\n");
+    }
+
+    function formatBinary(bytes) {
+        return bytes.map((value, index) => {
+            return value.toString(2).padStart(8, "0");
+        }).join("\n");
+    }
+
+    function generateFont() {
+        currentBytes = getBytes();
+
+        let result = "";
+
+        if (outputFormat === "c") {
+            result = formatC(currentBytes);
+        } else if (outputFormat === "hex") {
+            result = formatHex(currentBytes);
+        } else {
+            result = formatBinary(currentBytes);
+        }
+
+        output.value = result;
+
+        $("outputBytes").textContent =
+            currentBytes.length + " Bytes";
+
+        $("outputFormat").textContent =
+            outputFormat.toUpperCase() + " FORMAT";
+    }
+
+    function showStatus(message) {
+        statusBox.textContent = message;
+        statusBox.classList.add("show");
+
+        clearTimeout(showStatus.timer);
+
+        showStatus.timer = setTimeout(() => {
+            statusBox.classList.remove("show");
+        }, 2200);
+    }
+
+    function changeFormat(format) {
+        outputFormat = format;
+
+        document.querySelectorAll(".font-output-tab")
+            .forEach(button => {
+                button.classList.toggle(
+                    "active",
+                    button.dataset.format === format
+                );
+            });
+
+        generateFont();
+    }
+
+    function clearGrid() {
+        pixels = Array.from(
+            { length: height },
+            () => Array(width).fill(0)
+        );
+
+        drawGrid();
+        updateStats();
+        generateFont();
+    }
+
+    function invertGrid() {
+        pixels = pixels.map(row =>
+            row.map(value => value ? 0 : 1)
+        );
+
+        drawGrid();
+        updateStats();
+        generateFont();
+    }
+
+    function copyCode() {
+        if (!output.value) {
+            showStatus("请先生成字模数据。");
+            return;
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(output.value)
+                .then(() => showStatus("字模代码已复制。"))
+                .catch(() => fallbackCopy());
+        } else {
+            fallbackCopy();
+        }
+    }
+
+    function fallbackCopy() {
+        output.select();
+
+        try {
+            const success = document.execCommand("copy");
+
+            if (success) {
+                showStatus("字模代码已复制。");
+            } else {
+                showStatus("复制失败，请手动复制。");
+            }
+        } catch (e) {
+            showStatus("复制失败，请手动复制。");
+        }
+
+        window.getSelection().removeAllRanges();
+    }
+
+    function downloadHeader() {
+        generateFont();
+
+        const content =
+            "#ifndef FONT_GENERATED_H\n" +
+            "#define FONT_GENERATED_H\n\n" +
+            output.value +
+            "\n\n#endif\n";
+
+        const blob = new Blob(
+            [content],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "font_generated.h";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showStatus("头文件已生成。");
+    }
+
+    widthSelect.addEventListener("change", () => {
+        createGrid(
+            Number(widthSelect.value),
+            height
+        );
+        loadCharacter(lastCharacter);
+    });
+
+    heightSelect.addEventListener("change", () => {
+        createGrid(
+            width,
+            Number(heightSelect.value)
+        );
+        loadCharacter(lastCharacter);
+    });
+
+    scanSelect.addEventListener("change", generateFont);
+    bitSelect.addEventListener("change", generateFont);
+
+    polaritySelect.addEventListener("change", () => {
+        drawPreview();
+        generateFont();
+    });
+
+    $("showGrid").addEventListener("change", drawGrid);
+
+    $("loadCharBtn").addEventListener("click", () => {
+        loadCharacter($("characterInput").value.trim());
+    });
+
+    $("characterInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            loadCharacter(event.target.value.trim());
+        }
+    });
+
+    $("generateBtn").addEventListener("click", () => {
+        generateFont();
+        showStatus("字模数据生成完成。");
+    });
+
+    $("clearGridBtn").addEventListener("click", clearGrid);
+    $("invertBtn").addEventListener("click", invertGrid);
+
+    $("resetGridBtn").addEventListener("click", () => {
+        loadCharacter(lastCharacter);
+        showStatus("已恢复字符示例。");
+    });
+
+    $("copyBtn").addEventListener("click", copyCode);
+    $("downloadBtn").addEventListener("click", downloadHeader);
+
+    document.querySelectorAll(".font-output-tab")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                changeFormat(button.dataset.format);
+            });
+        });
+
+    document.querySelectorAll("[data-char]")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                loadCharacter(button.dataset.char);
+            });
+        });
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+    createGrid(16, 16);
+    loadCharacter("A");
+
+})();
+</script>
+
+</body>
+</html>

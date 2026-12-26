@@ -1,0 +1,1491 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 Modbus RTU CRC16 校验计算工具，支持 CRC 计算、报文校验、低字节优先、完整报文生成，适用于 8051 单片机及嵌入式通信开发。">
+    <title>Modbus RTU CRC16 计算器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .modbus-workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .modbus-panel {
+            min-width: 0;
+        }
+
+        .modbus-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .modbus-panel-header h3 {
+            margin: 0;
+            color: #e0eafa;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .modbus-panel-header span {
+            color: #71819a;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .modbus-textarea {
+            width: 100%;
+            min-height: 150px;
+            resize: vertical;
+            padding: 15px;
+            border: 1px solid #293750;
+            border-radius: 8px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: 13px;
+            line-height: 1.9;
+            transition: .2s;
+        }
+
+        .modbus-textarea:focus {
+            border-color: #578ee5;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .modbus-textarea::placeholder {
+            color: #53627a;
+        }
+
+        .modbus-input-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            color: #74849e;
+            font-size: 11px;
+        }
+
+        .modbus-input-info strong {
+            color: #9eb8df;
+            font-weight: 500;
+        }
+
+        .modbus-options {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+            margin-top: 17px;
+        }
+
+        .modbus-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #aab7cb;
+            font-size: 12px;
+        }
+
+        .modbus-option input {
+            accent-color: #6ea8ff;
+        }
+
+        .modbus-select {
+            min-width: 120px;
+            padding: 8px 10px;
+            border: 1px solid #293750;
+            border-radius: 6px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 12px;
+        }
+
+        .modbus-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 21px;
+        }
+
+        .modbus-toolbar .tool-btn {
+            min-width: 115px;
+        }
+
+        .modbus-toolbar .tool-btn-primary {
+            min-width: 145px;
+        }
+
+        .modbus-error {
+            display: none;
+            margin-top: 13px;
+            padding: 11px 13px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .modbus-error.show {
+            display: block;
+        }
+
+        .modbus-result-section {
+            margin-top: 23px;
+        }
+
+        .modbus-section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .modbus-section-heading h3 {
+            margin: 0;
+            color: #dce8fa;
+            font-size: 14px;
+        }
+
+        .modbus-section-heading span {
+            color: #71819a;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .modbus-crc-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .modbus-crc-card {
+            min-width: 0;
+            padding: 17px;
+            border: 1px solid #263750;
+            border-radius: 9px;
+            background: linear-gradient(145deg, #121e31, #0d1625);
+        }
+
+        .modbus-crc-label {
+            color: #8092ad;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .modbus-crc-value {
+            margin-top: 11px;
+            color: #a9cbff;
+            font-family: Consolas, monospace;
+            font-size: 25px;
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .modbus-crc-desc {
+            margin-top: 6px;
+            color: #74849e;
+            font-size: 10px;
+        }
+
+        .modbus-frame {
+            margin-top: 18px;
+            padding: 17px;
+            border: 1px solid #263750;
+            border-radius: 9px;
+            background: #0c1422;
+        }
+
+        .modbus-frame-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .modbus-frame-header strong {
+            color: #dce8fa;
+            font-size: 13px;
+        }
+
+        .modbus-frame-header span {
+            color: #71819a;
+            font-size: 10px;
+        }
+
+        .modbus-frame-value {
+            padding: 14px;
+            border: 1px solid #263750;
+            border-radius: 7px;
+            background: #080f1b;
+            color: #9fc5ff;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+            min-height: 50px;
+        }
+
+        .modbus-frame-value .frame-data {
+            color: #dce8fa;
+        }
+
+        .modbus-frame-value .frame-crc {
+            color: #70d5a8;
+            font-weight: 700;
+        }
+
+        .modbus-frame-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .modbus-frame-footer p {
+            margin: 0;
+            color: #74849e;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .modbus-copy-btn {
+            padding: 7px 12px;
+            border: 1px solid #304463;
+            border-radius: 6px;
+            background: #15233a;
+            color: #a9caff;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .modbus-copy-btn:hover {
+            border-color: #6ea8ff;
+            color: #fff;
+        }
+
+        .modbus-check-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 17px;
+            padding: 13px 15px;
+            border: 1px solid rgba(75,181,139,.2);
+            border-radius: 7px;
+            background: rgba(45,135,101,.05);
+        }
+
+        .modbus-check-status strong {
+            color: #91bba9;
+            font-size: 12px;
+        }
+
+        .modbus-check-status span {
+            color: #70d5a8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .modbus-check-status.invalid {
+            border-color: rgba(239,104,104,.25);
+            background: rgba(239,104,104,.06);
+        }
+
+        .modbus-check-status.invalid strong,
+        .modbus-check-status.invalid span {
+            color: #ef8989;
+        }
+
+        .modbus-check-status.neutral {
+            border-color: #263750;
+            background: #101a2a;
+        }
+
+        .modbus-check-status.neutral strong,
+        .modbus-check-status.neutral span {
+            color: #9eb0c9;
+        }
+
+        .modbus-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .modbus-preset {
+            padding: 7px 11px;
+            border: 1px solid #27354b;
+            border-radius: 6px;
+            background: #111a29;
+            color: #9eacc2;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .modbus-preset:hover {
+            border-color: #5b91e4;
+            color: #dceaff;
+        }
+
+        .modbus-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .modbus-info-item {
+            padding: 15px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .modbus-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .modbus-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .modbus-byte-order {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+            margin-top: 19px;
+            padding: 17px;
+            border: 1px solid #263750;
+            border-radius: 9px;
+            background: #0c1422;
+        }
+
+        .modbus-byte {
+            padding: 13px;
+            border-radius: 7px;
+            background: #14243b;
+            text-align: center;
+        }
+
+        .modbus-byte small {
+            display: block;
+            color: #8294af;
+            font-size: 10px;
+        }
+
+        .modbus-byte strong {
+            display: block;
+            margin-top: 7px;
+            color: #a9cbff;
+            font-family: Consolas, monospace;
+            font-size: 21px;
+        }
+
+        .modbus-byte-arrow {
+            color: #657d9d;
+            font-size: 20px;
+        }
+
+        .modbus-faq {
+            margin-top: 34px;
+        }
+
+        .modbus-faq h2 {
+            margin-bottom: 16px;
+            font-size: 18px;
+            color: #dce7f7;
+        }
+
+        .modbus-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .modbus-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .modbus-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width:760px) {
+            .modbus-workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .modbus-crc-grid,
+            .modbus-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modbus-crc-value {
+                font-size: 22px;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg, #0d1523 0%, #080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column > a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: color .2s,transform .2s;
+        }
+
+        .footer-column > a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">通信协议</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">通信协议</a>
+            <span>/</span>
+            <span>Modbus RTU CRC16</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">PROTOCOL TOOL / 03</div>
+            <h1 class="tool-page-title">Modbus RTU CRC16 计算器</h1>
+            <p class="tool-page-description">
+                在线计算和校验 Modbus RTU 通信报文的 CRC16 校验码。
+                支持十六进制报文输入、CRC 自动计算、完整报文生成与校验，
+                适用于 8051 单片机、工业控制及嵌入式通信开发。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">CRC16 计算工作区</div>
+                    <span style="font-size:11px;color:#71819a;">MODBUS RTU / CRC-16</span>
+                </div>
+
+                <div class="modbus-workspace">
+
+                    <div class="modbus-panel">
+                        <div class="modbus-panel-header">
+                            <h3>输入数据 / HEX</h3>
+                            <span>INPUT DATA</span>
+                        </div>
+
+                        <textarea
+                            id="inputData"
+                            class="modbus-textarea"
+                            spellcheck="false"
+                            placeholder="输入 Modbus RTU 数据，例如：01 03 00 00 00 0A"></textarea>
+
+                        <div class="modbus-input-info">
+                            <span>数据字节：<strong id="inputByteCount">0</strong></span>
+                            <span>不包含 CRC 校验码</span>
+                        </div>
+                    </div>
+
+                    <div class="modbus-panel">
+                        <div class="modbus-panel-header">
+                            <h3>完整报文 / HEX</h3>
+                            <span>COMPLETE FRAME</span>
+                        </div>
+
+                        <textarea
+                            id="frameData"
+                            class="modbus-textarea"
+                            spellcheck="false"
+                            placeholder="计算后自动生成完整报文，也可以输入已有报文进行校验。"></textarea>
+
+                        <div class="modbus-input-info">
+                            <span>报文长度：<strong id="frameByteCount">0</strong></span>
+                            <span>包含 CRC 校验码</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modbus-options">
+
+                    <label class="modbus-option">
+                        <input type="checkbox" id="uppercase" checked>
+                        HEX 大写显示
+                    </label>
+
+                    <label class="modbus-option">
+                        <input type="checkbox" id="spaces" checked>
+                        字节间添加空格
+                    </label>
+
+                    <label class="modbus-option">
+                        输入格式
+                        <select class="modbus-select" id="inputFormat">
+                            <option value="auto">自动识别</option>
+                            <option value="hex">纯 HEX</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <div class="modbus-toolbar">
+                    <button class="tool-btn tool-btn-primary" id="calculateBtn">
+                        计算 CRC16
+                    </button>
+
+                    <button class="tool-btn" id="verifyBtn">
+                        校验完整报文
+                    </button>
+
+                    <button class="tool-btn" id="frameBtn">
+                        生成完整报文
+                    </button>
+
+                    <button class="tool-btn" id="clearBtn">
+                        清空
+                    </button>
+
+                    <button class="tool-btn" id="copyBtn">
+                        复制结果
+                    </button>
+                </div>
+
+                <div class="modbus-error" id="errorBox"></div>
+
+                <div class="modbus-presets">
+                    <button class="modbus-preset" data-preset="01 03 00 00 00 0A">
+                        读保持寄存器
+                    </button>
+                    <button class="modbus-preset" data-preset="01 06 00 01 00 03">
+                        写单个寄存器
+                    </button>
+                    <button class="modbus-preset" data-preset="01 01 00 00 00 08">
+                        读线圈
+                    </button>
+                    <button class="modbus-preset" data-preset="01 05 00 00 FF 00">
+                        写单个线圈
+                    </button>
+                    <button class="modbus-preset" data-preset="01 10 00 00 00 02 04 00 0A 00 14">
+                        写多个寄存器
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="modbus-result-section">
+
+                <div class="modbus-section-heading">
+                    <h3>CRC16 计算结果</h3>
+                    <span>CRC CALCULATION RESULT</span>
+                </div>
+
+                <div class="modbus-crc-grid">
+
+                    <div class="modbus-crc-card">
+                        <div class="modbus-crc-label">CRC16 VALUE</div>
+                        <div class="modbus-crc-value" id="crcValue">0000</div>
+                        <div class="modbus-crc-desc">16 位 CRC 校验值</div>
+                    </div>
+
+                    <div class="modbus-crc-card">
+                        <div class="modbus-crc-label">CRC LOW BYTE</div>
+                        <div class="modbus-crc-value" id="crcLow">00</div>
+                        <div class="modbus-crc-desc">CRC 低字节 / 先发送</div>
+                    </div>
+
+                    <div class="modbus-crc-card">
+                        <div class="modbus-crc-label">CRC HIGH BYTE</div>
+                        <div class="modbus-crc-value" id="crcHigh">00</div>
+                        <div class="modbus-crc-desc">CRC 高字节 / 后发送</div>
+                    </div>
+
+                </div>
+
+                <div class="modbus-byte-order">
+
+                    <div class="modbus-byte">
+                        <small>FIRST BYTE / 低字节</small>
+                        <strong id="orderLow">00</strong>
+                    </div>
+
+                    <div class="modbus-byte-arrow">→</div>
+
+                    <div class="modbus-byte">
+                        <small>SECOND BYTE / 高字节</small>
+                        <strong id="orderHigh">00</strong>
+                    </div>
+
+                </div>
+
+                <div class="modbus-frame">
+
+                    <div class="modbus-frame-header">
+                        <strong>完整 Modbus RTU 报文</strong>
+                        <span>DATA + CRC LOW + CRC HIGH</span>
+                    </div>
+
+                    <div class="modbus-frame-value" id="resultFrame">
+                        等待计算...
+                    </div>
+
+                    <div class="modbus-frame-footer">
+                        <p>绿色部分为 CRC 校验字节，采用低字节在前的顺序。</p>
+                        <button class="modbus-copy-btn" id="copyFrameBtn">
+                            复制完整报文
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="modbus-check-status neutral" id="checkStatus">
+                    <strong>报文校验状态</strong>
+                    <span id="checkStatusText">尚未执行校验</span>
+                </div>
+
+            </div>
+
+            <div class="modbus-info-grid">
+
+                <div class="modbus-info-item">
+                    <strong>CRC-16/MODBUS</strong>
+                    <p>
+                        初始值为 0xFFFF，反射多项式为 0xA001，
+                        最终异或值为 0x0000。
+                    </p>
+                </div>
+
+                <div class="modbus-info-item">
+                    <strong>低字节优先</strong>
+                    <p>
+                        CRC16 数值按高字节、低字节表示，
+                        但 Modbus RTU 报文传输时低字节先发送。
+                    </p>
+                </div>
+
+                <div class="modbus-info-item">
+                    <strong>完整报文校验</strong>
+                    <p>
+                        对包含 CRC 的完整报文进行重新计算，
+                        通过比较计算值与接收 CRC 判断报文是否正确。
+                    </p>
+                </div>
+
+            </div>
+
+            <section class="modbus-faq">
+
+                <h2>使用说明</h2>
+
+                <div class="modbus-faq-item">
+                    <h3>1. Modbus RTU CRC16 使用什么算法？</h3>
+                    <p>
+                        Modbus RTU 使用 CRC-16/MODBUS 算法。
+                        初始值为 0xFFFF，反射多项式为 0xA001，
+                        每个数据字节逐位参与计算，最终得到 16 位校验值。
+                    </p>
+                </div>
+
+                <div class="modbus-faq-item">
+                    <h3>2. 为什么 CRC 低字节在前？</h3>
+                    <p>
+                        Modbus RTU 协议规定 CRC 校验字段低字节先发送，
+                        高字节后发送。例如 CRC 数值为 0xCDC5，
+                        报文中实际发送顺序是 C5 CD。
+                    </p>
+                </div>
+
+                <div class="modbus-faq-item">
+                    <h3>3. 如何校验接收到的完整报文？</h3>
+                    <p>
+                        将完整报文输入右侧输入框，点击“校验完整报文”。
+                        工具会提取最后两个字节作为接收 CRC，
+                        对前面的数据重新计算并进行比较。
+                    </p>
+                </div>
+
+                <div class="modbus-faq-item">
+                    <h3>4. CRC16 与普通校验和有什么区别？</h3>
+                    <p>
+                        CRC16 通过多项式运算检测数据传输错误，
+                        对多种常见位错误和突发错误具有较好的检测能力。
+                        普通累加校验和的错误检测能力通常较弱。
+                    </p>
+                </div>
+
+                <div class="modbus-faq-item">
+                    <h3>5. 8051 单片机如何实现 Modbus CRC16？</h3>
+                    <p>
+                        8051 可以使用查表法或逐位计算法实现 CRC16。
+                        查表法速度较快，但需要占用更多程序存储空间；
+                        逐位计算法代码较简单，适合资源受限的单片机。
+                    </p>
+                </div>
+
+                <div class="modbus-faq-item">
+                    <h3>6. CRC16 可以校验任意长度的数据吗？</h3>
+                    <p>
+                        CRC16 算法可以处理不同长度的数据序列。
+                        但 Modbus RTU 报文仍然需要符合协议规定的帧格式、
+                        地址、功能码和数据长度等要求。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const inputData = $("inputData");
+    const frameData = $("frameData");
+    const errorBox = $("errorBox");
+
+    let lastCRC = null;
+    let lastFrame = "";
+
+    // 解析 HEX 数据
+    function parseHex(value) {
+        let input = value.trim();
+
+        if (!input) {
+            throw new Error("请输入需要计算的 HEX 数据。");
+        }
+
+        // 去除 0x 前缀
+        input = input.replace(/0x/gi, "");
+
+        // 允许常见分隔符
+        input = input.replace(/[\s,，:;；\-]/g, "");
+
+        if (!/^[0-9a-fA-F]+$/.test(input)) {
+            throw new Error("HEX 数据包含非法字符，请检查输入。");
+        }
+
+        if (input.length % 2 !== 0) {
+            throw new Error("HEX 数据长度必须为偶数，每个字节需要两个十六进制字符。");
+        }
+
+        const bytes = new Uint8Array(input.length / 2);
+
+        for (let i = 0; i < input.length; i += 2) {
+            bytes[i / 2] = parseInt(input.slice(i, i + 2), 16);
+        }
+
+        return bytes;
+    }
+
+    // CRC-16/MODBUS 标准算法
+    function calculateCRC16(bytes) {
+        let crc = 0xFFFF;
+
+        for (let i = 0; i < bytes.length; i++) {
+            crc ^= bytes[i];
+
+            for (let bit = 0; bit < 8; bit++) {
+                if (crc & 0x0001) {
+                    crc = (crc >>> 1) ^ 0xA001;
+                } else {
+                    crc >>>= 1;
+                }
+            }
+        }
+
+        return crc & 0xFFFF;
+    }
+
+    function formatByte(value) {
+        const result = value.toString(16).padStart(2, "0");
+
+        return $("uppercase").checked
+            ? result.toUpperCase()
+            : result.toLowerCase();
+    }
+
+    function formatBytes(bytes) {
+        const values = Array.from(bytes, formatByte);
+
+        return $("spaces").checked
+            ? values.join(" ")
+            : values.join("");
+    }
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function updateStats() {
+        try {
+            const bytes = parseHex(inputData.value);
+            $("inputByteCount").textContent = bytes.length;
+        } catch (e) {
+            $("inputByteCount").textContent = inputData.value.trim() ? "--" : "0";
+        }
+
+        try {
+            const bytes = parseHex(frameData.value);
+            $("frameByteCount").textContent = bytes.length;
+        } catch (e) {
+            $("frameByteCount").textContent = frameData.value.trim() ? "--" : "0";
+        }
+    }
+
+    function updateCRCDisplay(crc) {
+        const low = crc & 0xFF;
+        const high = (crc >>> 8) & 0xFF;
+
+        $("crcValue").textContent =
+            crc.toString(16).padStart(4, "0").toUpperCase();
+
+        $("crcLow").textContent = formatByte(low);
+        $("crcHigh").textContent = formatByte(high);
+
+        $("orderLow").textContent = formatByte(low);
+        $("orderHigh").textContent = formatByte(high);
+    }
+
+    function renderFrame(data, crc) {
+        const low = crc & 0xFF;
+        const high = (crc >>> 8) & 0xFF;
+
+        const dataText = formatBytes(data);
+        const crcText = formatByte(low) +
+            ($("spaces").checked ? " " : "") +
+            formatByte(high);
+
+        const fullText = [
+            ...Array.from(data, formatByte),
+            formatByte(low),
+            formatByte(high)
+        ];
+
+        lastFrame = $("spaces").checked
+            ? fullText.join(" ")
+            : fullText.join("");
+
+        $("resultFrame").innerHTML =
+            '<span class="frame-data">' +
+            escapeHTML(dataText) +
+            ($("spaces").checked ? " " : "") +
+            '</span><span class="frame-crc">' +
+            escapeHTML(crcText) +
+            '</span>';
+
+        frameData.value = lastFrame;
+
+        updateStats();
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function setCheckStatus(type, message) {
+        const box = $("checkStatus");
+
+        box.classList.remove("invalid", "neutral");
+
+        if (type === "invalid") {
+            box.classList.add("invalid");
+        } else if (type === "neutral") {
+            box.classList.add("neutral");
+        }
+
+        $("checkStatusText").textContent = message;
+    }
+
+    // 计算输入数据 CRC
+    function calculate() {
+        clearError();
+
+        try {
+            const bytes = parseHex(inputData.value);
+            const crc = calculateCRC16(bytes);
+
+            lastCRC = crc;
+
+            updateCRCDisplay(crc);
+            renderFrame(bytes, crc);
+
+            setCheckStatus("neutral", "CRC 已计算，尚未校验接收报文");
+
+        } catch (e) {
+            showError(e.message || "CRC 计算失败。");
+        }
+    }
+
+    // 校验完整报文
+    function verify() {
+        clearError();
+
+        try {
+            const bytes = parseHex(frameData.value);
+
+            if (bytes.length < 3) {
+                throw new Error("完整 Modbus RTU 报文至少需要 1 字节数据和 2 字节 CRC。");
+            }
+
+            const data = bytes.slice(0, bytes.length - 2);
+
+            // Modbus RTU：低字节在前，高字节在后
+            const receivedCRC =
+                bytes[bytes.length - 2] |
+                (bytes[bytes.length - 1] << 8);
+
+            const calculatedCRC = calculateCRC16(data);
+
+            lastCRC = calculatedCRC;
+
+            updateCRCDisplay(calculatedCRC);
+
+            if (receivedCRC === calculatedCRC) {
+
+                setCheckStatus(
+                    "valid",
+                    "校验通过：CRC 正确"
+                );
+
+                renderFrame(data, calculatedCRC);
+
+                inputData.value = formatBytes(data);
+
+            } else {
+
+                setCheckStatus(
+                    "invalid",
+                    "校验失败：接收 CRC 为 0x" +
+                    receivedCRC.toString(16).padStart(4, "0").toUpperCase() +
+                    "，计算 CRC 为 0x" +
+                    calculatedCRC.toString(16).padStart(4, "0").toUpperCase()
+                );
+
+                // 保留原始接收报文，方便分析错误
+            }
+
+            updateStats();
+
+        } catch (e) {
+            showError(e.message || "报文校验失败。");
+        }
+    }
+
+    // 生成完整报文
+    function generateFrame() {
+        calculate();
+    }
+
+    async function copyText(text) {
+        if (!text) {
+            throw new Error("当前没有可复制的数据。");
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+        }
+
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+
+        document.body.appendChild(temp);
+        temp.select();
+
+        const success = document.execCommand("copy");
+        temp.remove();
+
+        if (!success) {
+            throw new Error("复制失败，请手动选择并复制。");
+        }
+    }
+
+    async function copyResult() {
+        clearError();
+
+        if (lastCRC === null) {
+            showError("请先计算 CRC16。");
+            return;
+        }
+
+        const low = lastCRC & 0xFF;
+        const high = (lastCRC >>> 8) & 0xFF;
+
+        const result = [
+            "CRC16: 0x" + lastCRC.toString(16).padStart(4, "0").toUpperCase(),
+            "CRC LOW: 0x" + low.toString(16).padStart(2, "0").toUpperCase(),
+            "CRC HIGH: 0x" + high.toString(16).padStart(2, "0").toUpperCase(),
+            "MODBUS ORDER: " + formatByte(low) + " " + formatByte(high),
+            "FRAME: " + lastFrame
+        ].join("\n");
+
+        try {
+            await copyText(result);
+
+            const button = $("copyBtn");
+            const oldText = button.textContent;
+
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = oldText;
+            }, 1200);
+
+        } catch (e) {
+            showError(e.message || "复制失败。");
+        }
+    }
+
+    async function copyFrame() {
+        clearError();
+
+        try {
+            if (!lastFrame) {
+                throw new Error("请先计算并生成完整报文。");
+            }
+
+            await copyText(lastFrame);
+
+            const button = $("copyFrameBtn");
+            const oldText = button.textContent;
+
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = oldText;
+            }, 1200);
+
+        } catch (e) {
+            showError(e.message || "复制失败。");
+        }
+    }
+
+    function clearAll() {
+        inputData.value = "";
+        frameData.value = "";
+
+        lastCRC = null;
+        lastFrame = "";
+
+        $("crcValue").textContent = "0000";
+        $("crcLow").textContent = "00";
+        $("crcHigh").textContent = "00";
+        $("orderLow").textContent = "00";
+        $("orderHigh").textContent = "00";
+
+        $("resultFrame").textContent = "等待计算...";
+
+        setCheckStatus("neutral", "尚未执行校验");
+
+        clearError();
+        updateStats();
+    }
+
+    function loadPreset(value) {
+        inputData.value = value;
+        frameData.value = "";
+
+        clearError();
+        calculate();
+    }
+
+    $("calculateBtn").addEventListener("click", calculate);
+    $("verifyBtn").addEventListener("click", verify);
+    $("frameBtn").addEventListener("click", generateFrame);
+    $("clearBtn").addEventListener("click", clearAll);
+    $("copyBtn").addEventListener("click", copyResult);
+    $("copyFrameBtn").addEventListener("click", copyFrame);
+
+    inputData.addEventListener("input", () => {
+        lastCRC = null;
+        lastFrame = "";
+
+        clearError();
+        updateStats();
+    });
+
+    frameData.addEventListener("input", () => {
+        clearError();
+        updateStats();
+    });
+
+    $("uppercase").addEventListener("change", () => {
+        if (lastCRC !== null && inputData.value.trim()) {
+            calculate();
+        }
+    });
+
+    $("spaces").addEventListener("change", () => {
+        if (lastCRC !== null && inputData.value.trim()) {
+            calculate();
+        }
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(button => {
+        button.addEventListener("click", () => {
+            loadPreset(button.dataset.preset);
+        });
+    });
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+    updateStats();
+
+})();
+</script>
+
+</body>
+</html>

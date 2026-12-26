@@ -1,0 +1,1329 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="8051 单片机晶振频率与机器周期计算器，支持 1T、6T、12T 内核模式，计算机器周期、定时器时钟和指令执行时间。">
+    <title>8051 晶振频率计算器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .clock-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .clock-panel {
+            min-width: 0;
+        }
+
+        .clock-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .clock-panel-header h3 {
+            margin: 0;
+            color: #e0eafa;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .clock-panel-header span {
+            color: #74849d;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .clock-field {
+            margin-bottom: 20px;
+        }
+
+        .clock-field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #aab9ce;
+            font-size: 12px;
+        }
+
+        .clock-input-group {
+            display: flex;
+            gap: 9px;
+        }
+
+        .clock-input {
+            width: 100%;
+            min-width: 0;
+            padding: 12px 14px;
+            border: 1px solid #293750;
+            border-radius: 7px;
+            outline: none;
+            background: #0b1220;
+            color: #e4edfa;
+            font-family: "Consolas", monospace;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .clock-input:focus {
+            border-color: #6599ed;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .clock-select {
+            min-width: 105px;
+            padding: 10px;
+            border: 1px solid #293750;
+            border-radius: 7px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 12px;
+        }
+
+        .clock-mode-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+        }
+
+        .clock-mode {
+            position: relative;
+        }
+
+        .clock-mode input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .clock-mode label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 82px;
+            margin: 0;
+            padding: 12px 5px;
+            border: 1px solid #293750;
+            border-radius: 8px;
+            background: #0d1625;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .clock-mode label strong {
+            color: #dce8fa;
+            font-family: "Consolas", monospace;
+            font-size: 19px;
+        }
+
+        .clock-mode label span {
+            margin-top: 6px;
+            color: #7587a2;
+            font-size: 10px;
+        }
+
+        .clock-mode input:checked + label {
+            border-color: #6198ec;
+            background: rgba(71,120,195,.13);
+            box-shadow: inset 0 0 0 1px rgba(97,152,236,.12);
+        }
+
+        .clock-mode input:checked + label strong {
+            color: #8dbaff;
+        }
+
+        .clock-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 13px;
+        }
+
+        .clock-preset {
+            padding: 7px 10px;
+            border: 1px solid #28364d;
+            border-radius: 5px;
+            background: #111b2b;
+            color: #9aacc6;
+            font-family: "Consolas", monospace;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .clock-preset:hover {
+            border-color: #6198ec;
+            color: #dceaff;
+        }
+
+        .clock-results {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 11px;
+        }
+
+        .clock-result {
+            min-width: 0;
+            padding: 17px 15px;
+            border: 1px solid #25344b;
+            border-radius: 8px;
+            background: rgba(14,25,42,.75);
+        }
+
+        .clock-result.primary {
+            border-color: rgba(96,151,235,.38);
+            background: linear-gradient(145deg, rgba(46,82,137,.19), rgba(14,25,42,.8));
+        }
+
+        .clock-result-label {
+            color: #8596ae;
+            font-size: 11px;
+        }
+
+        .clock-result-value {
+            margin-top: 12px;
+            color: #e1edff;
+            font-family: "Consolas", monospace;
+            font-size: clamp(17px, 2vw, 23px);
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .clock-result.primary .clock-result-value {
+            color: #8dbaff;
+        }
+
+        .clock-result-unit {
+            margin-top: 5px;
+            color: #70819a;
+            font-size: 10px;
+        }
+
+        .clock-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 17px;
+            padding: 13px 15px;
+            border: 1px solid #24334a;
+            border-radius: 7px;
+            background: rgba(12,21,35,.7);
+        }
+
+        .clock-summary span {
+            color: #8494ab;
+            font-size: 11px;
+        }
+
+        .clock-summary strong {
+            color: #a9caff;
+            font-family: "Consolas", monospace;
+            font-size: 12px;
+        }
+
+        .clock-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 20px;
+        }
+
+        .clock-toolbar .tool-btn {
+            min-width: 110px;
+        }
+
+        .clock-error {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 13px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .clock-error.show {
+            display: block;
+        }
+
+        .clock-table-wrap {
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        .clock-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 440px;
+        }
+
+        .clock-table th,
+        .clock-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #253247;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        .clock-table th {
+            color: #8293ac;
+            background: rgba(17,28,45,.7);
+            font-weight: 500;
+        }
+
+        .clock-table td {
+            color: #bac9dd;
+            font-family: "Consolas", monospace;
+        }
+
+        .clock-table tr.active td {
+            color: #8dbaff;
+            background: rgba(75,125,195,.08);
+        }
+
+        .clock-table td:first-child {
+            font-family: inherit;
+        }
+
+        .clock-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .clock-info-item {
+            padding: 15px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .clock-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .clock-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .clock-faq {
+            margin-top: 34px;
+        }
+
+        .clock-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .clock-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .clock-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .clock-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        @media(max-width:760px) {
+            .clock-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .clock-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:420px) {
+            .clock-results {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .clock-result {
+                padding: 13px 10px;
+            }
+
+            .clock-result-value {
+                font-size: 16px;
+            }
+
+            .clock-mode label strong {
+                font-size: 16px;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg, #0d1523 0%, #080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column > a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: color .2s,transform .2s;
+        }
+
+        .footer-column > a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">单片机工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">单片机工具</a>
+            <span>/</span>
+            <span>晶振频率计算器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">MCU TOOL / 01</div>
+            <h1 class="tool-page-title">8051 晶振频率计算器</h1>
+            <p class="tool-page-description">
+                根据单片机晶振频率和内核时钟模式，计算机器周期、定时器计数周期与时钟参数。
+                支持经典 12T、6T 以及现代 1T 8051 内核，适用于定时器配置、串口通信和嵌入式开发。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">时钟参数配置</div>
+                    <span style="font-size:11px;color:#71819a;">CLOCK CONFIGURATION</span>
+                </div>
+
+                <div class="clock-layout">
+
+                    <div class="clock-panel">
+
+                        <div class="clock-panel-header">
+                            <h3>输入参数</h3>
+                            <span>INPUT</span>
+                        </div>
+
+                        <div class="clock-field">
+                            <label for="frequency">晶振频率</label>
+                            <div class="clock-input-group">
+                                <input
+                                    id="frequency"
+                                    class="clock-input"
+                                    type="number"
+                                    min="0.000001"
+                                    step="any"
+                                    value="11.0592"
+                                    placeholder="输入晶振频率">
+                                <select id="frequencyUnit" class="clock-select">
+                                    <option value="MHz">MHz</option>
+                                    <option value="kHz">kHz</option>
+                                    <option value="Hz">Hz</option>
+                                </select>
+                            </div>
+
+                            <div class="clock-presets">
+                                <button class="clock-preset" data-frequency="11.0592">11.0592 MHz</button>
+                                <button class="clock-preset" data-frequency="12">12 MHz</button>
+                                <button class="clock-preset" data-frequency="22.1184">22.1184 MHz</button>
+                                <button class="clock-preset" data-frequency="24">24 MHz</button>
+                                <button class="clock-preset" data-frequency="33.1776">33.1776 MHz</button>
+                            </div>
+                        </div>
+
+                        <div class="clock-field">
+                            <label>内核时钟模式</label>
+
+                            <div class="clock-mode-grid">
+
+                                <div class="clock-mode">
+                                    <input type="radio" name="clockMode" id="mode12" value="12" checked>
+                                    <label for="mode12">
+                                        <strong>12T</strong>
+                                        <span>经典 8051</span>
+                                    </label>
+                                </div>
+
+                                <div class="clock-mode">
+                                    <input type="radio" name="clockMode" id="mode6" value="6">
+                                    <label for="mode6">
+                                        <strong>6T</strong>
+                                        <span>增强内核</span>
+                                    </label>
+                                </div>
+
+                                <div class="clock-mode">
+                                    <input type="radio" name="clockMode" id="mode1" value="1">
+                                    <label for="mode1">
+                                        <strong>1T</strong>
+                                        <span>高速内核</span>
+                                    </label>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="clock-field">
+                            <label for="timerDivider">定时器时钟分频系数</label>
+                            <select id="timerDivider" class="clock-input">
+                                <option value="1">1T — 每个时钟周期计数</option>
+                                <option value="12" selected>12T — 每 12 个时钟周期计数</option>
+                                <option value="6">6T — 每 6 个时钟周期计数</option>
+                            </select>
+                        </div>
+
+                        <div class="clock-error" id="errorBox"></div>
+
+                        <div class="clock-toolbar">
+                            <button class="tool-btn tool-btn-primary" id="calculateBtn">
+                                重新计算
+                            </button>
+                            <button class="tool-btn" id="resetBtn">
+                                恢复默认
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="clock-panel">
+
+                        <div class="clock-panel-header">
+                            <h3>计算结果</h3>
+                            <span>CALCULATION RESULT</span>
+                        </div>
+
+                        <div class="clock-results">
+
+                            <div class="clock-result primary">
+                                <div class="clock-result-label">机器周期</div>
+                                <div class="clock-result-value" id="machineCycle">1.085 µs</div>
+                                <div class="clock-result-unit">Machine Cycle</div>
+                            </div>
+
+                            <div class="clock-result">
+                                <div class="clock-result-label">定时器计数周期</div>
+                                <div class="clock-result-value" id="timerCycle">1.085 µs</div>
+                                <div class="clock-result-unit">Timer Tick</div>
+                            </div>
+
+                            <div class="clock-result">
+                                <div class="clock-result-label">CPU 时钟频率</div>
+                                <div class="clock-result-value" id="cpuFrequency">11.0592 MHz</div>
+                                <div class="clock-result-unit">CPU Clock</div>
+                            </div>
+
+                            <div class="clock-result">
+                                <div class="clock-result-label">定时器计数频率</div>
+                                <div class="clock-result-value" id="timerFrequency">921.60 kHz</div>
+                                <div class="clock-result-unit">Timer Frequency</div>
+                            </div>
+
+                            <div class="clock-result">
+                                <div class="clock-result-label">每秒机器周期数</div>
+                                <div class="clock-result-value" id="machinePerSecond">921,600</div>
+                                <div class="clock-result-unit">Cycles / Second</div>
+                            </div>
+
+                            <div class="clock-result">
+                                <div class="clock-result-label">每秒定时器计数</div>
+                                <div class="clock-result-value" id="timerPerSecond">921,600</div>
+                                <div class="clock-result-unit">Timer Ticks / Second</div>
+                            </div>
+
+                        </div>
+
+                        <div class="clock-summary">
+                            <span>当前工作模式</span>
+                            <strong id="modeSummary">12T · 11.0592 MHz</strong>
+                        </div>
+
+                        <div class="clock-summary">
+                            <span>单次定时器溢出时间（16 位）</span>
+                            <strong id="overflowTime">71.111 ms</strong>
+                        </div>
+
+                        <div class="clock-toolbar">
+                            <button class="tool-btn tool-btn-primary" id="copyBtn">
+                                复制计算结果
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="clock-table-wrap">
+                    <div class="clock-panel-header">
+                        <h3>不同内核模式对比</h3>
+                        <span>MODE COMPARISON</span>
+                    </div>
+
+                    <table class="clock-table">
+                        <thead>
+                            <tr>
+                                <th>内核模式</th>
+                                <th>机器周期</th>
+                                <th>每秒机器周期数</th>
+                                <th>工作特点</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonBody">
+                            <tr class="active">
+                                <td>12T</td>
+                                <td>1.085 µs</td>
+                                <td>921,600</td>
+                                <td>经典 8051</td>
+                            </tr>
+                            <tr>
+                                <td>6T</td>
+                                <td>542.53 ns</td>
+                                <td>1,843,200</td>
+                                <td>增强型内核</td>
+                            </tr>
+                            <tr>
+                                <td>1T</td>
+                                <td>90.42 ns</td>
+                                <td>11,059,200</td>
+                                <td>高速内核</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="clock-info-grid">
+
+                <div class="clock-info-item">
+                    <strong>机器周期计算</strong>
+                    <p>
+                        机器周期 = 内核时钟分频数 ÷ 晶振频率。
+                        经典 8051 通常采用 12T 模式。
+                    </p>
+                </div>
+
+                <div class="clock-info-item">
+                    <strong>定时器计数</strong>
+                    <p>
+                        定时器计数周期由实际定时器时钟决定。
+                        不同芯片的定时器分频配置可能不同。
+                    </p>
+                </div>
+
+                <div class="clock-info-item">
+                    <strong>本地计算</strong>
+                    <p>
+                        所有计算均在浏览器本地完成。
+                        不上传晶振参数或工程配置。
+                    </p>
+                </div>
+
+            </div>
+
+            <section class="clock-faq">
+
+                <h2>使用说明</h2>
+
+                <div class="clock-faq-item">
+                    <h3>1. 什么是 8051 的机器周期？</h3>
+                    <p>
+                        机器周期是单片机执行内部操作所使用的时钟时间单位。
+                        传统 MCS-51 内核通常采用 12 个振荡周期组成一个机器周期。
+                        例如，使用 11.0592 MHz 晶振时，12T 机器周期约为 1.085 µs。
+                    </p>
+                </div>
+
+                <div class="clock-faq-item">
+                    <h3>2. 1T、6T 和 12T 有什么区别？</h3>
+                    <p>
+                        1T、6T 和 12T 表示一个机器周期对应的振荡时钟周期数。
+                        在相同晶振频率下，1T 内核的机器周期最短。
+                        但这并不意味着所有指令都只需要一个时钟周期，
+                        实际执行时间仍取决于具体 MCU 的指令集和内部实现。
+                    </p>
+                </div>
+
+                <div class="clock-faq-item">
+                    <h3>3. 为什么 8051 常用 11.0592 MHz 晶振？</h3>
+                    <p>
+                        11.0592 MHz 是传统 8051 系统常见的晶振频率。
+                        它能够方便地生成 9600、19200、38400 等常见串口波特率，
+                        因此在传统串口通信设计中应用广泛。
+                    </p>
+                </div>
+
+                <div class="clock-faq-item">
+                    <h3>4. 定时器时钟分频系数应该如何选择？</h3>
+                    <p>
+                        这取决于 MCU 的具体定时器架构。
+                        经典 8051 定时器通常以机器周期作为计数时钟，
+                        但部分增强型 8051 支持独立的 1T、6T 或 12T 定时器模式。
+                        应根据芯片数据手册和定时器配置寄存器确定实际分频系数。
+                    </p>
+                </div>
+
+                <div class="clock-faq-item">
+                    <h3>5. 16 位定时器最大溢出时间如何计算？</h3>
+                    <p>
+                        16 位定时器共有 65536 个计数状态。
+                        最大溢出时间 = 65536 × 定时器计数周期。
+                        如果定时器需要从指定初值开始计数，
+                        则实际计数次数还需要减去初值。
+                    </p>
+                </div>
+
+                <div class="clock-faq-item">
+                    <h3>6. 为什么计算结果可能与实际程序不同？</h3>
+                    <p>
+                        MCU 可能具有独立的 CPU 时钟、定时器时钟和外设时钟。
+                        此外，部分芯片支持时钟倍频、分频、内部 RC 振荡器及特殊定时器模式。
+                        本工具提供基础时钟计算，最终参数应以芯片数据手册为准。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const frequencyInput = $("frequency");
+    const frequencyUnit = $("frequencyUnit");
+    const timerDivider = $("timerDivider");
+    const errorBox = $("errorBox");
+
+    const MODES = {
+        1: "高速内核",
+        6: "增强型内核",
+        12: "经典 8051"
+    };
+
+    let lastResult = null;
+
+    function getMode() {
+        const selected = document.querySelector(
+            'input[name="clockMode"]:checked'
+        );
+
+        return Number(selected.value);
+    }
+
+    function getFrequencyHz() {
+        const value = Number(frequencyInput.value);
+
+        if (!Number.isFinite(value) || value <= 0) {
+            throw new Error("请输入大于 0 的有效晶振频率。");
+        }
+
+        const unit = frequencyUnit.value;
+
+        const multiplier = {
+            Hz: 1,
+            kHz: 1000,
+            MHz: 1000000
+        }[unit];
+
+        const hz = value * multiplier;
+
+        if (!Number.isFinite(hz) || hz <= 0) {
+            throw new Error("晶振频率超出有效计算范围。");
+        }
+
+        return hz;
+    }
+
+    function formatNumber(value, digits = 3) {
+        return value.toLocaleString("en-US", {
+            maximumFractionDigits: digits
+        });
+    }
+
+    function formatTime(seconds) {
+        if (seconds >= 1) {
+            return formatNumber(seconds * 1000, 4) + " ms";
+        }
+
+        if (seconds >= 0.001) {
+            return formatNumber(seconds * 1e6, 4) + " µs";
+        }
+
+        if (seconds >= 1e-6) {
+            return formatNumber(seconds * 1e9, 4) + " ns";
+        }
+
+        return formatNumber(seconds * 1e12, 4) + " ps";
+    }
+
+    function formatFrequency(hz) {
+        if (hz >= 1e9) {
+            return formatNumber(hz / 1e9, 4) + " GHz";
+        }
+
+        if (hz >= 1e6) {
+            return formatNumber(hz / 1e6, 4) + " MHz";
+        }
+
+        if (hz >= 1e3) {
+            return formatNumber(hz / 1e3, 4) + " kHz";
+        }
+
+        return formatNumber(hz, 4) + " Hz";
+    }
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function calculate() {
+        clearError();
+
+        try {
+            const oscillatorHz = getFrequencyHz();
+            const mode = getMode();
+            const divider = Number(timerDivider.value);
+
+            // CPU 机器周期
+            const machineCycleSeconds = mode / oscillatorHz;
+
+            // 定时器计数周期
+            const timerCycleSeconds = divider / oscillatorHz;
+
+            // 机器周期频率
+            const machineFrequency = oscillatorHz / mode;
+
+            // 定时器计数频率
+            const timerFrequency = oscillatorHz / divider;
+
+            // 16 位定时器最大计数时间
+            const overflowSeconds = 65536 / timerFrequency;
+
+            const result = {
+                oscillatorHz,
+                mode,
+                divider,
+                machineCycleSeconds,
+                timerCycleSeconds,
+                machineFrequency,
+                timerFrequency,
+                overflowSeconds
+            };
+
+            $("machineCycle").textContent =
+                formatTime(machineCycleSeconds);
+
+            $("timerCycle").textContent =
+                formatTime(timerCycleSeconds);
+
+            $("cpuFrequency").textContent =
+                formatFrequency(oscillatorHz);
+
+            $("timerFrequency").textContent =
+                formatFrequency(timerFrequency);
+
+            $("machinePerSecond").textContent =
+                formatNumber(machineFrequency, 2);
+
+            $("timerPerSecond").textContent =
+                formatNumber(timerFrequency, 2);
+
+            $("modeSummary").textContent =
+                mode + "T · " + formatFrequency(oscillatorHz);
+
+            $("overflowTime").textContent =
+                formatTime(overflowSeconds);
+
+            updateComparison(oscillatorHz, mode);
+
+            lastResult = result;
+
+        } catch (error) {
+            showError(error.message || "计算失败，请检查输入参数。");
+        }
+    }
+
+    function updateComparison(oscillatorHz, activeMode) {
+        const modes = [12, 6, 1];
+
+        const tbody = $("comparisonBody");
+
+        tbody.innerHTML = "";
+
+        modes.forEach(mode => {
+            const cycle = mode / oscillatorHz;
+            const frequency = oscillatorHz / mode;
+
+            const row = document.createElement("tr");
+
+            if (mode === activeMode) {
+                row.classList.add("active");
+            }
+
+            const values = [
+                mode + "T",
+                formatTime(cycle),
+                formatNumber(frequency, 2),
+                MODES[mode]
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+        });
+    }
+
+    function reset() {
+        frequencyInput.value = "11.0592";
+        frequencyUnit.value = "MHz";
+
+        $("mode12").checked = true;
+        timerDivider.value = "12";
+
+        clearError();
+        calculate();
+    }
+
+    function getResultText() {
+        if (!lastResult) {
+            return "";
+        }
+
+        const r = lastResult;
+
+        return [
+            "51 TOOLS - 8051 晶振频率计算结果",
+            "--------------------------------",
+            "晶振频率：" + formatFrequency(r.oscillatorHz),
+            "CPU 模式：" + r.mode + "T",
+            "定时器分频：" + r.divider + "T",
+            "机器周期：" + formatTime(r.machineCycleSeconds),
+            "定时器计数周期：" + formatTime(r.timerCycleSeconds),
+            "CPU 机器周期频率：" + formatFrequency(r.machineFrequency),
+            "定时器计数频率：" + formatFrequency(r.timerFrequency),
+            "每秒机器周期数：" + formatNumber(r.machineFrequency, 2),
+            "每秒定时器计数：" + formatNumber(r.timerFrequency, 2),
+            "16 位定时器最大溢出时间：" + formatTime(r.overflowSeconds),
+            "--------------------------------",
+            "注：实际参数以 MCU 数据手册及寄存器配置为准。"
+        ].join("\n");
+    }
+
+    async function copyResult() {
+        if (!lastResult) {
+            showError("暂无有效计算结果，请先检查输入参数。");
+            return;
+        }
+
+        const text = getResultText();
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement("textarea");
+
+                textarea.value = text;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                const success = document.execCommand("copy");
+
+                textarea.remove();
+
+                if (!success) {
+                    throw new Error("复制失败，请手动复制。");
+                }
+            }
+
+            const button = $("copyBtn");
+            const original = button.textContent;
+
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = original;
+            }, 1200);
+
+        } catch (error) {
+            showError(error.message || "复制失败。");
+        }
+    }
+
+    // 晶振频率快捷选择
+    document.querySelectorAll("[data-frequency]").forEach(button => {
+        button.addEventListener("click", () => {
+            frequencyInput.value = button.dataset.frequency;
+            frequencyUnit.value = "MHz";
+            calculate();
+        });
+    });
+
+    // 参数改变后自动计算
+    frequencyInput.addEventListener("input", calculate);
+    frequencyUnit.addEventListener("change", calculate);
+    timerDivider.addEventListener("change", calculate);
+
+    document.querySelectorAll('input[name="clockMode"]').forEach(radio => {
+        radio.addEventListener("change", calculate);
+    });
+
+    $("calculateBtn").addEventListener("click", calculate);
+    $("resetBtn").addEventListener("click", reset);
+    $("copyBtn").addEventListener("click", copyResult);
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+    // 初始化
+    calculate();
+
+})();
+</script>
+
+</body>
+</html>

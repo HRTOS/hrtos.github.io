@@ -1,0 +1,1572 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 Intel HEX 固件查看器，支持 8051 单片机 HEX 文件解析、地址查看、Checksum 校验、记录分析及错误定位。">
+    <title>Intel HEX 固件查看器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .hex-upload {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            min-height: 185px;
+            padding: 25px;
+            border: 1px dashed #405779;
+            border-radius: 9px;
+            background: rgba(16,29,48,.45);
+            cursor: pointer;
+            transition: .2s;
+            text-align: center;
+        }
+
+        .hex-upload:hover,
+        .hex-upload.dragover {
+            border-color: #6ea8ff;
+            background: rgba(60,110,180,.10);
+        }
+
+        .hex-upload-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 13px;
+            border: 1px solid #344b6c;
+            border-radius: 12px;
+            background: #14243a;
+            color: #85b6ff;
+            font-size: 23px;
+        }
+
+        .hex-upload strong {
+            color: #dce8fa;
+            font-size: 14px;
+        }
+
+        .hex-upload p {
+            margin: 8px 0 0;
+            color: #7f90a9;
+            font-size: 11px;
+        }
+
+        .hex-upload input {
+            display: none;
+        }
+
+        .hex-file-info {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 13px 15px;
+            border: 1px solid #263750;
+            border-radius: 7px;
+            background: #0c1625;
+        }
+
+        .hex-file-info.show {
+            display: flex;
+        }
+
+        .hex-file-name {
+            color: #cbdcf2;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        .hex-file-size {
+            margin-top: 5px;
+            color: #71829a;
+            font-size: 10px;
+        }
+
+        .hex-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 22px 0;
+        }
+
+        .hex-stat-card {
+            padding: 17px;
+            border: 1px solid #26344a;
+            border-radius: 8px;
+            background: rgba(14,24,39,.8);
+        }
+
+        .hex-stat-label {
+            color: #8191a8;
+            font-size: 11px;
+        }
+
+        .hex-stat-value {
+            margin-top: 9px;
+            color: #e1edff;
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 22px;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .hex-stat-unit {
+            margin-top: 5px;
+            color: #657791;
+            font-size: 10px;
+        }
+
+        .hex-toolbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 20px 0;
+        }
+
+        .hex-toolbar .tool-btn {
+            min-width: 105px;
+        }
+
+        .hex-filter {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0;
+            padding: 13px;
+            border: 1px solid #26344a;
+            border-radius: 7px;
+            background: #0c1523;
+        }
+
+        .hex-filter label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #9eacc1;
+            font-size: 11px;
+        }
+
+        .hex-filter input,
+        .hex-filter select {
+            accent-color: #6ea8ff;
+        }
+
+        .hex-select {
+            padding: 7px 9px;
+            border: 1px solid #293750;
+            border-radius: 5px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 11px;
+        }
+
+        .hex-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #26344a;
+            border-radius: 8px;
+            background: #0a1220;
+        }
+
+        .hex-table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 11px;
+        }
+
+        .hex-table th {
+            padding: 13px 12px;
+            background: #111d2e;
+            color: #8ea4c1;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .hex-table td {
+            padding: 11px 12px;
+            border-top: 1px solid #1d2a3d;
+            color: #aebed4;
+            white-space: nowrap;
+        }
+
+        .hex-table tbody tr {
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .hex-table tbody tr:hover {
+            background: rgba(78,126,190,.10);
+        }
+
+        .hex-table tbody tr.selected {
+            background: rgba(78,126,190,.17);
+        }
+
+        .hex-record-type {
+            color: #8dbaff !important;
+        }
+
+        .hex-check-ok {
+            color: #68c69b !important;
+        }
+
+        .hex-check-error {
+            color: #f08080 !important;
+        }
+
+        .hex-type-badge {
+            display: inline-block;
+            padding: 4px 7px;
+            border: 1px solid #304764;
+            border-radius: 4px;
+            background: rgba(76,124,186,.10);
+            color: #9bc3f7;
+            font-size: 9px;
+        }
+
+        .hex-detail {
+            margin-top: 20px;
+            padding: 18px;
+            border: 1px solid #26344a;
+            border-radius: 8px;
+            background: #0b1422;
+        }
+
+        .hex-detail-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .hex-detail-header h3 {
+            margin: 0;
+            color: #d5e3f8;
+            font-size: 13px;
+        }
+
+        .hex-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .hex-detail-item {
+            padding: 11px;
+            border: 1px solid #202e43;
+            border-radius: 6px;
+            background: #0e1929;
+        }
+
+        .hex-detail-item span {
+            display: block;
+            margin-bottom: 7px;
+            color: #73859e;
+            font-size: 10px;
+        }
+
+        .hex-detail-item strong {
+            color: #b8d3f8;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .hex-data-view {
+            margin-top: 15px;
+        }
+
+        .hex-data-view h4 {
+            margin: 0 0 10px;
+            color: #9aacc4;
+            font-size: 11px;
+        }
+
+        .hex-data-grid {
+            display: grid;
+            grid-template-columns: repeat(16, minmax(0, 1fr));
+            gap: 4px;
+        }
+
+        .hex-byte {
+            padding: 6px 2px;
+            border: 1px solid #24344c;
+            border-radius: 3px;
+            background: #101e30;
+            color: #9fc4ff;
+            font-family: Consolas, monospace;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .hex-ascii {
+            margin-top: 10px;
+            padding: 11px;
+            border-radius: 5px;
+            background: #080e18;
+            color: #a0b2ca;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .hex-error-panel {
+            display: none;
+            margin-top: 18px;
+            padding: 14px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.06);
+        }
+
+        .hex-error-panel.show {
+            display: block;
+        }
+
+        .hex-error-panel h3 {
+            margin: 0 0 10px;
+            color: #ef9292;
+            font-size: 12px;
+        }
+
+        .hex-error-list {
+            max-height: 180px;
+            overflow-y: auto;
+            color: #d19a9a;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.9;
+        }
+
+        .hex-empty {
+            padding: 45px 15px;
+            color: #71819a;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .hex-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+            color: #7d8da4;
+            font-size: 11px;
+        }
+
+        .hex-pagination-controls {
+            display: flex;
+            gap: 7px;
+        }
+
+        .hex-page-btn {
+            padding: 7px 11px;
+            border: 1px solid #293750;
+            border-radius: 5px;
+            background: #111b2c;
+            color: #b3c4dc;
+            cursor: pointer;
+        }
+
+        .hex-page-btn:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        .hex-message {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 13px;
+            border: 1px solid rgba(75,181,139,.2);
+            border-radius: 6px;
+            background: rgba(45,135,101,.07);
+            color: #91c5ac;
+            font-size: 12px;
+        }
+
+        .hex-message.show {
+            display: block;
+        }
+
+        .hex-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .hex-info-item {
+            padding: 15px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .hex-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .hex-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .hex-faq {
+            margin-top: 35px;
+        }
+
+        .hex-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .hex-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .hex-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .hex-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width:760px) {
+            .hex-stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hex-detail-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hex-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hex-data-grid {
+                grid-template-columns: repeat(8, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width:420px) {
+            .hex-stat-card {
+                padding: 12px;
+            }
+
+            .hex-stat-value {
+                font-size: 18px;
+            }
+
+            .hex-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">固件工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">固件工具</a>
+            <span>/</span>
+            <span>Intel HEX 查看器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">FIRMWARE TOOL / 04</div>
+            <h1 class="tool-page-title">Intel HEX 固件查看器</h1>
+            <p class="tool-page-description">
+                在线解析和查看 Intel HEX 固件文件。
+                自动识别记录类型、数据地址和数据长度，检查每条记录的校验和，
+                适用于 8051 单片机固件分析、HEX 文件检查和嵌入式开发。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">固件解析工作区</div>
+                    <span style="font-size:11px;color:#71819a;">INTEL HEX ANALYZER</span>
+                </div>
+
+                <label class="hex-upload" id="uploadArea">
+                    <input type="file" id="fileInput" accept=".hex,.ihx,.eep,.txt">
+                    <span class="hex-upload-icon">↑</span>
+                    <strong>点击选择 HEX 文件，或拖放文件到这里</strong>
+                    <p>支持 Intel HEX 格式 · HEX / IHX / EEP / TXT</p>
+                    <p>文件仅在浏览器本地解析，不会上传服务器</p>
+                </label>
+
+                <div class="hex-file-info" id="fileInfo">
+                    <div>
+                        <div class="hex-file-name" id="fileName">-</div>
+                        <div class="hex-file-size" id="fileSize">-</div>
+                    </div>
+                    <button class="tool-btn" id="removeFileBtn">移除文件</button>
+                </div>
+
+                <div class="hex-stat-grid">
+
+                    <div class="hex-stat-card">
+                        <div class="hex-stat-label">数据总量</div>
+                        <div class="hex-stat-value" id="statBytes">0</div>
+                        <div class="hex-stat-unit">BYTES</div>
+                    </div>
+
+                    <div class="hex-stat-card">
+                        <div class="hex-stat-label">记录数量</div>
+                        <div class="hex-stat-value" id="statRecords">0</div>
+                        <div class="hex-stat-unit">RECORDS</div>
+                    </div>
+
+                    <div class="hex-stat-card">
+                        <div class="hex-stat-label">地址范围</div>
+                        <div class="hex-stat-value" id="statAddress" style="font-size:15px;">-</div>
+                        <div class="hex-stat-unit">ADDRESS RANGE</div>
+                    </div>
+
+                    <div class="hex-stat-card">
+                        <div class="hex-stat-label">校验状态</div>
+                        <div class="hex-stat-value" id="statChecksum" style="font-size:18px;">--</div>
+                        <div class="hex-stat-unit" id="statChecksumInfo">WAITING FOR FILE</div>
+                    </div>
+
+                </div>
+
+                <div class="hex-toolbar">
+                    <button class="tool-btn tool-btn-primary" id="analyzeBtn">
+                        重新解析
+                    </button>
+                    <button class="tool-btn" id="copyRawBtn">
+                        复制原始 HEX
+                    </button>
+                    <button class="tool-btn" id="downloadReportBtn">
+                        导出解析报告
+                    </button>
+                    <button class="tool-btn" id="clearBtn">
+                        清空
+                    </button>
+                </div>
+
+                <div class="hex-filter">
+
+                    <label>
+                        <input type="checkbox" id="onlyErrors">
+                        仅显示错误记录
+                    </label>
+
+                    <label>
+                        <input type="checkbox" id="onlyData">
+                        仅显示数据记录
+                    </label>
+
+                    <label>
+                        记录类型
+                        <select class="hex-select" id="typeFilter">
+                            <option value="all">全部类型</option>
+                            <option value="0">00 - 数据记录</option>
+                            <option value="1">01 - 文件结束</option>
+                            <option value="2">02 - 扩展段地址</option>
+                            <option value="3">03 - 起始段地址</option>
+                            <option value="4">04 - 扩展线性地址</option>
+                            <option value="5">05 - 起始线性地址</option>
+                            <option value="invalid">无效记录</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        每页
+                        <select class="hex-select" id="pageSize">
+                            <option value="25">25 条</option>
+                            <option value="50" selected>50 条</option>
+                            <option value="100">100 条</option>
+                            <option value="200">200 条</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <div class="hex-table-wrap">
+
+                    <table class="hex-table">
+                        <thead>
+                            <tr>
+                                <th>行号</th>
+                                <th>地址</th>
+                                <th>数据长度</th>
+                                <th>记录类型</th>
+                                <th>Checksum</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordTableBody">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="hex-empty">
+                                        请导入 Intel HEX 文件开始解析
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <div class="hex-pagination">
+                    <span id="pageInfo">暂无记录</span>
+
+                    <div class="hex-pagination-controls">
+                        <button class="hex-page-btn" id="prevPage" disabled>
+                            上一页
+                        </button>
+                        <button class="hex-page-btn" id="nextPage" disabled>
+                            下一页
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hex-detail" id="recordDetail">
+
+                    <div class="hex-detail-header">
+                        <h3>记录详细信息</h3>
+                        <span style="color:#6e819c;font-size:10px;">
+                            RECORD INSPECTOR
+                        </span>
+                    </div>
+
+                    <div class="hex-empty">
+                        选择上方记录查看详细信息
+                    </div>
+
+                </div>
+
+                <div class="hex-error-panel" id="errorPanel">
+                    <h3>检测到的问题</h3>
+                    <div class="hex-error-list" id="errorList"></div>
+                </div>
+
+                <div class="hex-message" id="messageBox"></div>
+
+            </div>
+
+            <div class="hex-info-grid">
+
+                <div class="hex-info-item">
+                    <strong>完整记录解析</strong>
+                    <p>
+                        自动识别 Intel HEX 六种标准记录类型，
+                        解析数据长度、地址、记录类型和数据内容。
+                    </p>
+                </div>
+
+                <div class="hex-info-item">
+                    <strong>Checksum 校验</strong>
+                    <p>
+                        根据 Intel HEX 规范计算每条记录的校验和，
+                        检查文件中的数据是否存在校验错误。
+                    </p>
+                </div>
+
+                <div class="hex-info-item">
+                    <strong>固件地址分析</strong>
+                    <p>
+                        支持扩展段地址和扩展线性地址记录，
+                        计算数据记录对应的实际地址。
+                    </p>
+                </div>
+
+            </div>
+
+            <section class="hex-faq">
+
+                <h2>使用说明</h2>
+
+                <div class="hex-faq-item">
+                    <h3>1. 什么是 Intel HEX 文件？</h3>
+                    <p>
+                        Intel HEX 是一种常见的 ASCII 文本格式，
+                        用于描述程序存储器或其他存储区域中的二进制数据。
+                        单片机编译器通常可以生成 HEX 文件，
+                        用于后续程序烧录。
+                    </p>
+                </div>
+
+                <div class="hex-faq-item">
+                    <h3>2. Intel HEX 一条记录包含哪些内容？</h3>
+                    <p>
+                        标准记录通常由冒号、数据长度、地址、记录类型、数据内容和校验和组成。
+                        例如：:10010000214601360121470136007EFE09D2190140。
+                        其中数据长度表示数据字节数，地址表示记录地址，
+                        记录类型用于区分数据、结束和地址扩展等信息。
+                    </p>
+                </div>
+
+                <div class="hex-faq-item">
+                    <h3>3. Checksum 是如何计算的？</h3>
+                    <p>
+                        将记录中的数据长度、地址高低字节、记录类型和所有数据字节相加，
+                        对结果取低 8 位后进行二进制补码运算。
+                        最终使整条记录所有字节之和的低 8 位为 0。
+                    </p>
+                </div>
+
+                <div class="hex-faq-item">
+                    <h3>4. Intel HEX 中的记录类型有哪些？</h3>
+                    <p>
+                        00 表示数据记录，01 表示文件结束记录，
+                        02 表示扩展段地址记录，03 表示起始段地址记录，
+                        04 表示扩展线性地址记录，05 表示起始线性地址记录。
+                    </p>
+                </div>
+
+                <div class="hex-faq-item">
+                    <h3>5. 为什么需要扩展线性地址记录？</h3>
+                    <p>
+                        Intel HEX 的普通数据记录地址字段只有 16 位。
+                        当数据需要描述更大的地址空间时，
+                        可以使用扩展线性地址记录提供高 16 位地址。
+                        最终实际地址由扩展地址和数据记录地址组合得到。
+                    </p>
+                </div>
+
+                <div class="hex-faq-item">
+                    <h3>6. HEX 文件校验通过就一定可以烧录吗？</h3>
+                    <p>
+                        不一定。Checksum 正确只能说明记录通过了对应的校验检查，
+                        不能证明固件适用于当前芯片。
+                        烧录前仍需要确认芯片型号、程序地址范围、
+                        存储器容量和编译目标是否匹配。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const TYPE_NAMES = {
+        0: "数据记录",
+        1: "文件结束",
+        2: "扩展段地址",
+        3: "起始段地址",
+        4: "扩展线性地址",
+        5: "起始线性地址"
+    };
+
+    let rawText = "";
+    let fileName = "";
+    let records = [];
+    let filteredRecords = [];
+    let currentPage = 1;
+    let selectedRecord = null;
+
+    function showMessage(message) {
+        $("messageBox").textContent = message;
+        $("messageBox").classList.add("show");
+
+        clearTimeout(showMessage.timer);
+
+        showMessage.timer = setTimeout(() => {
+            $("messageBox").classList.remove("show");
+        }, 2500);
+    }
+
+    function parseLine(line, lineNumber, state) {
+        const record = {
+            lineNumber,
+            raw: line,
+            valid: false,
+            error: "",
+            length: 0,
+            address: 0,
+            type: -1,
+            data: [],
+            checksum: 0,
+            expectedChecksum: 0,
+            absoluteAddress: null
+        };
+
+        const value = line.trim();
+
+        if (!value) {
+            record.error = "空行";
+            return record;
+        }
+
+        if (value[0] !== ":") {
+            record.error = "记录缺少冒号起始符";
+            return record;
+        }
+
+        const hex = value.slice(1);
+
+        if (!/^[0-9a-fA-F]+$/.test(hex)) {
+            record.error = "包含非法十六进制字符";
+            return record;
+        }
+
+        if (hex.length % 2 !== 0) {
+            record.error = "HEX 数据长度不是偶数";
+            return record;
+        }
+
+        if (hex.length < 10) {
+            record.error = "记录长度不足";
+            return record;
+        }
+
+        const bytes = [];
+
+        for (let i = 0; i < hex.length; i += 2) {
+            bytes.push(parseInt(hex.slice(i, i + 2), 16));
+        }
+
+        record.length = bytes[0];
+        record.address = (bytes[1] << 8) | bytes[2];
+        record.type = bytes[3];
+        record.data = bytes.slice(4, 4 + record.length);
+        record.checksum = bytes[bytes.length - 1];
+
+        if (bytes.length !== record.length + 5) {
+            record.error =
+                "记录长度不匹配：声明 " +
+                record.length +
+                " 字节，实际数据长度 " +
+                (bytes.length - 5) +
+                " 字节";
+
+            return record;
+        }
+
+        if (record.type > 5) {
+            record.error = "未知记录类型";
+            return record;
+        }
+
+        if (record.type !== 0 && record.length !== 0 &&
+            record.type !== 2 && record.type !== 4) {
+            record.error = "该记录类型的数据长度不符合标准";
+            return record;
+        }
+
+        if ((record.type === 2 || record.type === 4) &&
+            record.length !== 2) {
+            record.error = "地址扩展记录的数据长度必须为 2";
+            return record;
+        }
+
+        if ((record.type === 3 || record.type === 5) &&
+            record.length !== 4) {
+            record.error = "起始地址记录的数据长度必须为 4";
+            return record;
+        }
+
+        if (record.address !== 0 &&
+            (record.type === 1 || record.type === 2 ||
+             record.type === 3 || record.type === 4 ||
+             record.type === 5)) {
+            record.error = "该记录类型的地址字段必须为 0000";
+            return record;
+        }
+
+        let sum = 0;
+
+        for (const byte of bytes) {
+            sum = (sum + byte) & 0xFF;
+        }
+
+        record.expectedChecksum = (-(
+            bytes.slice(0, -1).reduce((a, b) => a + b, 0)
+        )) & 0xFF;
+
+        if (sum !== 0) {
+            record.error =
+                "Checksum 错误，期望 0x" +
+                record.expectedChecksum.toString(16)
+                    .padStart(2, "0").toUpperCase();
+
+            return record;
+        }
+
+        record.valid = true;
+
+        if (record.type === 0) {
+            record.absoluteAddress =
+                state.baseAddress + record.address;
+        }
+
+        if (record.type === 2) {
+            state.baseAddress =
+                ((record.data[0] << 8) | record.data[1]) << 4;
+        }
+
+        if (record.type === 4) {
+            state.baseAddress =
+                (((record.data[0] << 8) | record.data[1]) << 16);
+        }
+
+        if (record.type === 1) {
+            state.eofCount++;
+        }
+
+        return record;
+    }
+
+    function analyze() {
+        if (!rawText.trim()) {
+            showMessage("请先选择一个 HEX 文件。");
+            return;
+        }
+
+        records = [];
+
+        const lines = rawText.split(/\r?\n/);
+        const state = {
+            baseAddress: 0,
+            eofCount: 0
+        };
+
+        let totalBytes = 0;
+        let minAddress = Infinity;
+        let maxAddress = -Infinity;
+
+        lines.forEach((line, index) => {
+            if (!line.trim()) return;
+
+            const record = parseLine(line, index + 1, state);
+
+            records.push(record);
+
+            if (record.valid && record.type === 0) {
+                totalBytes += record.data.length;
+
+                if (record.data.length > 0) {
+                    minAddress = Math.min(
+                        minAddress,
+                        record.absoluteAddress
+                    );
+
+                    maxAddress = Math.max(
+                        maxAddress,
+                        record.absoluteAddress + record.data.length - 1
+                    );
+                }
+            }
+        });
+
+        const errors = records.filter(r => !r.valid);
+        const validRecords = records.filter(r => r.valid);
+
+        const eofRecords = records.filter(
+            r => r.valid && r.type === 1
+        );
+
+        const addressText = minAddress === Infinity
+            ? "-"
+            : minAddress.toString(16).toUpperCase().padStart(4, "0") +
+              " - " +
+              maxAddress.toString(16).toUpperCase().padStart(4, "0");
+
+        $("statBytes").textContent = totalBytes.toLocaleString();
+        $("statRecords").textContent = records.length;
+        $("statAddress").textContent = addressText;
+
+        const checksumElement = $("statChecksum");
+
+        if (errors.length === 0 && eofRecords.length === 1) {
+            checksumElement.textContent = "PASS";
+            checksumElement.style.color = "#68c69b";
+            $("statChecksumInfo").textContent =
+                "ALL RECORDS VALID / EOF FOUND";
+        } else {
+            checksumElement.textContent =
+                errors.length > 0 ? "ERROR" : "WARNING";
+
+            checksumElement.style.color = "#f0a16f";
+
+            $("statChecksumInfo").textContent =
+                errors.length + " ERRORS / " +
+                eofRecords.length + " EOF RECORDS";
+        }
+
+        if (eofRecords.length === 0) {
+            errors.push({
+                lineNumber: "-",
+                error: "未发现文件结束记录 EOF"
+            });
+        }
+
+        if (eofRecords.length > 1) {
+            errors.push({
+                lineNumber: "-",
+                error: "发现多个 EOF 记录"
+            });
+        }
+
+        renderErrors(errors);
+        currentPage = 1;
+        selectedRecord = null;
+
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const onlyErrors = $("onlyErrors").checked;
+        const onlyData = $("onlyData").checked;
+        const type = $("typeFilter").value;
+
+        filteredRecords = records.filter(record => {
+
+            if (onlyErrors && record.valid) {
+                return false;
+            }
+
+            if (onlyData && record.type !== 0) {
+                return false;
+            }
+
+            if (type === "invalid" && record.valid) {
+                return false;
+            }
+
+            if (type !== "all" && type !== "invalid" &&
+                record.type !== Number(type)) {
+                return false;
+            }
+
+            return true;
+        });
+
+        currentPage = 1;
+        renderTable();
+    }
+
+    function renderTable() {
+        const tbody = $("recordTableBody");
+
+        const pageSize = Number($("pageSize").value);
+        const total = filteredRecords.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+        currentPage = Math.min(currentPage, totalPages);
+
+        const start = (currentPage - 1) * pageSize;
+        const pageRecords = filteredRecords.slice(
+            start,
+            start + pageSize
+        );
+
+        if (!pageRecords.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        <div class="hex-empty">没有符合条件的记录</div>
+                    </td>
+                </tr>
+            `;
+        } else {
+            tbody.innerHTML = pageRecords.map(record => {
+
+                const address = record.address
+                    .toString(16).toUpperCase().padStart(4, "0");
+
+                const typeName = TYPE_NAMES[record.type] ||
+                    "未知类型";
+
+                const selected = selectedRecord === record
+                    ? "selected"
+                    : "";
+
+                return `
+                    <tr class="${selected}"
+                        data-line="${record.lineNumber}">
+                        <td>${record.lineNumber}</td>
+                        <td>0x${address}</td>
+                        <td>${record.length}</td>
+                        <td class="hex-record-type">
+                            ${record.type.toString(16).toUpperCase().padStart(2, "0")}
+                            <span style="color:#7d8da4;">
+                                ${typeName}
+                            </span>
+                        </td>
+                        <td>0x${record.checksum.toString(16)
+                            .toUpperCase().padStart(2, "0")}</td>
+                        <td class="${record.valid
+                            ? "hex-check-ok"
+                            : "hex-check-error"}">
+                            ${record.valid ? "✓ PASS" : "✕ ERROR"}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            tbody.querySelectorAll("tr[data-line]")
+                .forEach(row => {
+                    row.addEventListener("click", () => {
+                        const record = records.find(
+                            r => r.lineNumber === Number(row.dataset.line)
+                        );
+
+                        selectRecord(record);
+                    });
+                });
+        }
+
+        $("pageInfo").textContent =
+            total === 0
+                ? "暂无记录"
+                : `显示 ${start + 1}-${Math.min(start + pageSize, total)} 条，共 ${total} 条`;
+
+        $("prevPage").disabled = currentPage <= 1;
+        $("nextPage").disabled = currentPage >= totalPages;
+    }
+
+    function selectRecord(record) {
+        selectedRecord = record;
+
+        const detail = $("recordDetail");
+
+        const absoluteAddress = record.absoluteAddress === null
+            ? "-"
+            : "0x" + record.absoluteAddress.toString(16)
+                .toUpperCase().padStart(8, "0");
+
+        const hexData = record.data.map(
+            b => b.toString(16).toUpperCase().padStart(2, "0")
+        );
+
+        const ascii = record.data.map(b =>
+            b >= 32 && b <= 126
+                ? String.fromCharCode(b)
+                : "."
+        ).join("");
+
+        detail.innerHTML = `
+            <div class="hex-detail-header">
+                <h3>记录详细信息</h3>
+                <span style="color:#6e819c;font-size:10px;">
+                    LINE ${record.lineNumber}
+                </span>
+            </div>
+
+            <div class="hex-detail-grid">
+
+                <div class="hex-detail-item">
+                    <span>记录地址</span>
+                    <strong>0x${record.address.toString(16)
+                        .toUpperCase().padStart(4, "0")}</strong>
+                </div>
+
+                <div class="hex-detail-item">
+                    <span>实际数据地址</span>
+                    <strong>${absoluteAddress}</strong>
+                </div>
+
+                <div class="hex-detail-item">
+                    <span>数据长度</span>
+                    <strong>${record.length} Bytes</strong>
+                </div>
+
+                <div class="hex-detail-item">
+                    <span>记录类型</span>
+                    <strong>${record.type.toString(16)
+                        .toUpperCase().padStart(2, "0")} - ${TYPE_NAMES[record.type] || "未知"}</strong>
+                </div>
+
+                <div class="hex-detail-item">
+                    <span>Checksum</span>
+                    <strong>0x${record.checksum.toString(16)
+                        .toUpperCase().padStart(2, "0")}</strong>
+                </div>
+
+                <div class="hex-detail-item">
+                    <span>校验状态</span>
+                    <strong style="color:${record.valid
+                        ? "#68c69b" : "#f08080"}">
+                        ${record.valid ? "PASS" : "ERROR"}
+                    </strong>
+                </div>
+
+            </div>
+
+            ${record.data.length ? `
+                <div class="hex-data-view">
+                    <h4>DATA BYTES</h4>
+
+                    <div class="hex-data-grid">
+                        ${hexData.map(byte =>
+                            `<span class="hex-byte">${byte}</span>`
+                        ).join("")}
+                    </div>
+
+                    <div class="hex-ascii">
+                        ASCII: ${escapeHTML(ascii)}
+                    </div>
+                </div>
+            ` : ""}
+
+            <div class="hex-data-view">
+                <h4>RAW RECORD</h4>
+                <div class="hex-ascii">${escapeHTML(record.raw)}</div>
+            </div>
+
+            ${record.error ? `
+                <div style="margin-top:12px;color:#ed9292;font-size:11px;">
+                    错误信息：${escapeHTML(record.error)}
+                </div>
+            ` : ""}
+        `;
+
+        renderTable();
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function renderErrors(errors) {
+        const panel = $("errorPanel");
+        const list = $("errorList");
+
+        if (!errors.length) {
+            panel.classList.remove("show");
+            return;
+        }
+
+        panel.classList.add("show");
+
+        list.innerHTML = errors.map(error => {
+            return `
+                <div>
+                    [LINE ${error.lineNumber}] ${escapeHTML(error.error)}
+                </div>
+            `;
+        }).join("");
+    }
+
+    async function loadFile(file) {
+        if (!file) return;
+
+        try {
+            if (file.size > 50 * 1024 * 1024) {
+                showMessage("文件过大，请选择小于 50MB 的文件。");
+                return;
+            }
+
+            rawText = await file.text();
+            fileName = file.name;
+
+            $("fileName").textContent = fileName;
+            $("fileSize").textContent =
+                (file.size / 1024).toFixed(2) + " KB";
+
+            $("fileInfo").classList.add("show");
+
+            analyze();
+
+            showMessage("HEX 文件加载完成。");
+
+        } catch (error) {
+            showMessage("文件读取失败，请检查文件。");
+        }
+    }
+
+    function clearAll() {
+        rawText = "";
+        fileName = "";
+        records = [];
+        filteredRecords = [];
+        currentPage = 1;
+        selectedRecord = null;
+
+        $("fileInput").value = "";
+        $("fileInfo").classList.remove("show");
+
+        $("statBytes").textContent = "0";
+        $("statRecords").textContent = "0";
+        $("statAddress").textContent = "-";
+        $("statChecksum").textContent = "--";
+        $("statChecksum").style.color = "#e1edff";
+        $("statChecksumInfo").textContent = "WAITING FOR FILE";
+
+        $("recordTableBody").innerHTML = `
+            <tr>
+                <td colspan="6">
+                    <div class="hex-empty">
+                        请导入 Intel HEX 文件开始解析
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        $("pageInfo").textContent = "暂无记录";
+        $("prevPage").disabled = true;
+        $("nextPage").disabled = true;
+
+        $("recordDetail").innerHTML = `
+            <div class="hex-empty">
+                选择上方记录查看详细信息
+            </div>
+        `;
+
+        $("errorPanel").classList.remove("show");
+        $("messageBox").classList.remove("show");
+    }
+
+    function downloadReport() {
+        if (!records.length) {
+            showMessage("请先加载 HEX 文件。");
+            return;
+        }
+
+        const report = [
+            "51 TOOLS - Intel HEX Analysis Report",
+            "====================================",
+            "File: " + fileName,
+            "Records: " + records.length,
+            "Valid: " + records.filter(r => r.valid).length,
+            "Invalid: " + records.filter(r => !r.valid).length,
+            "",
+            "LINE | ADDRESS | LENGTH | TYPE | CHECKSUM | STATUS",
+            "---------------------------------------------------",
+            ...records.map(r => [
+                r.lineNumber,
+                "0x" + r.address.toString(16).toUpperCase(),
+                r.length,
+                r.type,
+                "0x" + r.checksum.toString(16).toUpperCase(),
+                r.valid ? "PASS" : "ERROR: " + r.error
+            ].join(" | "))
+        ].join("\n");
+
+        downloadText(report, "intel_hex_report.txt");
+    }
+
+    function downloadText(content, name) {
+        const blob = new Blob(
+            ["\uFEFF" + content],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = name;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    $("fileInput").addEventListener("change", event => {
+        loadFile(event.target.files[0]);
+    });
+
+    const uploadArea = $("uploadArea");
+
+    uploadArea.addEventListener("dragover", event => {
+        event.preventDefault();
+        uploadArea.classList.add("dragover");
+    });
+
+    uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("dragover");
+    });
+
+    uploadArea.addEventListener("drop", event => {
+        event.preventDefault();
+        uploadArea.classList.remove("dragover");
+
+        const file = event.dataTransfer.files[0];
+
+        if (file) loadFile(file);
+    });
+
+    $("analyzeBtn").addEventListener("click", analyze);
+
+    $("clearBtn").addEventListener("click", clearAll);
+
+    $("removeFileBtn").addEventListener("click", clearAll);
+
+    $("onlyErrors").addEventListener("change", applyFilters);
+    $("onlyData").addEventListener("change", applyFilters);
+    $("typeFilter").addEventListener("change", applyFilters);
+    $("pageSize").addEventListener("change", applyFilters);
+
+    $("prevPage").addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderTable();
+        }
+    });
+
+    $("nextPage").addEventListener("click", () => {
+        currentPage++;
+        renderTable();
+    });
+
+    $("copyRawBtn").addEventListener("click", async () => {
+        if (!rawText) {
+            showMessage("没有可复制的 HEX 数据。");
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(rawText);
+            showMessage("原始 HEX 数据已复制。");
+        } catch (error) {
+            showMessage("复制失败，请检查浏览器权限。");
+        }
+    });
+
+    $("downloadReportBtn").addEventListener("click", downloadReport);
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+})();
+</script>
+
+</body>
+</html>

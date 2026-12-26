@@ -1,0 +1,1369 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 HEX、DEC、BIN 十六进制、十进制、二进制转换工具，支持批量转换、整数位宽和补零设置，适用于 8051 单片机及嵌入式开发。">
+    <title>HEX / DEC / BIN 进制转换器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .base-layout {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .base-panel {
+            min-width: 0;
+        }
+
+        .base-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .base-panel-header h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary, #e8edf6);
+        }
+
+        .base-panel-header span {
+            font-size: 10px;
+            color: #71819a;
+            letter-spacing: .08em;
+        }
+
+        .base-textarea {
+            width: 100%;
+            min-height: 190px;
+            padding: 15px;
+            resize: vertical;
+            outline: none;
+            border: 1px solid #26334a;
+            border-radius: 9px;
+            background: #0b1220;
+            color: #dce8fa;
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            transition: .2s;
+        }
+
+        .base-textarea:focus {
+            border-color: #578ee5;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .base-textarea::placeholder {
+            color: #53627a;
+        }
+
+        .base-result-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+            color: #74849e;
+            font-size: 11px;
+        }
+
+        .base-result-info strong {
+            color: #9eb8df;
+            font-weight: 500;
+        }
+
+        .base-options {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .base-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #aab7cb;
+            font-size: 12px;
+        }
+
+        .base-option input {
+            accent-color: #6ea8ff;
+        }
+
+        .base-select {
+            min-width: 105px;
+            padding: 8px 10px;
+            border: 1px solid #26334a;
+            border-radius: 6px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 12px;
+        }
+
+        .base-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+            margin: 22px 0;
+        }
+
+        .base-toolbar .tool-btn {
+            min-width: 112px;
+        }
+
+        .base-toolbar .tool-btn-primary {
+            min-width: 145px;
+        }
+
+        .base-toolbar .tool-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .base-error {
+            display: none;
+            margin-top: 14px;
+            padding: 11px 13px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .base-error.show {
+            display: block;
+        }
+
+        .base-presets {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .base-presets-label {
+            margin-right: 3px;
+            color: #71819a;
+            font-size: 11px;
+        }
+
+        .base-preset {
+            padding: 7px 11px;
+            border: 1px solid #27354b;
+            border-radius: 6px;
+            background: #111a29;
+            color: #9eacc2;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .base-preset:hover {
+            border-color: #5b91e4;
+            color: #dceaff;
+        }
+
+        .base-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .base-info-item {
+            padding: 16px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .base-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .base-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .base-reference {
+            margin-top: 24px;
+            overflow: hidden;
+            border: 1px solid #202d42;
+            border-radius: 9px;
+        }
+
+        .base-reference-header {
+            padding: 14px 17px;
+            border-bottom: 1px solid #202d42;
+            background: rgba(17,26,42,.65);
+            color: #d5e3f8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .base-reference table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .base-reference th,
+        .base-reference td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #202b3e;
+            color: #aab7cb;
+            font-size: 12px;
+        }
+
+        .base-reference th {
+            background: rgba(11,18,32,.7);
+            color: #8498b5;
+            font-weight: 600;
+        }
+
+        .base-reference tr:last-child td {
+            border-bottom: none;
+        }
+
+        .base-reference td:first-child {
+            color: #dce8fa;
+            font-weight: 600;
+        }
+
+        .base-faq {
+            margin-top: 35px;
+        }
+
+        .base-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .base-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .base-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .base-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width:900px) {
+            .base-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .base-textarea {
+                min-height: 130px;
+            }
+        }
+
+        @media(max-width:760px) {
+            .base-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:480px) {
+            .base-toolbar .tool-btn {
+                flex: 1;
+                min-width: 95px;
+            }
+
+            .base-options {
+                gap: 12px;
+            }
+
+            .base-reference th,
+            .base-reference td {
+                padding: 10px 8px;
+                font-size: 11px;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg, #0d1523 0%, #080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column > a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .footer-column > a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">代码工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">代码工具</a>
+            <span>/</span>
+            <span>HEX / DEC / BIN 转换器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">CODE TOOL / 03</div>
+            <h1 class="tool-page-title">HEX / DEC / BIN 进制转换器</h1>
+            <p class="tool-page-description">
+                在十六进制、十进制与二进制之间进行快速转换。
+                支持批量数据处理、整数位宽设置和补零，
+                适用于 8051 单片机寄存器配置、数据分析与嵌入式开发。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">进制转换工作区</div>
+                    <span style="font-size:11px;color:#71819a;">LOCAL PROCESSING</span>
+                </div>
+
+                <div class="base-layout">
+
+                    <div class="base-panel">
+                        <div class="base-panel-header">
+                            <h3>HEX / 十六进制</h3>
+                            <span>BASE 16</span>
+                        </div>
+
+                        <textarea
+                            id="hexInput"
+                            class="base-textarea"
+                            spellcheck="false"
+                            placeholder="例如：FF&#10;0x80&#10;A5 3C 01"></textarea>
+
+                        <div class="base-result-info">
+                            <span>数据项：<strong id="hexCount">0</strong></span>
+                            <span>位数：<strong id="hexBits">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="base-panel">
+                        <div class="base-panel-header">
+                            <h3>DEC / 十进制</h3>
+                            <span>BASE 10</span>
+                        </div>
+
+                        <textarea
+                            id="decInput"
+                            class="base-textarea"
+                            spellcheck="false"
+                            placeholder="例如：255&#10;128&#10;165 60 1"></textarea>
+
+                        <div class="base-result-info">
+                            <span>数据项：<strong id="decCount">0</strong></span>
+                            <span>位数：<strong id="decBits">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="base-panel">
+                        <div class="base-panel-header">
+                            <h3>BIN / 二进制</h3>
+                            <span>BASE 2</span>
+                        </div>
+
+                        <textarea
+                            id="binInput"
+                            class="base-textarea"
+                            spellcheck="false"
+                            placeholder="例如：11111111&#10;10000000&#10;10100101"></textarea>
+
+                        <div class="base-result-info">
+                            <span>数据项：<strong id="binCount">0</strong></span>
+                            <span>位数：<strong id="binBits">0</strong></span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="base-error" id="errorBox"></div>
+
+                <div class="base-options">
+
+                    <label class="base-option">
+                        整数位宽
+                        <select id="bitWidth" class="base-select">
+                            <option value="0">自动</option>
+                            <option value="8">8 Bit</option>
+                            <option value="16">16 Bit</option>
+                            <option value="32">32 Bit</option>
+                            <option value="64">64 Bit</option>
+                        </select>
+                    </label>
+
+                    <label class="base-option">
+                        <input type="checkbox" id="signedMode">
+                        有符号整数
+                    </label>
+
+                    <label class="base-option">
+                        <input type="checkbox" id="padZero" checked>
+                        二进制补零
+                    </label>
+
+                    <label class="base-option">
+                        <input type="checkbox" id="uppercase" checked>
+                        HEX 使用大写
+                    </label>
+
+                </div>
+
+                <div class="base-toolbar">
+
+                    <button class="tool-btn tool-btn-primary" id="convertBtn">
+                        开始转换
+                    </button>
+
+                    <button class="tool-btn" id="hexToDecBtn">
+                        HEX → DEC
+                    </button>
+
+                    <button class="tool-btn" id="decToBinBtn">
+                        DEC → BIN
+                    </button>
+
+                    <button class="tool-btn" id="clearBtn">
+                        清空
+                    </button>
+
+                    <button class="tool-btn" id="copyBtn">
+                        复制结果
+                    </button>
+
+                </div>
+
+                <div class="base-presets">
+                    <span class="base-presets-label">快速示例</span>
+                    <button class="base-preset" data-value="255">255 / FF</button>
+                    <button class="base-preset" data-value="128">128 / 80</button>
+                    <button class="base-preset" data-value="165">165 / A5</button>
+                    <button class="base-preset" data-value="65535">65535 / FFFF</button>
+                    <button class="base-preset" data-value="123456789">32 Bit 示例</button>
+                </div>
+
+            </div>
+
+            <div class="base-info-grid">
+
+                <div class="base-info-item">
+                    <strong>三种进制互转</strong>
+                    <p>
+                        支持 HEX、DEC、BIN 三种常用数字进制之间的转换，
+                        可同时处理多组数据。
+                    </p>
+                </div>
+
+                <div class="base-info-item">
+                    <strong>整数位宽控制</strong>
+                    <p>
+                        支持 8、16、32、64 位整数，
+                        可用于分析 MCU 寄存器和变量数据。
+                    </p>
+                </div>
+
+                <div class="base-info-item">
+                    <strong>本地数据处理</strong>
+                    <p>
+                        所有转换均在浏览器本地完成，
+                        无需上传数据，保护工程信息。
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="base-reference">
+
+                <div class="base-reference-header">
+                    常用进制对照表
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>十进制 DEC</th>
+                            <th>十六进制 HEX</th>
+                            <th>二进制 BIN</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>0</td>
+                            <td>00</td>
+                            <td>00000000</td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>01</td>
+                            <td>00000001</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>0A</td>
+                            <td>00001010</td>
+                        </tr>
+                        <tr>
+                            <td>15</td>
+                            <td>0F</td>
+                            <td>00001111</td>
+                        </tr>
+                        <tr>
+                            <td>16</td>
+                            <td>10</td>
+                            <td>00010000</td>
+                        </tr>
+                        <tr>
+                            <td>127</td>
+                            <td>7F</td>
+                            <td>01111111</td>
+                        </tr>
+                        <tr>
+                            <td>128</td>
+                            <td>80</td>
+                            <td>10000000</td>
+                        </tr>
+                        <tr>
+                            <td>255</td>
+                            <td>FF</td>
+                            <td>11111111</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <section class="base-faq">
+
+                <h2>使用说明</h2>
+
+                <div class="base-faq-item">
+                    <h3>1. HEX、DEC 和 BIN 分别代表什么？</h3>
+                    <p>
+                        HEX 是十六进制，使用 0-9 和 A-F 表示；
+                        DEC 是日常使用的十进制；
+                        BIN 是二进制，只使用 0 和 1 表示。
+                        三者可以表示相同的数值。
+                    </p>
+                </div>
+
+                <div class="base-faq-item">
+                    <h3>2. 为什么 255 的十六进制是 FF？</h3>
+                    <p>
+                        十六进制每一位可以表示 0-15。
+                        F 对应十进制 15，因此 FF = 15 × 16 + 15 = 255。
+                        255 的二进制表示为 11111111。
+                    </p>
+                </div>
+
+                <div class="base-faq-item">
+                    <h3>3. 8051 单片机为什么经常使用 HEX？</h3>
+                    <p>
+                        HEX 可以更紧凑地表示二进制数据。
+                        例如 8 位数据 11111111 可以写成 FF，
+                        便于查看寄存器、配置控制位以及分析串口通信数据。
+                    </p>
+                </div>
+
+                <div class="base-faq-item">
+                    <h3>4. 8 Bit、16 Bit 和 32 Bit 有什么区别？</h3>
+                    <p>
+                        位宽决定整数能够表示的数值范围。
+                        8 位无符号整数范围为 0-255，
+                        16 位为 0-65535，
+                        32 位为 0-4294967295。
+                        有符号整数使用最高位表示符号。
+                    </p>
+                </div>
+
+                <div class="base-faq-item">
+                    <h3>5. 批量转换支持什么格式？</h3>
+                    <p>
+                        支持使用空格、换行、逗号、分号分隔多个数字。
+                        例如 HEX 输入 FF 80 01，
+                        可以一次性转换为对应的十进制和二进制数据。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+
+        </div>
+    </div>
+
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const hexInput = $("hexInput");
+    const decInput = $("decInput");
+    const binInput = $("binInput");
+
+    const bitWidth = $("bitWidth");
+    const signedMode = $("signedMode");
+    const padZero = $("padZero");
+    const uppercase = $("uppercase");
+
+    const errorBox = $("errorBox");
+
+    const inputs = {
+        hex: hexInput,
+        dec: decInput,
+        bin: binInput
+    };
+
+    let lastResult = "";
+    let lastSource = "hex";
+
+    const MAX_BITS = 64;
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function getConfig() {
+        return {
+            width: Number(bitWidth.value),
+            signed: signedMode.checked,
+            pad: padZero.checked,
+            uppercase: uppercase.checked
+        };
+    }
+
+    function getLimits(width, signed) {
+        if (!width) {
+            return null;
+        }
+
+        if (signed) {
+            const half = 1n << BigInt(width - 1);
+
+            return {
+                min: -half,
+                max: half - 1n
+            };
+        }
+
+        return {
+            min: 0n,
+            max: (1n << BigInt(width)) - 1n
+        };
+    }
+
+    function parseValue(value, base) {
+        let input = value.trim();
+
+        if (!input) {
+            throw new Error("请输入需要转换的数字。");
+        }
+
+        let sign = 1n;
+
+        if (input.startsWith("-")) {
+            sign = -1n;
+            input = input.slice(1);
+        } else if (input.startsWith("+")) {
+            input = input.slice(1);
+        }
+
+        if (base === 16) {
+            input = input.replace(/^0x/i, "");
+            if (!/^[0-9a-fA-F]+$/.test(input)) {
+                throw new Error("HEX 输入包含非法字符：" + value);
+            }
+        }
+
+        if (base === 2) {
+            input = input.replace(/^0b/i, "");
+            if (!/^[01]+$/.test(input)) {
+                throw new Error("BIN 输入只能包含 0 和 1：" + value);
+            }
+        }
+
+        if (base === 10) {
+            if (!/^\d+$/.test(input)) {
+                throw new Error("DEC 输入必须为有效十进制整数：" + value);
+            }
+        }
+
+        return sign * BigInt(parseIntPlaceholder(input, base));
+    }
+
+    function parseIntPlaceholder(input, base) {
+        return BigInt("0x" + "0".repeat(0) + "0");
+    }
+
+    // 将不同进制的数字精确转换为 BigInt
+    function parseBigInt(input, base) {
+        let value = input.trim();
+        let sign = 1n;
+
+        if (value.startsWith("-")) {
+            sign = -1n;
+            value = value.slice(1);
+        } else if (value.startsWith("+")) {
+            value = value.slice(1);
+        }
+
+        if (base === 16) {
+            value = value.replace(/^0x/i, "");
+
+            if (!/^[0-9a-fA-F]+$/.test(value)) {
+                throw new Error("HEX 输入包含非法字符：" + input);
+            }
+
+            return sign * BigInt("0x" + value);
+        }
+
+        if (base === 2) {
+            value = value.replace(/^0b/i, "");
+
+            if (!/^[01]+$/.test(value)) {
+                throw new Error("BIN 输入只能包含 0 和 1：" + input);
+            }
+
+            return sign * BigInt("0b" + value);
+        }
+
+        if (!/^\d+$/.test(value)) {
+            throw new Error("DEC 输入必须为有效十进制整数：" + input);
+        }
+
+        return sign * BigInt(value);
+    }
+
+    function splitValues(input) {
+        const value = input.trim();
+
+        if (!value) {
+            return [];
+        }
+
+        return value.split(/[\s,，;；]+/).filter(Boolean);
+    }
+
+    function validateValue(value, config) {
+        if (config.width) {
+            const limits = getLimits(config.width, config.signed);
+
+            if (value < limits.min || value > limits.max) {
+                throw new Error(
+                    value.toString() +
+                    " 超出 " + config.width +
+                    " Bit " +
+                    (config.signed ? "有符号" : "无符号") +
+                    "整数范围。"
+                );
+            }
+        } else if (config.signed && value < 0n) {
+            throw new Error("自动位宽模式下不支持负数，请选择固定整数位宽。");
+        }
+
+        return value;
+    }
+
+    function formatHex(value, config) {
+        let result;
+
+        if (value < 0n) {
+            if (!config.width) {
+                throw new Error("负数 HEX 转换需要指定整数位宽。");
+            }
+
+            const mask = (1n << BigInt(config.width)) - 1n;
+            result = (value & mask).toString(16);
+        } else {
+            result = value.toString(16);
+        }
+
+        if (config.width) {
+            const digits = Math.ceil(config.width / 4);
+
+            result = result.padStart(digits, "0");
+        }
+
+        return config.uppercase ? result.toUpperCase() : result.toLowerCase();
+    }
+
+    function formatBin(value, config) {
+        let result;
+
+        if (value < 0n) {
+            if (!config.width) {
+                throw new Error("负数 BIN 转换需要指定整数位宽。");
+            }
+
+            const mask = (1n << BigInt(config.width)) - 1n;
+            result = (value & mask).toString(2);
+        } else {
+            result = value.toString(2);
+        }
+
+        if (config.pad && config.width) {
+            result = result.padStart(config.width, "0");
+        }
+
+        return result;
+    }
+
+    function getInputValues(source) {
+        return splitValues(inputs[source].value);
+    }
+
+    function updateStats() {
+        const names = ["hex", "dec", "bin"];
+
+        names.forEach(name => {
+            const values = splitValues(inputs[name].value);
+
+            $(name + "Count").textContent = values.length;
+
+            const maxBits = values.length
+                ? Math.max(...values.map(v => v.length))
+                : 0;
+
+            $(name + "Bits").textContent = maxBits;
+        });
+    }
+
+    function convert(source) {
+        clearError();
+
+        try {
+            const config = getConfig();
+            const values = getInputValues(source);
+
+            if (!values.length) {
+                throw new Error("请先在 " + source.toUpperCase() + " 输入框中填写数据。");
+            }
+
+            const base = {
+                hex: 16,
+                dec: 10,
+                bin: 2
+            }[source];
+
+            const results = values.map(value => {
+                const number = validateValue(
+                    parseBigInt(value, base),
+                    config
+                );
+
+                return {
+                    hex: formatHex(number, config),
+                    dec: number.toString(10),
+                    bin: formatBin(number, config)
+                };
+            });
+
+            ["hex", "dec", "bin"].forEach(name => {
+                inputs[name].value = results
+                    .map(item => item[name])
+                    .join("\n");
+            });
+
+            lastSource = source;
+            lastResult = results
+                .map(item => item[source])
+                .join("\n");
+
+            updateStats();
+
+        } catch (error) {
+            showError(error.message || "转换失败，请检查输入数据。");
+        }
+    }
+
+    function convertAll() {
+        const source = lastSource;
+
+        if (!inputs[source].value.trim()) {
+            const found = ["hex", "dec", "bin"].find(
+                name => inputs[name].value.trim()
+            );
+
+            if (!found) {
+                showError("请先输入需要转换的数据。");
+                return;
+            }
+
+            convert(found);
+            return;
+        }
+
+        convert(source);
+    }
+
+    function clearAll() {
+        Object.values(inputs).forEach(input => {
+            input.value = "";
+        });
+
+        lastResult = "";
+
+        clearError();
+        updateStats();
+    }
+
+    async function copyResult() {
+        clearError();
+
+        if (!lastResult) {
+            showError("当前没有可复制的转换结果，请先执行转换。");
+            return;
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(lastResult);
+            } else {
+                const temp = document.createElement("textarea");
+                temp.value = lastResult;
+                temp.style.position = "fixed";
+                temp.style.opacity = "0";
+
+                document.body.appendChild(temp);
+                temp.select();
+
+                const success = document.execCommand("copy");
+
+                temp.remove();
+
+                if (!success) {
+                    throw new Error("复制失败，请手动选择并复制。");
+                }
+            }
+
+            const button = $("copyBtn");
+            const original = button.textContent;
+
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = original;
+            }, 1200);
+
+        } catch (error) {
+            showError(error.message || "复制失败。");
+        }
+    }
+
+    function loadPreset(value) {
+        clearAll();
+
+        hexInput.value = BigInt(value).toString(16).toUpperCase();
+        lastSource = "hex";
+
+        convert("hex");
+    }
+
+    // 输入事件
+    Object.entries(inputs).forEach(([name, input]) => {
+        input.addEventListener("input", () => {
+            lastSource = name;
+            lastResult = "";
+
+            clearError();
+            updateStats();
+        });
+
+        input.addEventListener("focus", () => {
+            lastSource = name;
+        });
+    });
+
+    // 按钮事件
+    $("convertBtn").addEventListener("click", convertAll);
+
+    $("hexToDecBtn").addEventListener("click", () => {
+        convert("hex");
+    });
+
+    $("decToBinBtn").addEventListener("click", () => {
+        convert("dec");
+    });
+
+    $("clearBtn").addEventListener("click", clearAll);
+
+    $("copyBtn").addEventListener("click", copyResult);
+
+    // 设置变化后重新转换
+    [bitWidth, signedMode, padZero, uppercase].forEach(element => {
+        element.addEventListener("change", () => {
+            if (inputs[lastSource].value.trim()) {
+                convert(lastSource);
+            }
+        });
+    });
+
+    // 快速示例
+    document.querySelectorAll("[data-value]").forEach(button => {
+        button.addEventListener("click", () => {
+            const value = button.dataset.value;
+
+            if (value === "123456789") {
+                bitWidth.value = "32";
+            }
+
+            loadPreset(value);
+        });
+    });
+
+    // 初始化
+    $("currentYear").textContent = new Date().getFullYear();
+
+    updateStats();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1143 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线位运算计算器，支持 AND、OR、XOR、NOT、左移和右移，提供 8位、16位、32位运算模式，适用于8051单片机开发。">
+    <title>位运算计算器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .bitwise-workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .bitwise-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .bitwise-input-card {
+            padding: 17px;
+            border: 1px solid #26354b;
+            border-radius: 9px;
+            background: #0b1422;
+        }
+
+        .bitwise-input-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 13px;
+        }
+
+        .bitwise-input-heading strong {
+            color: #dce8fa;
+            font-size: 13px;
+        }
+
+        .bitwise-input-heading span {
+            color: #70839e;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .bitwise-input {
+            width: 100%;
+            height: 46px;
+            padding: 0 13px;
+            border: 1px solid #293a53;
+            border-radius: 6px;
+            outline: none;
+            background: #080f1b;
+            color: #e5efff;
+            font-family: Consolas, monospace;
+            font-size: 17px;
+            transition: .2s;
+        }
+
+        .bitwise-input:focus {
+            border-color: #6ea8ff;
+            box-shadow: 0 0 0 3px rgba(110,168,255,.09);
+        }
+
+        .bitwise-input-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            color: #74849b;
+            font-size: 11px;
+        }
+
+        .bitwise-input-meta strong {
+            color: #9cbce9;
+            font-weight: 500;
+        }
+
+        .bitwise-settings {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 22px;
+            padding: 15px 17px;
+            border: 1px solid #26354b;
+            border-radius: 8px;
+            background: rgba(11,20,34,.7);
+        }
+
+        .bitwise-setting {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .bitwise-setting label {
+            color: #8e9eb5;
+            font-size: 12px;
+        }
+
+        .bitwise-select {
+            min-width: 110px;
+            height: 34px;
+            padding: 0 9px;
+            border: 1px solid #2b3b53;
+            border-radius: 5px;
+            outline: none;
+            background: #101b2c;
+            color: #dce8fa;
+            font-size: 12px;
+        }
+
+        .bitwise-operations {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 9px;
+        }
+
+        .bitwise-op {
+            min-height: 64px;
+            padding: 10px 5px;
+            border: 1px solid #293950;
+            border-radius: 7px;
+            background: #111b2b;
+            color: #a9b9d0;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .bitwise-op:hover {
+            border-color: #638fc9;
+            color: #e4efff;
+        }
+
+        .bitwise-op.active {
+            border-color: #6ea8ff;
+            background: rgba(75,126,201,.15);
+            color: #a9ceff;
+            box-shadow: inset 0 0 0 1px rgba(110,168,255,.08);
+        }
+
+        .bitwise-op strong {
+            display: block;
+            margin-bottom: 5px;
+            font-family: Consolas, monospace;
+            font-size: 19px;
+        }
+
+        .bitwise-op span {
+            font-size: 10px;
+        }
+
+        .bitwise-shift-control {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border: 1px solid #293950;
+            border-radius: 7px;
+            background: #0c1524;
+        }
+
+        .bitwise-shift-control.show {
+            display: flex;
+        }
+
+        .bitwise-shift-control label {
+            color: #94a5bd;
+            font-size: 12px;
+        }
+
+        .bitwise-shift-control input {
+            width: 75px;
+            height: 34px;
+            padding: 0 9px;
+            border: 1px solid #2b3b53;
+            border-radius: 5px;
+            outline: none;
+            background: #101b2c;
+            color: #e3edfc;
+        }
+
+        .bitwise-result {
+            padding: 20px;
+            border: 1px solid rgba(110,168,255,.25);
+            border-radius: 9px;
+            background:
+                linear-gradient(135deg, rgba(35,67,111,.18), transparent 70%),
+                #0b1422;
+        }
+
+        .bitwise-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 19px;
+        }
+
+        .bitwise-result-header strong {
+            color: #dce8fa;
+            font-size: 13px;
+        }
+
+        .bitwise-result-header span {
+            color: #7f94b1;
+            font-size: 10px;
+            letter-spacing: .1em;
+        }
+
+        .bitwise-result-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .bitwise-result-value {
+            color: #a9ceff;
+            font-family: Consolas, monospace;
+            font-size: clamp(28px, 5vw, 40px);
+            font-weight: 650;
+            word-break: break-all;
+        }
+
+        .bitwise-result-copy {
+            flex-shrink: 0;
+            padding: 9px 15px;
+            border: 1px solid #456c9e;
+            border-radius: 6px;
+            background: rgba(75,126,201,.12);
+            color: #b6d4ff;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .bitwise-result-copy:hover {
+            background: rgba(75,126,201,.24);
+        }
+
+        .bitwise-formats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 23px;
+        }
+
+        .bitwise-format {
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #25364e;
+            border-radius: 6px;
+            background: rgba(6,13,23,.45);
+        }
+
+        .bitwise-format label {
+            display: block;
+            margin-bottom: 8px;
+            color: #7f91aa;
+            font-size: 10px;
+            letter-spacing: .1em;
+        }
+
+        .bitwise-format strong {
+            display: block;
+            overflow-wrap: anywhere;
+            color: #d3e3f8;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+        }
+
+        .bitwise-section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .bitwise-section-title strong {
+            color: #dce8fa;
+            font-size: 13px;
+        }
+
+        .bitwise-section-title span {
+            color: #72839d;
+            font-size: 10px;
+        }
+
+        .bitwise-visual {
+            padding: 17px;
+            border: 1px solid #26354b;
+            border-radius: 9px;
+            background: #0b1422;
+        }
+
+        .bitwise-visual-row {
+            display: grid;
+            grid-template-columns: 48px 1fr;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .bitwise-visual-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .bitwise-row-label {
+            color: #8598b4;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+        }
+
+        .bitwise-bits {
+            display: grid;
+            grid-template-columns: repeat(var(--bit-count), minmax(0, 1fr));
+            gap: 4px;
+        }
+
+        .bitwise-bit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+            height: 34px;
+            border: 1px solid #293a52;
+            border-radius: 4px;
+            background: #111d2e;
+            color: #8093ae;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .bitwise-bit.one {
+            border-color: rgba(110,168,255,.4);
+            background: rgba(69,119,190,.2);
+            color: #b7d5ff;
+        }
+
+        .bitwise-bit.changed {
+            border-color: rgba(82,189,145,.5);
+            background: rgba(55,150,111,.17);
+            color: #8ce0b8;
+        }
+
+        .bitwise-error {
+            display: none;
+            padding: 11px 14px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 6px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+        }
+
+        .bitwise-error.show {
+            display: block;
+        }
+
+        .bitwise-examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .bitwise-example {
+            padding: 7px 11px;
+            border: 1px solid #2a3a51;
+            border-radius: 5px;
+            background: #111b2b;
+            color: #9cacc2;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .bitwise-example:hover {
+            border-color: #6ea8ff;
+            color: #cfe2ff;
+        }
+
+        .bitwise-faq {
+            margin-top: 35px;
+        }
+
+        .bitwise-faq h2 {
+            margin-bottom: 17px;
+            color: #dce8fa;
+            font-size: 18px;
+        }
+
+        .bitwise-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202d42;
+        }
+
+        .bitwise-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .bitwise-faq-item p {
+            margin: 0;
+            color: #8292aa;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width:760px) {
+            .bitwise-top {
+                grid-template-columns: 1fr;
+            }
+
+            .bitwise-operations {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .bitwise-formats {
+                grid-template-columns: 1fr;
+            }
+
+            .bitwise-settings {
+                gap: 15px;
+            }
+
+            .bitwise-visual {
+                padding: 12px 8px;
+            }
+
+            .bitwise-visual-row {
+                grid-template-columns: 36px 1fr;
+                gap: 6px;
+            }
+
+            .bitwise-bits {
+                gap: 2px;
+            }
+
+            .bitwise-bit {
+                height: 29px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">代码工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">代码工具</a>
+            <span>/</span>
+            <span>位运算计算器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">CODE TOOL / 02</div>
+            <h1 class="tool-page-title">位运算计算器</h1>
+            <p class="tool-page-description">
+                面向嵌入式开发的在线位运算工具。
+                支持 AND、OR、XOR、NOT、移位运算以及 8 / 16 / 32 位整数模式，
+                直观查看寄存器与数据的二进制变化。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">Bitwise Calculator</div>
+                    <span style="color:#73849e;font-size:10px;">LOCAL COMPUTATION</span>
+                </div>
+
+                <div class="bitwise-workspace">
+
+                    <!-- 输入 -->
+                    <div class="bitwise-top">
+
+                        <div class="bitwise-input-card">
+                            <div class="bitwise-input-heading">
+                                <strong>操作数 A</strong>
+                                <span>OPERAND A</span>
+                            </div>
+
+                            <input
+                                id="inputA"
+                                class="bitwise-input"
+                                type="text"
+                                value="0x55"
+                                autocomplete="off"
+                                spellcheck="false">
+
+                            <div class="bitwise-input-meta">
+                                <span>当前值</span>
+                                <strong id="valueA">85</strong>
+                            </div>
+                        </div>
+
+                        <div class="bitwise-input-card">
+                            <div class="bitwise-input-heading">
+                                <strong>操作数 B</strong>
+                                <span>OPERAND B</span>
+                            </div>
+
+                            <input
+                                id="inputB"
+                                class="bitwise-input"
+                                type="text"
+                                value="0x0F"
+                                autocomplete="off"
+                                spellcheck="false">
+
+                            <div class="bitwise-input-meta">
+                                <span>当前值</span>
+                                <strong id="valueB">15</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- 参数 -->
+                    <div class="bitwise-settings">
+
+                        <div class="bitwise-setting">
+                            <label for="bitWidth">数据宽度</label>
+                            <select id="bitWidth" class="bitwise-select">
+                                <option value="8" selected>8 bit</option>
+                                <option value="16">16 bit</option>
+                                <option value="32">32 bit</option>
+                            </select>
+                        </div>
+
+                        <div class="bitwise-setting">
+                            <label for="numberBase">输入进制</label>
+                            <select id="numberBase" class="bitwise-select">
+                                <option value="auto" selected>自动识别</option>
+                                <option value="10">十进制</option>
+                                <option value="16">十六进制</option>
+                                <option value="2">二进制</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- 运算 -->
+                    <div>
+                        <div class="bitwise-section-title">
+                            <strong>选择运算</strong>
+                            <span>OPERATION</span>
+                        </div>
+
+                        <div class="bitwise-operations">
+                            <button class="bitwise-op active" data-op="AND">
+                                <strong>AND</strong>
+                                <span>按位与</span>
+                            </button>
+
+                            <button class="bitwise-op" data-op="OR">
+                                <strong>OR</strong>
+                                <span>按位或</span>
+                            </button>
+
+                            <button class="bitwise-op" data-op="XOR">
+                                <strong>XOR</strong>
+                                <span>按位异或</span>
+                            </button>
+
+                            <button class="bitwise-op" data-op="NOT">
+                                <strong>NOT</strong>
+                                <span>按位取反</span>
+                            </button>
+
+                            <button class="bitwise-op" data-op="SHL">
+                                <strong>SHL</strong>
+                                <span>左移</span>
+                            </button>
+
+                            <button class="bitwise-op" data-op="SHR">
+                                <strong>SHR</strong>
+                                <span>右移</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 移位参数 -->
+                    <div class="bitwise-shift-control" id="shiftControl">
+                        <label for="shiftCount">移位位数</label>
+                        <input id="shiftCount" type="number" min="0" max="31" value="1">
+                        <span style="color:#7588a3;font-size:11px;">
+                            按照当前数据宽度进行移位
+                        </span>
+                    </div>
+
+                    <div class="bitwise-error" id="errorBox"></div>
+
+                    <!-- 结果 -->
+                    <div class="bitwise-result">
+                        <div class="bitwise-result-header">
+                            <strong>运算结果</strong>
+                            <span>RESULT</span>
+                        </div>
+
+                        <div class="bitwise-result-main">
+                            <div class="bitwise-result-value" id="resultHex">
+                                0x05
+                            </div>
+
+                            <button class="bitwise-result-copy" id="copyResult">
+                                复制结果
+                            </button>
+                        </div>
+
+                        <div class="bitwise-formats">
+                            <div class="bitwise-format">
+                                <label>HEXADECIMAL</label>
+                                <strong id="resultHexFormat">0x05</strong>
+                            </div>
+
+                            <div class="bitwise-format">
+                                <label>DECIMAL</label>
+                                <strong id="resultDec">5</strong>
+                            </div>
+
+                            <div class="bitwise-format">
+                                <label>BINARY</label>
+                                <strong id="resultBin">00000101</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 位可视化 -->
+                    <div class="bitwise-visual">
+                        <div class="bitwise-section-title">
+                            <strong>二进制位分布</strong>
+                            <span id="visualWidth">8 BITS</span>
+                        </div>
+
+                        <div class="bitwise-visual-row">
+                            <span class="bitwise-row-label">A</span>
+                            <div class="bitwise-bits" id="bitsA"></div>
+                        </div>
+
+                        <div class="bitwise-visual-row">
+                            <span class="bitwise-row-label">B</span>
+                            <div class="bitwise-bits" id="bitsB"></div>
+                        </div>
+
+                        <div class="bitwise-visual-row">
+                            <span class="bitwise-row-label">OUT</span>
+                            <div class="bitwise-bits" id="bitsResult"></div>
+                        </div>
+                    </div>
+
+                    <!-- 示例 -->
+                    <div>
+                        <div class="bitwise-section-title">
+                            <strong>快速示例</strong>
+                            <span>EXAMPLES</span>
+                        </div>
+
+                        <div class="bitwise-examples">
+                            <button class="bitwise-example" data-a="0x55" data-b="0x0F" data-op="AND">
+                                0x55 AND 0x0F
+                            </button>
+
+                            <button class="bitwise-example" data-a="0xF0" data-b="0x0F" data-op="OR">
+                                0xF0 OR 0x0F
+                            </button>
+
+                            <button class="bitwise-example" data-a="0xAA" data-b="0xFF" data-op="XOR">
+                                0xAA XOR 0xFF
+                            </button>
+
+                            <button class="bitwise-example" data-a="0x55" data-b="0" data-op="NOT">
+                                NOT 0x55
+                            </button>
+
+                            <button class="bitwise-example" data-a="0x01" data-b="0" data-op="SHL">
+                                0x01 左移
+                            </button>
+
+                            <button class="bitwise-example" data-a="0x80" data-b="0" data-op="SHR">
+                                0x80 右移
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 说明 -->
+            <section class="bitwise-faq">
+                <h2>位运算说明</h2>
+
+                <div class="bitwise-faq-item">
+                    <h3>AND —— 按位与</h3>
+                    <p>
+                        两个对应位都为 1 时，结果位才为 1。
+                        常用于提取寄存器中的指定标志位，例如
+                        P1 &amp; 0x0F 可以获取 P1 低四位。
+                    </p>
+                </div>
+
+                <div class="bitwise-faq-item">
+                    <h3>OR —— 按位或</h3>
+                    <p>
+                        两个对应位中至少有一个为 1，结果位就为 1。
+                        常用于设置指定寄存器位，例如 P1 | 0x80。
+                    </p>
+                </div>
+
+                <div class="bitwise-faq-item">
+                    <h3>XOR —— 按位异或</h3>
+                    <p>
+                        两个对应位不同时结果为 1，相同时结果为 0。
+                        常用于翻转指定的寄存器位，例如 P1 ^ 0x01。
+                    </p>
+                </div>
+
+                <div class="bitwise-faq-item">
+                    <h3>NOT —— 按位取反</h3>
+                    <p>
+                        将每一位的 0 和 1 互换。
+                        本工具按照所选的 8、16 或 32 位宽度进行取反，
+                        例如 8 位模式下，~0x55 的结果为 0xAA。
+                    </p>
+                </div>
+
+                <div class="bitwise-faq-item">
+                    <h3>SHL / SHR —— 左移与右移</h3>
+                    <p>
+                        左移会将二进制数据向高位移动，右移则向低位移动。
+                        超出当前数据宽度的位将被丢弃，空出的位补 0。
+                        适合用于掩码构造和寄存器位操作。
+                    </p>
+                </div>
+
+                <div class="bitwise-faq-item">
+                    <h3>为什么需要选择数据宽度？</h3>
+                    <p>
+                        位运算结果与数据宽度有关。
+                        例如 8 位取反和 16 位取反的结果不同。
+                        对于 8051 单片机，常见的 unsigned char 通常为 8 位，
+                        unsigned int 通常为 16 位。
+                    </p>
+                </div>
+            </section>
+
+        </section>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const inputA = $("inputA");
+    const inputB = $("inputB");
+    const bitWidth = $("bitWidth");
+    const numberBase = $("numberBase");
+    const shiftCount = $("shiftCount");
+    const errorBox = $("errorBox");
+
+    let currentOperation = "AND";
+    let currentResult = 0n;
+
+    // 根据位宽生成掩码
+    function getMask(width) {
+        return (1n << BigInt(width)) - 1n;
+    }
+
+    // 输入解析
+    function parseNumber(value) {
+        const text = value.trim();
+
+        if (!text) {
+            throw new Error("请输入有效的数字。");
+        }
+
+        let base = numberBase.value;
+        let numberText = text;
+
+        if (/^[+-]?0x/i.test(numberText)) {
+            base = "16";
+            numberText = numberText.replace(/^([+-]?)0x/i, "$1");
+        } else if (/^[+-]?0b/i.test(numberText)) {
+            base = "2";
+            numberText = numberText.replace(/^([+-]?)0b/i, "$1");
+        } else if (base === "auto") {
+            base = "10";
+        }
+
+        let sign = 1n;
+
+        if (numberText.startsWith("-")) {
+            sign = -1n;
+            numberText = numberText.slice(1);
+        } else if (numberText.startsWith("+")) {
+            numberText = numberText.slice(1);
+        }
+
+        if (!numberText) {
+            throw new Error("请输入有效的数字。");
+        }
+
+        let result;
+
+        if (base === "16") {
+            if (!/^[0-9a-fA-F]+$/.test(numberText)) {
+                throw new Error("十六进制输入只能包含 0-9 和 A-F。");
+            }
+            result = BigInt("0x" + numberText);
+        } else if (base === "2") {
+            if (!/^[01]+$/.test(numberText)) {
+                throw new Error("二进制输入只能包含 0 和 1。");
+            }
+            result = BigInt("0b" + numberText);
+        } else {
+            if (!/^\d+$/.test(numberText)) {
+                throw new Error("十进制输入格式不正确。");
+            }
+            result = BigInt(numberText);
+        }
+
+        return sign * result;
+    }
+
+    function normalize(value, width) {
+        return value & getMask(width);
+    }
+
+    function toBinary(value, width) {
+        return normalize(value, width)
+            .toString(2)
+            .padStart(width, "0");
+    }
+
+    function toHex(value, width) {
+        const digits = width / 4;
+
+        return "0x" + normalize(value, width)
+            .toString(16)
+            .toUpperCase()
+            .padStart(digits, "0");
+    }
+
+    function hideError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    // 二进制位显示
+    function renderBits(container, value, width, changedValue) {
+        const binary = toBinary(value, width);
+        const changed = changedValue === undefined
+            ? null
+            : toBinary(changedValue, width);
+
+        container.style.setProperty("--bit-count", width);
+        container.innerHTML = "";
+
+        for (let i = 0; i < width; i++) {
+            const bit = binary[i];
+            const element = document.createElement("span");
+
+            element.className = "bitwise-bit";
+
+            if (bit === "1") {
+                element.classList.add("one");
+            }
+
+            if (changed && bit !== changed[i]) {
+                element.classList.add("changed");
+            }
+
+            element.textContent = bit;
+            element.title = "Bit " + (width - 1 - i) + ": " + bit;
+
+            container.appendChild(element);
+        }
+    }
+
+    function calculate() {
+        hideError();
+
+        try {
+            const width = Number(bitWidth.value);
+            const mask = getMask(width);
+
+            const aRaw = parseNumber(inputA.value);
+            const bRaw = parseNumber(inputB.value);
+
+            const a = normalize(aRaw, width);
+            const b = normalize(bRaw, width);
+
+            $("valueA").textContent = a.toString(10);
+            $("valueB").textContent = b.toString(10);
+
+            let result = 0n;
+            let shift = 0;
+
+            switch (currentOperation) {
+                case "AND":
+                    result = a & b;
+                    break;
+
+                case "OR":
+                    result = a | b;
+                    break;
+
+                case "XOR":
+                    result = a ^ b;
+                    break;
+
+                case "NOT":
+                    result = (~a) & mask;
+                    break;
+
+                case "SHL":
+                    shift = Number(shiftCount.value);
+                    if (!Number.isInteger(shift) || shift < 0 || shift >= width) {
+                        throw new Error("移位位数必须在 0 到 " + (width - 1) + " 之间。");
+                    }
+                    result = (a << BigInt(shift)) & mask;
+                    break;
+
+                case "SHR":
+                    shift = Number(shiftCount.value);
+                    if (!Number.isInteger(shift) || shift < 0 || shift >= width) {
+                        throw new Error("移位位数必须在 0 到 " + (width - 1) + " 之间。");
+                    }
+                    result = a >> BigInt(shift);
+                    break;
+            }
+
+            result = normalize(result, width);
+            currentResult = result;
+
+            const hex = toHex(result, width);
+            const dec = result.toString(10);
+            const bin = toBinary(result, width);
+
+            $("resultHex").textContent = hex;
+            $("resultHexFormat").textContent = hex;
+            $("resultDec").textContent = dec;
+            $("resultBin").textContent = bin;
+            $("visualWidth").textContent = width + " BITS";
+
+            renderBits($("bitsA"), a, width);
+            renderBits($("bitsB"), b, width);
+            renderBits($("bitsResult"), result, width);
+
+        } catch (error) {
+            showError(error.message || "计算失败。");
+        }
+    }
+
+    function selectOperation(operation) {
+        currentOperation = operation;
+
+        document.querySelectorAll(".bitwise-op").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.op === operation
+            );
+        });
+
+        $("shiftControl").classList.toggle(
+            "show",
+            operation === "SHL" || operation === "SHR"
+        );
+
+        calculate();
+    }
+
+    async function copyResult() {
+        try {
+            const value = toHex(currentResult, Number(bitWidth.value));
+
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(value);
+            } else {
+                const temp = document.createElement("textarea");
+                temp.value = value;
+                document.body.appendChild(temp);
+                temp.select();
+
+                const success = document.execCommand("copy");
+                temp.remove();
+
+                if (!success) {
+                    throw new Error("复制失败，请手动复制。");
+                }
+            }
+
+            const button = $("copyResult");
+            const original = button.textContent;
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = original;
+            }, 1200);
+
+        } catch (error) {
+            showError(error.message || "复制失败。");
+        }
+    }
+
+    // 运算按钮
+    document.querySelectorAll(".bitwise-op").forEach(button => {
+        button.addEventListener("click", () => {
+            selectOperation(button.dataset.op);
+        });
+    });
+
+    // 输入变化
+    [inputA, inputB, bitWidth, numberBase, shiftCount].forEach(element => {
+        element.addEventListener("input", calculate);
+        element.addEventListener("change", calculate);
+    });
+
+    // 快速示例
+    document.querySelectorAll(".bitwise-example").forEach(button => {
+        button.addEventListener("click", () => {
+            inputA.value = button.dataset.a;
+            inputB.value = button.dataset.b;
+            selectOperation(button.dataset.op);
+        });
+    });
+
+    $("copyResult").addEventListener("click", copyResult);
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+    // 初始计算
+    calculate();
+
+})();
+</script>
+
+</body>
+</html>

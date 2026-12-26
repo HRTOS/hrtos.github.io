@@ -1,0 +1,1085 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+
+    <title>全部工具 - 51 TOOLS</title>
+    <meta name="description" content="浏览全部 8051 单片机工程工具，包含代码转换、字模生成、固件处理、定时器计算、串口波特率计算和通信协议分析等实用工具。">
+    <link rel="canonical" href="https://hrtos.com/tools/all.html">
+
+    <style>
+        :root {
+            --bg: #090e18;
+            --bg-soft: #0d1421;
+            --panel: #101a2a;
+            --panel-hover: #142238;
+            --border: rgba(148, 163, 184, .13);
+            --border-hover: rgba(91, 155, 255, .42);
+            --text: #e8eef8;
+            --text-secondary: #9aa9bd;
+            --text-muted: #687991;
+            --blue: #65a5ff;
+            --blue-light: #8bbaff;
+            --green: #62d6ad;
+            --radius: 12px;
+            --max-width: 1180px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 50% -15%, rgba(40, 94, 165, .13), transparent 48%),
+                var(--bg);
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", "Microsoft YaHei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .container {
+            width: min(var(--max-width), calc(100% - 48px));
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+
+        .topbar {
+            height: 68px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(9, 14, 24, .86);
+            backdrop-filter: blur(16px);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .nav {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-mark {
+            width: 31px;
+            height: 31px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: linear-gradient(145deg, #3988ed, #2057a5);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            box-shadow: 0 4px 18px rgba(47, 120, 220, .22);
+        }
+
+        .brand-name {
+            font-size: 15px;
+            font-weight: 750;
+            letter-spacing: .7px;
+        }
+
+        .brand-sub {
+            color: var(--text-muted);
+            font-family: "DM Mono", Consolas, monospace;
+            font-size: 9px;
+            letter-spacing: 1.1px;
+            margin-top: 3px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .nav-links a {
+            transition: color .2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--blue-light);
+        }
+
+        /* Page heading */
+
+        .page-header {
+            padding: 65px 0 38px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--blue);
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 19px;
+            height: 1px;
+            background: var(--blue);
+        }
+
+        h1 {
+            margin: 19px 0 12px;
+            font-size: clamp(32px, 5vw, 46px);
+            line-height: 1.15;
+            letter-spacing: -1.8px;
+            font-weight: 760;
+        }
+
+        h1 span {
+            color: var(--blue);
+        }
+
+        .page-description {
+            max-width: 650px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .page-meta {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            margin-top: 26px;
+            color: var(--text-muted);
+            font-family: Consolas, monospace;
+            font-size: 11px;
+        }
+
+        .page-meta strong {
+            color: #c5d3e6;
+            font-weight: 600;
+        }
+
+        /* Main */
+
+        .main {
+            padding: 36px 0 90px;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 23px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #71849e;
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 45px;
+            outline: none;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: rgba(16, 26, 42, .8);
+            color: var(--text);
+            font-size: 13px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .search-input::placeholder {
+            color: #63738a;
+        }
+
+        .search-input:focus {
+            border-color: rgba(101, 165, 255, .55);
+            box-shadow: 0 0 0 3px rgba(101, 165, 255, .08);
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+            border: 0;
+            background: none;
+            color: var(--text-muted);
+            font-size: 17px;
+        }
+
+        .clear-search.show {
+            display: block;
+        }
+
+        .sort-select {
+            width: 135px;
+            height: 48px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            background: var(--panel);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* Categories */
+
+        .category-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 29px;
+        }
+
+        .category-btn {
+            padding: 9px 15px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            transition: all .2s;
+        }
+
+        .category-btn:hover {
+            border-color: var(--border-hover);
+            color: var(--blue-light);
+        }
+
+        .category-btn.active {
+            border-color: rgba(101, 165, 255, .4);
+            background: rgba(65, 132, 220, .13);
+            color: var(--blue-light);
+        }
+
+        .category-btn .count {
+            margin-left: 7px;
+            color: var(--text-muted);
+            font-family: Consolas, monospace;
+            font-size: 10px;
+        }
+
+        /* Result heading */
+
+        .result-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            color: #dbe6f4;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .result-count {
+            color: var(--text-muted);
+            font-family: Consolas, monospace;
+            font-size: 11px;
+        }
+
+        /* Tool grid */
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .tool-card {
+            position: relative;
+            min-height: 145px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: linear-gradient(145deg, rgba(17, 28, 45, .94), rgba(13, 21, 34, .94));
+            transition: transform .2s, border-color .2s, background .2s;
+            overflow: hidden;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-hover);
+            background: linear-gradient(145deg, #14243a, #101c2e);
+        }
+
+        .tool-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 75px;
+            height: 75px;
+            background: radial-gradient(circle, rgba(74, 143, 235, .08), transparent 70%);
+            pointer-events: none;
+        }
+
+        .tool-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 13px;
+        }
+
+        .tool-icon {
+            width: 37px;
+            height: 37px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(101, 165, 255, .15);
+            border-radius: 9px;
+            background: rgba(69, 132, 214, .09);
+            color: var(--blue-light);
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tool-name {
+            color: #e3ebf6;
+            font-size: 13px;
+            font-weight: 650;
+            line-height: 1.5;
+        }
+
+        .tool-category {
+            margin-top: 3px;
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        .tool-description {
+            flex: 1;
+            color: #8d9db2;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .tool-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 17px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(148, 163, 184, .08);
+        }
+
+        .tool-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tool-tag {
+            padding: 3px 7px;
+            border-radius: 4px;
+            background: rgba(148, 163, 184, .07);
+            color: #8293a9;
+            font-family: Consolas, monospace;
+            font-size: 9px;
+        }
+
+        .tool-arrow {
+            color: #7189a8;
+            font-size: 16px;
+            transition: transform .2s, color .2s;
+        }
+
+        .tool-card:hover .tool-arrow {
+            transform: translateX(3px);
+            color: var(--blue);
+        }
+
+        /* Empty and loading */
+
+        .state-box {
+            grid-column: 1 / -1;
+            padding: 65px 20px;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .state-icon {
+            margin-bottom: 15px;
+            color: #536982;
+            font-size: 28px;
+        }
+
+        .state-title {
+            margin-bottom: 8px;
+            color: #c5d2e2;
+            font-size: 14px;
+        }
+
+        .state-description {
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .reset-btn {
+            margin-top: 18px;
+            padding: 9px 16px;
+            border: 1px solid var(--border-hover);
+            border-radius: 6px;
+            background: rgba(65, 132, 220, .1);
+            color: var(--blue-light);
+            font-size: 12px;
+        }
+
+        /* Footer */
+
+        .footer {
+            border-top: 1px solid var(--border);
+            background: rgba(7, 12, 21, .55);
+        }
+
+        .footer-inner {
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .footer-copy {
+            color: #63738a;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            color: #8192a9;
+            font-size: 11px;
+        }
+
+        .footer-links a:hover {
+            color: var(--blue-light);
+        }
+
+        /* Responsive */
+
+        @media (max-width: 850px) {
+            .tool-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: calc(100% - 32px);
+            }
+
+            .topbar {
+                height: 60px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                font-size: 12px;
+            }
+
+            .page-header {
+                padding: 45px 0 28px;
+            }
+
+            h1 {
+                font-size: 34px;
+            }
+
+            .page-description {
+                font-size: 13px;
+            }
+
+            .page-meta {
+                gap: 14px;
+                flex-wrap: wrap;
+            }
+
+            .main {
+                padding-top: 25px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .sort-select {
+                width: 100%;
+            }
+
+            .category-bar {
+                gap: 7px;
+            }
+
+            .category-btn {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .tool-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .tool-card {
+                min-height: 135px;
+            }
+
+            .footer-inner {
+                padding: 22px 0;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="container nav">
+        <a class="brand" href="index.html">
+            <div class="brand-mark">51</div>
+            <div>
+                <div class="brand-name">51 TOOLS</div>
+                <div class="brand-sub">ENGINEERING TOOLBOX</div>
+            </div>
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html">首页</a>
+            <a href="all.html" class="active">全部工具</a>
+            <a href="https://hrtos.com">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<section class="page-header">
+    <div class="container">
+        <div class="eyebrow">TOOL DIRECTORY / 001</div>
+
+        <h1>全部<span>工程工具</span></h1>
+
+        <p class="page-description">
+            面向 8051 / MCS-51 单片机开发者的在线工程工具集。
+            从数据转换到外设计算，从固件分析到通信协议处理，
+            让日常开发工作更加直接、高效。
+        </p>
+
+        <div class="page-meta">
+            <span>PLATFORM <strong>8051 / MCS-51</strong></span>
+            <span>TOOLS <strong id="meta-count">--</strong></span>
+            <span>ACCESS <strong>WEB BASED</strong></span>
+        </div>
+    </div>
+</section>
+
+<main class="main">
+    <div class="container">
+
+        <div class="toolbar">
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input
+                    type="search"
+                    class="search-input"
+                    id="searchInput"
+                    placeholder="搜索工具名称、功能或关键词..."
+                    autocomplete="off"
+                >
+                <button class="clear-search" id="clearSearch" aria-label="清除搜索">×</button>
+            </div>
+
+            <select class="sort-select" id="sortSelect" aria-label="工具排序">
+                <option value="default">默认排序</option>
+                <option value="name-asc">名称 A - Z</option>
+                <option value="name-desc">名称 Z - A</option>
+            </select>
+        </div>
+
+        <div class="category-bar" id="categoryBar">
+            <button class="category-btn active" data-category="all">
+                全部工具 <span class="count" id="allCount">--</span>
+            </button>
+            <button class="category-btn" data-category="code">代码工具</button>
+            <button class="category-btn" data-category="display">显示工具</button>
+            <button class="category-btn" data-category="firmware">固件工具</button>
+            <button class="category-btn" data-category="mcu">单片机工具</button>
+            <button class="category-btn" data-category="protocol">通信协议</button>
+        </div>
+
+        <div class="result-heading">
+            <div class="result-title" id="resultTitle">全部工具</div>
+            <div class="result-count" id="resultCount">LOADING...</div>
+        </div>
+
+        <div class="tool-grid" id="toolGrid">
+            <div class="state-box">
+                <div class="state-icon">◌</div>
+                <div class="state-title">正在加载工具目录</div>
+                <div class="state-description">正在读取工具数据，请稍候...</div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div class="footer-copy">
+            © 2026 51 TOOLS · ENGINEERING TOOLBOX<br>
+            Tools for 8051 / MCS-51 Development.
+        </div>
+
+        <div class="footer-links">
+            <a href="index.html">首页</a>
+            <a href="https://hrtos.com">HRTOS</a>
+            <a href="https://github.com">GitHub</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+(() => {
+    "use strict";
+
+    const DATA_URL = "assets/data/tools.json";
+
+    const categoryNames = {
+        code: "代码工具",
+        display: "显示工具",
+        firmware: "固件工具",
+        mcu: "单片机工具",
+        protocol: "通信协议"
+    };
+
+    const categoryIcons = {
+        code: "HEX",
+        display: "LCD",
+        firmware: "BIN",
+        mcu: "MCU",
+        protocol: "CRC"
+    };
+
+    const elements = {
+        search: document.getElementById("searchInput"),
+        clear: document.getElementById("clearSearch"),
+        sort: document.getElementById("sortSelect"),
+        grid: document.getElementById("toolGrid"),
+        categoryBar: document.getElementById("categoryBar"),
+        resultTitle: document.getElementById("resultTitle"),
+        resultCount: document.getElementById("resultCount"),
+        metaCount: document.getElementById("meta-count"),
+        allCount: document.getElementById("allCount")
+    };
+
+    let tools = [];
+    let activeCategory = "all";
+
+    // 兼容不同 JSON 字段命名方式
+    function getValue(item, keys, fallback = "") {
+        for (const key of keys) {
+            if (item[key] !== undefined && item[key] !== null && item[key] !== "") {
+                return item[key];
+            }
+        }
+        return fallback;
+    }
+
+    function normalizeTool(item, index) {
+        const url = getValue(item, [
+            "url", "href", "link", "path", "page"
+        ]);
+
+        const name = getValue(item, [
+            "name", "title", "label"
+        ], "未命名工具");
+
+        const description = getValue(item, [
+            "description", "desc", "summary", "intro"
+        ]);
+
+        const category = getValue(item, [
+            "category", "group", "type"
+        ], "code");
+
+        let tags = getValue(item, [
+            "tags", "keywords", "keyWords"
+        ], []);
+
+        if (typeof tags === "string") {
+            tags = tags.split(/[,，、\s]+/).filter(Boolean);
+        }
+
+        if (!Array.isArray(tags)) {
+            tags = [];
+        }
+
+        return {
+            id: getValue(item, ["id"], String(index)),
+            name: String(name),
+            description: String(description),
+            category: String(category).toLowerCase(),
+            url: String(url),
+            tags: tags.map(String),
+            icon: getValue(item, ["icon", "symbol"], categoryIcons[category] || "51"),
+            order: Number(getValue(item, ["order", "sort", "index"], index))
+        };
+    }
+
+    function normalizeData(data) {
+        // 支持数组格式
+        if (Array.isArray(data)) {
+            return data;
+        }
+
+        // 支持 { tools: [...] } 格式
+        if (data && Array.isArray(data.tools)) {
+            return data.tools;
+        }
+
+        // 支持按分类组织的对象格式
+        if (data && typeof data === "object") {
+            const result = [];
+
+            Object.keys(data).forEach(category => {
+                if (!Array.isArray(data[category])) return;
+
+                data[category].forEach(item => {
+                    result.push({
+                        ...item,
+                        category: item.category || category
+                    });
+                });
+            });
+
+            return result;
+        }
+
+        return [];
+    }
+
+    async function loadTools() {
+        try {
+            const response = await fetch(DATA_URL, {
+                cache: "no-cache"
+            });
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            const data = await response.json();
+            const rawTools = normalizeData(data);
+
+            tools = rawTools
+                .map(normalizeTool)
+                .filter(tool => tool.url);
+
+            if (!tools.length) {
+                throw new Error("工具数据为空或缺少 url 字段");
+            }
+
+            // 默认按 JSON 原始顺序排列
+            tools.sort((a, b) => a.order - b.order);
+
+            elements.metaCount.textContent = String(tools.length).padStart(2, "0");
+            elements.allCount.textContent = tools.length;
+
+            updateCategoryCounts();
+            render();
+
+        } catch (error) {
+            console.error("工具目录加载失败：", error);
+
+            elements.grid.innerHTML = `
+                <div class="state-box">
+                    <div class="state-icon">!</div>
+                    <div class="state-title">暂时无法加载工具目录</div>
+                    <div class="state-description">
+                        请检查 assets/data/tools.json 是否存在，<br>
+                        以及 JSON 数据格式是否正确。
+                    </div>
+                    <button class="reset-btn" onclick="location.reload()">
+                        重新加载
+                    </button>
+                </div>
+            `;
+
+            elements.resultCount.textContent = "LOAD ERROR";
+        }
+    }
+
+    function updateCategoryCounts() {
+        document.querySelectorAll(".category-btn").forEach(button => {
+            const category = button.dataset.category;
+
+            if (category === "all") return;
+
+            const count = tools.filter(tool =>
+                tool.category === category
+            ).length;
+
+            button.innerHTML = `
+                ${categoryNames[category] || category}
+                <span class="count">${count}</span>
+            `;
+        });
+    }
+
+    function getFilteredTools() {
+        const keyword = elements.search.value.trim().toLowerCase();
+
+        let result = tools.filter(tool => {
+            const matchesCategory =
+                activeCategory === "all" ||
+                tool.category === activeCategory;
+
+            const searchText = [
+                tool.name,
+                tool.description,
+                tool.category,
+                ...tool.tags
+            ].join(" ").toLowerCase();
+
+            const matchesSearch =
+                !keyword || searchText.includes(keyword);
+
+            return matchesCategory && matchesSearch;
+        });
+
+        const sort = elements.sort.value;
+
+        if (sort === "name-asc") {
+            result.sort((a, b) =>
+                a.name.localeCompare(b.name, "zh-CN")
+            );
+        } else if (sort === "name-desc") {
+            result.sort((a, b) =>
+                b.name.localeCompare(a.name, "zh-CN")
+            );
+        } else {
+            result.sort((a, b) => a.order - b.order);
+        }
+
+        return result;
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function renderCard(tool) {
+        const categoryName =
+            categoryNames[tool.category] || tool.category;
+
+        const tags = tool.tags.slice(0, 3).map(tag => `
+            <span class="tool-tag">${escapeHTML(tag)}</span>
+        `).join("");
+
+        return `
+            <a class="tool-card" href="${escapeHTML(tool.url)}">
+                <div class="tool-top">
+                    <div class="tool-icon">
+                        ${escapeHTML(tool.icon)}
+                    </div>
+
+                    <div>
+                        <div class="tool-name">
+                            ${escapeHTML(tool.name)}
+                        </div>
+                        <div class="tool-category">
+                            ${escapeHTML(categoryName)}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tool-description">
+                    ${escapeHTML(tool.description || "8051 工程开发实用工具。")}
+                </div>
+
+                <div class="tool-bottom">
+                    <div class="tool-tags">
+                        ${tags}
+                    </div>
+                    <span class="tool-arrow">→</span>
+                </div>
+            </a>
+        `;
+    }
+
+    function render() {
+        const result = getFilteredTools();
+
+        elements.resultCount.textContent =
+            `${String(result.length).padStart(2, "0")} / ${tools.length} TOOLS`;
+
+        elements.resultTitle.textContent =
+            activeCategory === "all"
+                ? "全部工具"
+                : categoryNames[activeCategory] || "工具列表";
+
+        elements.clear.classList.toggle(
+            "show",
+            elements.search.value.length > 0
+        );
+
+        if (!result.length) {
+            elements.grid.innerHTML = `
+                <div class="state-box">
+                    <div class="state-icon">⌕</div>
+                    <div class="state-title">没有找到匹配的工具</div>
+                    <div class="state-description">
+                        尝试更换关键词，或者选择其他工具分类。
+                    </div>
+                    <button class="reset-btn" id="resetSearch">
+                        清除筛选条件
+                    </button>
+                </div>
+            `;
+
+            document.getElementById("resetSearch")
+                .addEventListener("click", resetFilters);
+
+            return;
+        }
+
+        elements.grid.innerHTML = result.map(renderCard).join("");
+    }
+
+    function resetFilters() {
+        activeCategory = "all";
+        elements.search.value = "";
+        elements.sort.value = "default";
+
+        document.querySelectorAll(".category-btn").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.category === "all"
+            );
+        });
+
+        render();
+    }
+
+    // 分类切换
+    elements.categoryBar.addEventListener("click", event => {
+        const button = event.target.closest(".category-btn");
+
+        if (!button) return;
+
+        activeCategory = button.dataset.category;
+
+        document.querySelectorAll(".category-btn").forEach(item => {
+            item.classList.toggle("active", item === button);
+        });
+
+        render();
+    });
+
+    // 搜索
+    elements.search.addEventListener("input", render);
+
+    // 清除搜索
+    elements.clear.addEventListener("click", () => {
+        elements.search.value = "";
+        elements.search.focus();
+        render();
+    });
+
+    // 排序
+    elements.sort.addEventListener("change", render);
+
+    // 读取首页传入的搜索参数
+    const params = new URLSearchParams(location.search);
+    const initialQuery = params.get("q");
+
+    if (initialQuery) {
+        elements.search.value = initialQuery;
+    }
+
+    loadTools();
+})();
+</script>
+
+</body>
+</html>

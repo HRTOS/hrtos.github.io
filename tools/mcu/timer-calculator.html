@@ -1,0 +1,1534 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="8051单片机定时器初值计算器，支持定时器模式0、模式1、模式2，兼容12T、6T、1T内核，自动计算TH0、TL0初值及定时误差。">
+    <title>8051 定时器初值计算器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .timer-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .timer-field {
+            margin-bottom: 19px;
+        }
+
+        .timer-field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #aab8cd;
+            font-size: 12px;
+        }
+
+        .timer-input,
+        .timer-select {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1px solid #293750;
+            border-radius: 7px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .timer-input:focus,
+        .timer-select:focus {
+            border-color: #6ea8ff;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .timer-input::placeholder {
+            color: #52627b;
+        }
+
+        .timer-input-group {
+            display: flex;
+            gap: 9px;
+        }
+
+        .timer-input-group .timer-input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .timer-input-group .timer-select {
+            width: 110px;
+            flex-shrink: 0;
+        }
+
+        .timer-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .timer-preset {
+            padding: 6px 10px;
+            border: 1px solid #293750;
+            border-radius: 5px;
+            background: #111a29;
+            color: #9eb0ca;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .timer-preset:hover {
+            border-color: #6ea8ff;
+            color: #dceaff;
+        }
+
+        .timer-radio-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+        }
+
+        .timer-radio {
+            position: relative;
+        }
+
+        .timer-radio input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .timer-radio span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            border: 1px solid #293750;
+            border-radius: 7px;
+            background: #0b1220;
+            color: #91a2bb;
+            font-size: 12px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .timer-radio input:checked + span {
+            border-color: #578ee5;
+            background: rgba(73,126,208,.13);
+            color: #b8d5ff;
+        }
+
+        .timer-radio span:hover {
+            border-color: #577eaf;
+        }
+
+        .timer-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            color: #9cabc1;
+            font-size: 12px;
+        }
+
+        .timer-option input {
+            accent-color: #6ea8ff;
+        }
+
+        .timer-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .timer-action-row .tool-btn {
+            min-width: 120px;
+        }
+
+        .timer-result {
+            margin-top: 22px;
+        }
+
+        .timer-result-main {
+            padding: 21px;
+            border: 1px solid rgba(95,151,230,.25);
+            border-radius: 9px;
+            background: linear-gradient(135deg, rgba(39,83,144,.17), rgba(15,27,45,.6));
+        }
+
+        .timer-result-label {
+            color: #8298b8;
+            font-size: 11px;
+            letter-spacing: .12em;
+        }
+
+        .timer-result-value {
+            margin-top: 10px;
+            color: #c5ddff;
+            font-family: "Cascadia Code", Consolas, monospace;
+            font-size: 30px;
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .timer-result-unit {
+            margin-left: 7px;
+            color: #8ca6cb;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .timer-result-sub {
+            margin-top: 10px;
+            color: #8292aa;
+            font-size: 11px;
+        }
+
+        .timer-result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 13px;
+        }
+
+        .timer-result-card {
+            padding: 15px;
+            border: 1px solid #26354b;
+            border-radius: 7px;
+            background: rgba(13,22,36,.7);
+        }
+
+        .timer-result-card span {
+            display: block;
+            margin-bottom: 9px;
+            color: #7f91ab;
+            font-size: 11px;
+        }
+
+        .timer-result-card strong {
+            color: #d4e4fa;
+            font-family: Consolas, monospace;
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .timer-registers {
+            margin-top: 15px;
+            padding: 17px;
+            border: 1px solid #27364d;
+            border-radius: 8px;
+            background: #0a1220;
+        }
+
+        .timer-registers-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            color: #a9bad3;
+            font-size: 12px;
+        }
+
+        .timer-register-row {
+            display: grid;
+            grid-template-columns: 75px 1fr;
+            gap: 12px;
+            align-items: center;
+            margin-top: 11px;
+        }
+
+        .timer-register-name {
+            color: #8092ad;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+        }
+
+        .timer-register-value {
+            padding: 10px 12px;
+            border: 1px solid #30435e;
+            border-radius: 5px;
+            background: #101c2e;
+            color: #9fc6ff;
+            font-family: Consolas, monospace;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .timer-register-note {
+            margin-top: 12px;
+            color: #6e819c;
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .timer-error {
+            display: none;
+            margin-top: 15px;
+            padding: 11px 13px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .timer-error.show {
+            display: block;
+        }
+
+        .timer-code {
+            position: relative;
+            margin-top: 18px;
+            padding: 17px;
+            border: 1px solid #26354b;
+            border-radius: 8px;
+            background: #090f1b;
+        }
+
+        .timer-code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 13px;
+            color: #9aabc3;
+            font-size: 11px;
+        }
+
+        .timer-code pre {
+            margin: 0;
+            overflow-x: auto;
+            color: #a9c8f4;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.9;
+            white-space: pre;
+        }
+
+        .timer-copy-btn {
+            padding: 6px 10px;
+            border: 1px solid #30435e;
+            border-radius: 5px;
+            background: #142238;
+            color: #a9c8f4;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .timer-copy-btn:hover {
+            border-color: #6ea8ff;
+            color: #fff;
+        }
+
+        .timer-table-wrap {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .timer-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+            font-size: 12px;
+        }
+
+        .timer-table th,
+        .timer-table td {
+            padding: 12px;
+            border-bottom: 1px solid #26344a;
+            text-align: left;
+        }
+
+        .timer-table th {
+            background: #111c2d;
+            color: #9db0cb;
+            font-weight: 600;
+        }
+
+        .timer-table td {
+            color: #91a1b8;
+        }
+
+        .timer-table td strong {
+            color: #c9dcf8;
+            font-family: Consolas, monospace;
+        }
+
+        .timer-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .timer-info-item {
+            padding: 15px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .timer-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .timer-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .timer-faq {
+            margin-top: 34px;
+        }
+
+        .timer-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .timer-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .timer-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .timer-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        @media(max-width:760px) {
+            .timer-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-result-value {
+                font-size: 24px;
+            }
+        }
+
+        @media(max-width:480px) {
+            .timer-radio-group {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-result-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .timer-action-row .tool-btn {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg, #0d1523 0%, #080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column > a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .footer-column > a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">单片机工具</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">单片机工具</a>
+            <span>/</span>
+            <span>定时器初值计算器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">MCU TOOL / 02</div>
+            <h1 class="tool-page-title">8051 定时器初值计算器</h1>
+            <p class="tool-page-description">
+                根据晶振频率、定时器工作模式和目标定时时间，
+                自动计算 8051 定时器初值、TH0 / TL0 寄存器值及实际定时误差。
+                支持经典 12T、6T 和 1T 内核。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">定时器配置</div>
+                    <span style="font-size:11px;color:#71819a;">TIMER CONFIGURATION</span>
+                </div>
+
+                <div class="timer-layout">
+
+                    <div>
+
+                        <div class="timer-field">
+                            <label for="frequency">晶振频率</label>
+                            <div class="timer-input-group">
+                                <input type="number" id="frequency" class="timer-input"
+                                    value="11.0592" min="0.001" step="any"
+                                    placeholder="输入晶振频率">
+                                <select id="frequencyUnit" class="timer-select">
+                                    <option value="MHz">MHz</option>
+                                    <option value="kHz">kHz</option>
+                                    <option value="Hz">Hz</option>
+                                </select>
+                            </div>
+
+                            <div class="timer-presets">
+                                <button class="timer-preset" data-frequency="11.0592">11.0592 MHz</button>
+                                <button class="timer-preset" data-frequency="12">12 MHz</button>
+                                <button class="timer-preset" data-frequency="22.1184">22.1184 MHz</button>
+                                <button class="timer-preset" data-frequency="24">24 MHz</button>
+                            </div>
+                        </div>
+
+                        <div class="timer-field">
+                            <label>内核工作模式</label>
+                            <div class="timer-radio-group">
+                                <label class="timer-radio">
+                                    <input type="radio" name="coreMode" value="12" checked>
+                                    <span>12T</span>
+                                </label>
+                                <label class="timer-radio">
+                                    <input type="radio" name="coreMode" value="6">
+                                    <span>6T</span>
+                                </label>
+                                <label class="timer-radio">
+                                    <input type="radio" name="coreMode" value="1">
+                                    <span>1T</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="timer-field">
+                            <label for="timerSelect">定时器选择</label>
+                            <select id="timerSelect" class="timer-select">
+                                <option value="0">Timer0（定时器 0）</option>
+                                <option value="1">Timer1（定时器 1）</option>
+                            </select>
+                        </div>
+
+                        <div class="timer-field">
+                            <label>定时器工作模式</label>
+                            <div class="timer-radio-group">
+                                <label class="timer-radio">
+                                    <input type="radio" name="timerMode" value="0">
+                                    <span>模式 0 / 13位</span>
+                                </label>
+                                <label class="timer-radio">
+                                    <input type="radio" name="timerMode" value="1" checked>
+                                    <span>模式 1 / 16位</span>
+                                </label>
+                                <label class="timer-radio">
+                                    <input type="radio" name="timerMode" value="2">
+                                    <span>模式 2 / 8位</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="timer-field">
+                            <label for="targetTime">目标定时时间</label>
+                            <div class="timer-input-group">
+                                <input type="number" id="targetTime" class="timer-input"
+                                    value="1000" min="0.000001" step="any">
+                                <select id="timeUnit" class="timer-select">
+                                    <option value="us">微秒 (μs)</option>
+                                    <option value="ms" selected>毫秒 (ms)</option>
+                                    <option value="s">秒 (s)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="timer-option">
+                            <input type="checkbox" id="autoCalculate" checked>
+                            <label for="autoCalculate">修改参数时自动计算</label>
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <div class="timer-registers" style="margin-top:0">
+                            <div class="timer-registers-header">
+                                <strong>定时器参数说明</strong>
+                                <span>8051 TIMER</span>
+                            </div>
+
+                            <div class="timer-register-note" id="modeDescription">
+                                模式 1：16 位定时器，由 TH0 和 TL0 组成。
+                                计数范围为 0～65535，溢出后产生 TF0 标志。
+                            </div>
+
+                            <div class="timer-table-wrap">
+                                <table class="timer-table">
+                                    <thead>
+                                        <tr>
+                                            <th>模式</th>
+                                            <th>位数</th>
+                                            <th>最大计数</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>模式 0</td>
+                                            <td>13 位</td>
+                                            <td>8192</td>
+                                        </tr>
+                                        <tr>
+                                            <td>模式 1</td>
+                                            <td>16 位</td>
+                                            <td>65536</td>
+                                        </tr>
+                                        <tr>
+                                            <td>模式 2</td>
+                                            <td>8 位</td>
+                                            <td>256</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="timer-register-note">
+                                注意：本工具按照经典 MCS-51 定时器结构计算。
+                                特殊增强型 8051 的定时器时钟分频及寄存器配置
+                                可能存在差异，请以芯片数据手册为准。
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="timer-error" id="errorBox"></div>
+
+                <div class="timer-action-row">
+                    <button class="tool-btn tool-btn-primary" id="calculateBtn">
+                        计算定时器初值
+                    </button>
+                    <button class="tool-btn" id="resetBtn">
+                        恢复默认
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="timer-result" id="resultSection">
+
+                <div class="tool-panel">
+
+                    <div class="tool-panel-header">
+                        <div class="tool-panel-title">计算结果</div>
+                        <span style="font-size:11px;color:#71819a;">CALCULATION RESULT</span>
+                    </div>
+
+                    <div class="timer-result-main">
+                        <div class="timer-result-label">ACTUAL TIMER PERIOD</div>
+                        <div class="timer-result-value">
+                            <span id="actualTime">--</span>
+                            <span class="timer-result-unit" id="actualUnit">ms</span>
+                        </div>
+                        <div class="timer-result-sub">
+                            目标时间：<strong id="targetDisplay">--</strong>
+                        </div>
+                    </div>
+
+                    <div class="timer-result-grid">
+                        <div class="timer-result-card">
+                            <span>定时器计数值</span>
+                            <strong id="countValue">--</strong>
+                        </div>
+                        <div class="timer-result-card">
+                            <span>定时误差</span>
+                            <strong id="errorValue">--</strong>
+                        </div>
+                        <div class="timer-result-card">
+                            <span>机器周期</span>
+                            <strong id="machineCycle">--</strong>
+                        </div>
+                        <div class="timer-result-card">
+                            <span>定时器频率</span>
+                            <strong id="timerFrequency">--</strong>
+                        </div>
+                    </div>
+
+                    <div class="timer-registers">
+                        <div class="timer-registers-header">
+                            <strong>寄存器初值</strong>
+                            <span>HEX / REGISTER</span>
+                        </div>
+
+                        <div class="timer-register-row">
+                            <span class="timer-register-name" id="thName">TH0</span>
+                            <div class="timer-register-value" id="thValue">0xFC</div>
+                        </div>
+
+                        <div class="timer-register-row">
+                            <span class="timer-register-name" id="tlName">TL0</span>
+                            <div class="timer-register-value" id="tlValue">0x18</div>
+                        </div>
+
+                        <div class="timer-register-note" id="registerNote">
+                            将上述初值写入对应定时器寄存器，即可获得计算出的定时周期。
+                        </div>
+                    </div>
+
+                    <div class="timer-code">
+                        <div class="timer-code-header">
+                            <span>KEIL C51 CODE</span>
+                            <button class="timer-copy-btn" id="copyCodeBtn">复制代码</button>
+                        </div>
+                        <pre id="codeOutput">// 点击计算后生成 C51 代码</pre>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="timer-info-grid">
+                <div class="timer-info-item">
+                    <strong>多种定时器模式</strong>
+                    <p>支持 13 位、16 位和 8 位自动重装载模式，适用于经典 8051 定时器。</p>
+                </div>
+
+                <div class="timer-info-item">
+                    <strong>多种内核时钟</strong>
+                    <p>支持 12T、6T 和 1T 工作模式，可用于不同架构的增强型 51 单片机。</p>
+                </div>
+
+                <div class="timer-info-item">
+                    <strong>自动代码生成</strong>
+                    <p>计算完成后自动生成 Keil C51 寄存器赋值代码，方便直接用于工程。</p>
+                </div>
+            </div>
+
+            <section class="timer-faq">
+                <h2>使用说明</h2>
+
+                <div class="timer-faq-item">
+                    <h3>1. 8051 定时器的机器周期如何计算？</h3>
+                    <p>
+                        经典 8051 使用 12 个振荡周期作为一个机器周期。
+                        例如晶振频率为 12MHz 时，机器周期为 1μs。
+                        对于 1T 内核，通常一个振荡周期就是一个机器周期。
+                        但部分增强型 MCU 允许独立配置定时器时钟分频，
+                        具体应以芯片手册为准。
+                    </p>
+                </div>
+
+                <div class="timer-faq-item">
+                    <h3>2. 定时器模式 0、模式 1 和模式 2 有什么区别？</h3>
+                    <p>
+                        模式 0 是 13 位定时器，模式 1 是 16 位定时器，
+                        模式 2 是 8 位自动重装载定时器。
+                        模式 1 具有较大的计数范围，模式 2 则适合产生
+                        周期稳定的重复定时中断。
+                    </p>
+                </div>
+
+                <div class="timer-faq-item">
+                    <h3>3. 为什么计算结果和实际测量存在误差？</h3>
+                    <p>
+                        定时器只能以整数个计数周期运行。
+                        目标时间无法被机器周期整除时，需要进行取整，
+                        因此实际定时时间可能与目标值略有差异。
+                        此外，中断响应、代码执行和晶振误差也会影响实际时间。
+                    </p>
+                </div>
+
+                <div class="timer-faq-item">
+                    <h3>4. 模式 2 的定时器初值如何计算？</h3>
+                    <p>
+                        模式 2 使用 8 位自动重装载机制。
+                        TLx 从初值开始递增至 255，溢出后自动将 THx
+                        的值重新装入 TLx。单次计数周期为
+                        256 - THx。由于初值只能是整数，较长定时
+                        通常需要通过多次溢出或软件计数实现。
+                    </p>
+                </div>
+
+                <div class="timer-faq-item">
+                    <h3>5. 可以直接将生成的代码用于所有 8051 芯片吗？</h3>
+                    <p>
+                        生成代码使用经典 8051 的 TH0、TL0、TMOD、TR0 等寄存器名称。
+                        不同厂商的增强型 8051 可能具有不同的定时器时钟选择、
+                        辅助控制寄存器及特殊功能寄存器定义。
+                        移植时应检查芯片头文件和数据手册。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const frequencyInput = $("frequency");
+    const frequencyUnit = $("frequencyUnit");
+    const targetTimeInput = $("targetTime");
+    const timeUnit = $("timeUnit");
+    const errorBox = $("errorBox");
+
+    let currentResult = null;
+
+    const MODE_INFO = {
+        0: {
+            bits: 13,
+            max: 8192,
+            name: "模式 0 / 13 位",
+            description: "模式 0：13 位定时器。THx 使用全部 8 位，TLx 仅使用低 5 位，计数范围为 0～8191。"
+        },
+        1: {
+            bits: 16,
+            max: 65536,
+            name: "模式 1 / 16 位",
+            description: "模式 1：16 位定时器，由 THx 和 TLx 组成，计数范围为 0～65535。"
+        },
+        2: {
+            bits: 8,
+            max: 256,
+            name: "模式 2 / 8 位自动重装载",
+            description: "模式 2：8 位自动重装载定时器。TLx 溢出后自动装载 THx，适合周期性定时。"
+        }
+    };
+
+    function getRadioValue(name) {
+        const selected = document.querySelector(
+            'input[name="' + name + '"]:checked'
+        );
+        return selected ? selected.value : null;
+    }
+
+    function getFrequencyHz() {
+        const value = Number(frequencyInput.value);
+
+        if (!Number.isFinite(value) || value <= 0) {
+            throw new Error("请输入有效的晶振频率。");
+        }
+
+        const multiplier = {
+            Hz: 1,
+            kHz: 1000,
+            MHz: 1000000
+        }[frequencyUnit.value];
+
+        return value * multiplier;
+    }
+
+    function getTargetSeconds() {
+        const value = Number(targetTimeInput.value);
+
+        if (!Number.isFinite(value) || value <= 0) {
+            throw new Error("请输入大于 0 的目标定时时间。");
+        }
+
+        const multiplier = {
+            us: 0.000001,
+            ms: 0.001,
+            s: 1
+        }[timeUnit.value];
+
+        return value * multiplier;
+    }
+
+    function getCoreDivisor() {
+        return Number(getRadioValue("coreMode"));
+    }
+
+    function formatNumber(value, digits) {
+        return Number(value).toLocaleString("zh-CN", {
+            maximumFractionDigits: digits === undefined ? 6 : digits
+        });
+    }
+
+    function toHex(value, digits) {
+        return "0x" + value.toString(16)
+            .toUpperCase()
+            .padStart(digits, "0");
+    }
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function formatTime(seconds) {
+        if (seconds < 0.001) {
+            return {
+                value: formatNumber(seconds * 1000000, 6),
+                unit: "μs"
+            };
+        }
+
+        if (seconds < 1) {
+            return {
+                value: formatNumber(seconds * 1000, 6),
+                unit: "ms"
+            };
+        }
+
+        return {
+            value: formatNumber(seconds, 9),
+            unit: "s"
+        };
+    }
+
+    function calculate() {
+        clearError();
+
+        try {
+            const frequency = getFrequencyHz();
+            const targetSeconds = getTargetSeconds();
+
+            const coreDivisor = getCoreDivisor();
+            const mode = Number(getRadioValue("timerMode"));
+            const timerNumber = Number($("timerSelect").value);
+
+            const info = MODE_INFO[mode];
+
+            if (!info) {
+                throw new Error("请选择有效的定时器模式。");
+            }
+
+            const timerFrequency = frequency / coreDivisor;
+            const machineCycle = 1 / timerFrequency;
+
+            const idealCount = targetSeconds / machineCycle;
+
+            // 模式2为8位自动重装载，最大单次计数256。
+            // 模式0和模式1按对应硬件计数范围计算。
+            const count = Math.round(idealCount);
+
+            if (!Number.isSafeInteger(count) || count < 1) {
+                throw new Error("目标时间过短，无法生成有效的定时器初值。");
+            }
+
+            if (count > info.max) {
+                throw new Error(
+                    "目标时间超出当前模式的单次计数范围。" +
+                    "当前最大计数为 " + info.max +
+                    "，请缩短定时时间，或选择更高位数的定时器模式。"
+                );
+            }
+
+            const initial = info.max - count;
+
+            let th;
+            let tl;
+
+            if (mode === 0) {
+                // 13位模式：THx为高8位，TLx低5位有效
+                th = (initial >> 5) & 0xFF;
+                tl = initial & 0x1F;
+            } else if (mode === 1) {
+                // 16位模式
+                th = (initial >> 8) & 0xFF;
+                tl = initial & 0xFF;
+            } else {
+                // 8位自动重装载
+                th = initial & 0xFF;
+                tl = initial & 0xFF;
+            }
+
+            const actualSeconds = count * machineCycle;
+            const difference = actualSeconds - targetSeconds;
+            const errorPercent = difference / targetSeconds * 100;
+
+            currentResult = {
+                frequency,
+                coreDivisor,
+                timerFrequency,
+                machineCycle,
+                targetSeconds,
+                actualSeconds,
+                count,
+                initial,
+                th,
+                tl,
+                mode,
+                timerNumber,
+                errorPercent,
+                difference,
+                bits: info.bits
+            };
+
+            renderResult(currentResult);
+
+        } catch (error) {
+            showError(error.message || "计算失败，请检查输入参数。");
+        }
+    }
+
+    function renderResult(result) {
+        const actual = formatTime(result.actualSeconds);
+        const target = formatTime(result.targetSeconds);
+
+        $("actualTime").textContent = actual.value;
+        $("actualUnit").textContent = actual.unit;
+
+        $("targetDisplay").textContent =
+            target.value + " " + target.unit;
+
+        $("countValue").textContent =
+            result.count.toLocaleString("en-US");
+
+        $("errorValue").textContent =
+            (result.errorPercent >= 0 ? "+" : "") +
+            formatNumber(result.errorPercent, 6) + "%";
+
+        $("machineCycle").textContent =
+            formatNumber(result.machineCycle * 1000000, 6) + " μs";
+
+        $("timerFrequency").textContent =
+            formatNumber(result.timerFrequency / 1000000, 6) + " MHz";
+
+        const timerSuffix = result.timerNumber;
+
+        $("thName").textContent = "TH" + timerSuffix;
+        $("tlName").textContent = "TL" + timerSuffix;
+
+        $("thValue").textContent = toHex(result.th, 2);
+        $("tlValue").textContent = toHex(result.tl, 2);
+
+        if (result.mode === 2) {
+            $("registerNote").textContent =
+                "模式 2：TH" + timerSuffix +
+                " 为自动重装载值，TL" + timerSuffix +
+                " 为初始计数值。每次溢出后 TL" + timerSuffix +
+                " 自动重新装载 TH" + timerSuffix + "。";
+        } else if (result.mode === 0) {
+            $("registerNote").textContent =
+                "模式 0：13 位计数器。TH" + timerSuffix +
+                " 提供高 8 位，TL" + timerSuffix +
+                " 仅使用低 5 位，TL 的高 3 位不参与计数。";
+        } else {
+            $("registerNote").textContent =
+                "模式 1：TH" + timerSuffix +
+                " 和 TL" + timerSuffix +
+                " 组成 16 位计数器。初值写入后启动定时器。";
+        }
+
+        $("modeDescription").textContent =
+            MODE_INFO[result.mode].description;
+
+        $("codeOutput").textContent = generateCode(result);
+    }
+
+    function generateCode(result) {
+        const timer = result.timerNumber;
+        const mode = result.mode;
+        const modeBits = mode.toString(2).padStart(2, "0");
+
+        const modeValue = mode === 0 ? "0x00" :
+            mode === 1 ? "0x01" : "0x02";
+
+        const modeMask = timer === 0 ? "0xF0" : "0x0F";
+
+        const lines = [];
+
+        lines.push("// 8051 Timer" + timer + " 初始化代码");
+        lines.push("// 晶振频率: " +
+            formatNumber(result.frequency / 1000000, 6) + " MHz");
+        lines.push("// 内核模式: " + result.coreDivisor + "T");
+        lines.push("// 工作模式: " + MODE_INFO[mode].name);
+        lines.push("// 定时计数: " + result.count);
+        lines.push("// 实际时间: " +
+            formatNumber(result.actualSeconds * 1000, 6) + " ms");
+        lines.push("");
+
+        if (timer === 0) {
+            lines.push("TMOD = (TMOD & 0xF0) | " + modeValue + ";");
+        } else {
+            lines.push("TMOD = (TMOD & 0x0F) | (" + modeValue + " << 4);");
+        }
+
+        if (mode === 2) {
+            lines.push("TH" + timer + " = " + toHex(result.th, 2) + ";");
+            lines.push("TL" + timer + " = " + toHex(result.tl, 2) + ";");
+        } else {
+            lines.push("TH" + timer + " = " + toHex(result.th, 2) + ";");
+            lines.push("TL" + timer + " = " + toHex(result.tl, 2) + ";");
+        }
+
+        lines.push("");
+        lines.push("TF" + timer + " = 0;");
+        lines.push("TR" + timer + " = 1;");
+
+        lines.push("");
+        lines.push("// 如需使用定时器中断，请自行配置 ET" +
+            timer + " 和 EA。");
+
+        if (mode === 2) {
+            lines.push("// 模式2为自动重装载模式。");
+        }
+
+        return lines.join("\n");
+    }
+
+    async function copyCode() {
+        const code = $("codeOutput").textContent;
+
+        if (!currentResult) {
+            showError("请先完成一次计算。");
+            return;
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(code);
+            } else {
+                const temp = document.createElement("textarea");
+                temp.value = code;
+                temp.style.position = "fixed";
+                temp.style.opacity = "0";
+
+                document.body.appendChild(temp);
+                temp.select();
+
+                const success = document.execCommand("copy");
+                temp.remove();
+
+                if (!success) {
+                    throw new Error("复制失败，请手动选择代码。");
+                }
+            }
+
+            const button = $("copyCodeBtn");
+            const original = button.textContent;
+
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = original;
+            }, 1200);
+
+        } catch (error) {
+            showError(error.message || "复制失败。");
+        }
+    }
+
+    function reset() {
+        frequencyInput.value = "11.0592";
+        frequencyUnit.value = "MHz";
+
+        targetTimeInput.value = "1000";
+        timeUnit.value = "ms";
+
+        document.querySelector(
+            'input[name="coreMode"][value="12"]'
+        ).checked = true;
+
+        document.querySelector(
+            'input[name="timerMode"][value="1"]'
+        ).checked = true;
+
+        $("timerSelect").value = "0";
+
+        currentResult = null;
+        clearError();
+        calculate();
+    }
+
+    function updateModeDescription() {
+        const mode = Number(getRadioValue("timerMode"));
+        $("modeDescription").textContent = MODE_INFO[mode].description;
+    }
+
+    function autoCalculate() {
+        if ($("autoCalculate").checked) {
+            calculate();
+        }
+    }
+
+    // 事件绑定
+
+    $("calculateBtn").addEventListener("click", calculate);
+    $("resetBtn").addEventListener("click", reset);
+    $("copyCodeBtn").addEventListener("click", copyCode);
+
+    document.querySelectorAll("[data-frequency]").forEach(button => {
+        button.addEventListener("click", () => {
+            frequencyInput.value = button.dataset.frequency;
+            frequencyUnit.value = "MHz";
+            autoCalculate();
+        });
+    });
+
+    [
+        frequencyInput,
+        frequencyUnit,
+        targetTimeInput,
+        timeUnit,
+        $("timerSelect")
+    ].forEach(element => {
+        element.addEventListener("change", autoCalculate);
+    });
+
+    [
+        frequencyInput,
+        targetTimeInput
+    ].forEach(element => {
+        element.addEventListener("input", autoCalculate);
+    });
+
+    document.querySelectorAll(
+        'input[name="coreMode"], input[name="timerMode"]'
+    ).forEach(element => {
+        element.addEventListener("change", () => {
+            updateModeDescription();
+            autoCalculate();
+        });
+    });
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+    // 初始化
+    calculate();
+
+})();
+</script>
+
+</body>
+</html>

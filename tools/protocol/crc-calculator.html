@@ -1,0 +1,1682 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <meta name="description" content="在线 CRC 校验计算器，支持 CRC-8、CRC-16、CRC-32、MODBUS、CCITT、XMODEM 等算法，适用于 8051 单片机、Modbus RTU 和嵌入式通信开发。">
+    <title>CRC 校验计算器 - 51 TOOLS</title>
+
+    <link rel="stylesheet" href="../assets/css/tools.css">
+    <link rel="stylesheet" href="../assets/css/tool-page.css">
+
+    <style>
+        .crc-layout {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 20px;
+        }
+
+        .crc-panel {
+            min-width: 0;
+        }
+
+        .crc-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .crc-panel-header h3 {
+            margin: 0;
+            color: #e0eafa;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .crc-panel-header span {
+            color: #74849d;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .crc-field {
+            margin-bottom: 19px;
+        }
+
+        .crc-field > label,
+        .crc-field-label {
+            display: block;
+            margin-bottom: 9px;
+            color: #aab9ce;
+            font-size: 12px;
+        }
+
+        .crc-input,
+        .crc-select,
+        .crc-textarea {
+            width: 100%;
+            border: 1px solid #293750;
+            border-radius: 7px;
+            outline: none;
+            background: #0b1220;
+            color: #dce8fa;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .crc-input,
+        .crc-select {
+            min-height: 40px;
+            padding: 9px 12px;
+            font-size: 12px;
+        }
+
+        .crc-input {
+            font-family: "Consolas", monospace;
+        }
+
+        .crc-select {
+            cursor: pointer;
+        }
+
+        .crc-input:focus,
+        .crc-select:focus,
+        .crc-textarea:focus {
+            border-color: #6599ed;
+            box-shadow: 0 0 0 3px rgba(87,142,229,.1);
+        }
+
+        .crc-textarea {
+            min-height: 190px;
+            padding: 15px;
+            resize: vertical;
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .crc-textarea::placeholder {
+            color: #53627a;
+        }
+
+        .crc-mode-switch {
+            display: flex;
+            gap: 8px;
+        }
+
+        .crc-mode-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .crc-mode-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .crc-mode-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 39px;
+            border: 1px solid #293750;
+            border-radius: 6px;
+            background: #0d1625;
+            color: #91a2bb;
+            font-size: 12px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .crc-mode-option input:checked + label {
+            border-color: #6198ec;
+            background: rgba(71,120,195,.14);
+            color: #a9ccff;
+        }
+
+        .crc-input-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 9px;
+            color: #71829b;
+            font-size: 11px;
+        }
+
+        .crc-input-info strong {
+            color: #9eb8df;
+            font-weight: 500;
+        }
+
+        .crc-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .crc-preset {
+            padding: 7px 10px;
+            border: 1px solid #28364d;
+            border-radius: 5px;
+            background: #111b2b;
+            color: #9aacc6;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .crc-preset:hover {
+            border-color: #6198ec;
+            color: #dceaff;
+        }
+
+        .crc-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 20px;
+        }
+
+        .crc-toolbar .tool-btn {
+            min-width: 105px;
+        }
+
+        .crc-toolbar .tool-btn-primary {
+            min-width: 145px;
+        }
+
+        .crc-error {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 13px;
+            border: 1px solid rgba(239,104,104,.25);
+            border-radius: 7px;
+            background: rgba(239,104,104,.07);
+            color: #f08c8c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .crc-error.show {
+            display: block;
+        }
+
+        .crc-result-main {
+            padding: 23px 20px;
+            border: 1px solid rgba(96,151,235,.35);
+            border-radius: 9px;
+            background:
+                linear-gradient(145deg,rgba(46,82,137,.19),rgba(14,25,42,.8));
+        }
+
+        .crc-result-label {
+            color: #8295b1;
+            font-size: 11px;
+            letter-spacing: .08em;
+        }
+
+        .crc-result-value {
+            margin-top: 14px;
+            color: #91bcff;
+            font-family: "Consolas", monospace;
+            font-size: clamp(25px, 4vw, 34px);
+            font-weight: 700;
+            letter-spacing: .05em;
+            overflow-wrap: anywhere;
+        }
+
+        .crc-result-bits {
+            margin-top: 9px;
+            color: #7388a7;
+            font-size: 11px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+            font-family: "Consolas", monospace;
+        }
+
+        .crc-result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 13px;
+        }
+
+        .crc-result-item {
+            padding: 14px;
+            border: 1px solid #25344b;
+            border-radius: 7px;
+            background: rgba(14,25,42,.75);
+            min-width: 0;
+        }
+
+        .crc-result-item span {
+            display: block;
+            color: #8293ac;
+            font-size: 11px;
+        }
+
+        .crc-result-item strong {
+            display: block;
+            margin-top: 9px;
+            color: #d5e5fc;
+            font-family: "Consolas", monospace;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .crc-byte-order {
+            margin-top: 17px;
+            padding: 15px;
+            border: 1px solid #25344b;
+            border-radius: 7px;
+            background: rgba(12,21,35,.7);
+        }
+
+        .crc-byte-order h4 {
+            margin: 0 0 13px;
+            color: #aebed3;
+            font-size: 12px;
+        }
+
+        .crc-byte-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .crc-byte {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 62px;
+            min-height: 39px;
+            padding: 8px 12px;
+            border: 1px solid #304461;
+            border-radius: 6px;
+            background: #111d30;
+            color: #9dc4ff;
+            font-family: "Consolas", monospace;
+            font-size: 15px;
+        }
+
+        .crc-byte-caption {
+            color: #788ba6;
+            font-size: 10px;
+        }
+
+        .crc-config {
+            margin-top: 24px;
+            padding-top: 21px;
+            border-top: 1px solid #253247;
+        }
+
+        .crc-config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+        }
+
+        .crc-config-header h3 {
+            margin: 0;
+            color: #dce8fa;
+            font-size: 13px;
+        }
+
+        .crc-config-header span {
+            color: #7587a0;
+            font-size: 10px;
+        }
+
+        .crc-config-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 13px;
+        }
+
+        .crc-checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .crc-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9bacc3;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .crc-checkbox input {
+            accent-color: #6ea8ff;
+        }
+
+        .crc-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .crc-info-item {
+            padding: 15px;
+            border: 1px solid #202d42;
+            border-radius: 8px;
+            background: rgba(17,26,42,.55);
+        }
+
+        .crc-info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #d5e3f8;
+            font-size: 12px;
+        }
+
+        .crc-info-item p {
+            margin: 0;
+            color: #8291a9;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .crc-faq {
+            margin-top: 34px;
+        }
+
+        .crc-faq h2 {
+            margin-bottom: 16px;
+            color: #dce7f7;
+            font-size: 18px;
+        }
+
+        .crc-faq-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #202b3e;
+        }
+
+        .crc-faq-item h3 {
+            margin: 0 0 8px;
+            color: #cbd8eb;
+            font-size: 13px;
+        }
+
+        .crc-faq-item p {
+            margin: 0;
+            color: #8392aa;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        @media(max-width:850px) {
+            .crc-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:760px) {
+            .crc-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:480px) {
+            .crc-config-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .crc-result-grid {
+                gap: 8px;
+            }
+
+            .crc-result-item {
+                padding: 11px;
+            }
+
+            .crc-result-item strong {
+                font-size: 14px;
+            }
+        }
+
+        /* Professional Footer */
+
+        .site-footer {
+            position: relative;
+            margin-top: 100px;
+            background: linear-gradient(180deg,#0d1523 0%,#080e18 100%);
+            border-top: 1px solid rgba(135,164,205,.13);
+            color: #dce6f5;
+            overflow: hidden;
+        }
+
+        .site-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: min(900px,90%);
+            height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,transparent,rgba(110,168,255,.45),transparent);
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+            gap: 55px;
+            padding-top: 65px;
+            padding-bottom: 65px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #f0f5ff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .08em;
+        }
+
+        .footer-logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid rgba(110,168,255,.45);
+            border-radius: 9px;
+            background: linear-gradient(145deg,rgba(83,137,220,.25),rgba(28,48,78,.35));
+            color: #8dbaff;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .footer-logo-dot {
+            color: #6ea8ff;
+        }
+
+        .footer-brand-description {
+            max-width: 340px;
+            margin-top: 22px;
+            color: #8493aa;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .footer-brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 23px;
+        }
+
+        .footer-brand-tags span {
+            padding: 5px 9px;
+            border: 1px solid rgba(130,155,190,.16);
+            border-radius: 4px;
+            color: #8295b1;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .footer-column h3 {
+            margin: 5px 0 24px;
+            color: #d9e5f7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .13em;
+        }
+
+        .footer-column > a {
+            display: block;
+            width: fit-content;
+            margin: 14px 0;
+            color: #8493aa;
+            font-size: 12px;
+            text-decoration: none;
+            transition: color .2s,transform .2s;
+        }
+
+        .footer-column > a:hover {
+            color: #a9ccff;
+            transform: translateX(3px);
+        }
+
+        .footer-platform p {
+            max-width: 230px;
+            margin: 0;
+            color: #8493aa;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        .footer-platform-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 22px;
+            padding: 9px 12px;
+            border: 1px solid rgba(75,181,139,.18);
+            border-radius: 5px;
+            background: rgba(45,135,101,.06);
+            color: #91bba9;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52bd91;
+            box-shadow: 0 0 9px rgba(82,189,145,.5);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(135,164,205,.10);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 65px;
+            gap: 20px;
+        }
+
+        .footer-copyright {
+            color: #7e8da4;
+            font-size: 11px;
+        }
+
+        .footer-copyright span {
+            margin-left: 8px;
+            color: #56677f;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #596a83;
+            font-size: 9px;
+            letter-spacing: .1em;
+        }
+
+        .footer-bottom-divider {
+            width: 1px;
+            height: 11px;
+            background: #34445a;
+        }
+
+        @media(max-width:900px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 38px;
+            }
+
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width:600px) {
+            .site-footer {
+                margin-top: 65px;
+            }
+
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 35px 22px;
+                padding-top: 45px;
+                padding-bottom: 40px;
+            }
+
+            .footer-brand,
+            .footer-platform {
+                grid-column: 1 / -1;
+            }
+
+            .footer-bottom-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                padding-top: 17px;
+                padding-bottom: 17px;
+                gap: 10px;
+            }
+
+            .footer-bottom-right {
+                flex-wrap: wrap;
+            }
+
+            .footer-copyright span {
+                display: block;
+                margin: 7px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="../index.html" class="brand">
+            <span class="brand-mark">51</span>
+            <span class="brand-name">TOOLS</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="../index.html">首页</a>
+            <a href="../all.html" class="active">全部工具</a>
+            <a href="index.html">通信协议</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS</a>
+        </nav>
+    </div>
+</header>
+
+<main class="tool-page">
+    <div class="tool-page-container">
+
+        <div class="tool-breadcrumb">
+            <a href="../index.html">首页</a>
+            <span>/</span>
+            <a href="index.html">通信协议</a>
+            <span>/</span>
+            <span>CRC 校验计算器</span>
+        </div>
+
+        <section class="tool-page-header">
+            <div class="tool-page-label">PROTOCOL TOOL / 01</div>
+            <h1 class="tool-page-title">CRC 校验计算器</h1>
+            <p class="tool-page-description">
+                在线计算 CRC 循环冗余校验码，支持 CRC-8、CRC-16 和 CRC-32
+                多种常用算法，包括 MODBUS、CCITT-FALSE、XMODEM 等。
+                适用于 8051 单片机、串口通信、Modbus RTU 与嵌入式协议开发。
+            </p>
+        </section>
+
+        <section class="tool-page-main">
+
+            <div class="tool-panel">
+
+                <div class="tool-panel-header">
+                    <div class="tool-panel-title">CRC 校验工作区</div>
+                    <span style="font-size:11px;color:#71819a;">CRC CALCULATION ENGINE</span>
+                </div>
+
+                <div class="crc-layout">
+
+                    <div class="crc-panel">
+
+                        <div class="crc-panel-header">
+                            <h3>输入数据</h3>
+                            <span>INPUT DATA</span>
+                        </div>
+
+                        <div class="crc-field">
+                            <div class="crc-field-label">数据输入模式</div>
+
+                            <div class="crc-mode-switch">
+                                <div class="crc-mode-option">
+                                    <input type="radio" name="inputMode" id="modeHex" value="hex" checked>
+                                    <label for="modeHex">HEX 十六进制</label>
+                                </div>
+
+                                <div class="crc-mode-option">
+                                    <input type="radio" name="inputMode" id="modeText" value="text">
+                                    <label for="modeText">ASCII 文本</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="crc-field">
+                            <label for="dataInput">待校验数据</label>
+
+                            <textarea
+                                id="dataInput"
+                                class="crc-textarea"
+                                spellcheck="false"
+                                placeholder="输入 HEX 数据，例如：&#10;01 03 00 00 00 0A&#10;&#10;支持空格、换行、逗号和 0x 前缀。"></textarea>
+
+                            <div class="crc-input-info">
+                                <span>数据长度：<strong id="byteCount">0 Bytes</strong></span>
+                                <span>输入格式：<strong id="inputFormat">HEX</strong></span>
+                            </div>
+
+                            <div class="crc-presets">
+                                <button class="crc-preset" data-preset="01 03 00 00 00 0A">Modbus 请求</button>
+                                <button class="crc-preset" data-preset="48 65 6C 6C 6F">Hello</button>
+                                <button class="crc-preset" data-preset="31 32 33 34 35 36 37 38 39">123456789</button>
+                                <button class="crc-preset" data-preset="00 01 02 03 04 05">递增数据</button>
+                            </div>
+                        </div>
+
+                        <div class="crc-field">
+                            <label for="algorithm">CRC 算法</label>
+                            <select id="algorithm" class="crc-select">
+                                <optgroup label="CRC-8">
+                                    <option value="crc8">CRC-8</option>
+                                    <option value="crc8-maxim">CRC-8/MAXIM</option>
+                                    <option value="crc8-sae">CRC-8/SAE-J1850</option>
+                                </optgroup>
+
+                                <optgroup label="CRC-16">
+                                    <option value="modbus" selected>CRC-16/MODBUS</option>
+                                    <option value="ibm">CRC-16/IBM</option>
+                                    <option value="ccitt-false">CRC-16/CCITT-FALSE</option>
+                                    <option value="xmodem">CRC-16/XMODEM</option>
+                                    <option value="kermit">CRC-16/KERMIT</option>
+                                    <option value="dnp">CRC-16/DNP</option>
+                                </optgroup>
+
+                                <optgroup label="CRC-32">
+                                    <option value="crc32">CRC-32/ISO-HDLC</option>
+                                </optgroup>
+
+                                <option value="custom">自定义 CRC 参数</option>
+                            </select>
+                        </div>
+
+                        <div class="crc-config" id="customConfig" hidden>
+
+                            <div class="crc-config-header">
+                                <h3>自定义 CRC 参数</h3>
+                                <span>CUSTOM PARAMETERS</span>
+                            </div>
+
+                            <div class="crc-config-grid">
+
+                                <div class="crc-field">
+                                    <label for="width">CRC 位宽</label>
+                                    <select id="width" class="crc-select">
+                                        <option value="8">8 bit</option>
+                                        <option value="16" selected>16 bit</option>
+                                        <option value="32">32 bit</option>
+                                    </select>
+                                </div>
+
+                                <div class="crc-field">
+                                    <label for="polynomial">多项式 Poly</label>
+                                    <input id="polynomial" class="crc-input" value="0x8005">
+                                </div>
+
+                                <div class="crc-field">
+                                    <label for="initial">初始值 Init</label>
+                                    <input id="initial" class="crc-input" value="0xFFFF">
+                                </div>
+
+                                <div class="crc-field">
+                                    <label for="xorOut">异或输出 XorOut</label>
+                                    <input id="xorOut" class="crc-input" value="0x0000">
+                                </div>
+
+                            </div>
+
+                            <div class="crc-checkbox-grid">
+                                <label class="crc-checkbox">
+                                    <input type="checkbox" id="refIn" checked>
+                                    输入反转 RefIn
+                                </label>
+
+                                <label class="crc-checkbox">
+                                    <input type="checkbox" id="refOut" checked>
+                                    输出反转 RefOut
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <div class="crc-error" id="errorBox"></div>
+
+                        <div class="crc-toolbar">
+                            <button class="tool-btn tool-btn-primary" id="calculateBtn">
+                                计算 CRC
+                            </button>
+
+                            <button class="tool-btn" id="clearBtn">
+                                清空
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="crc-panel">
+
+                        <div class="crc-panel-header">
+                            <h3>校验计算结果</h3>
+                            <span>CRC RESULT</span>
+                        </div>
+
+                        <div class="crc-result-main">
+                            <div class="crc-result-label">CRC CHECKSUM</div>
+                            <div class="crc-result-value" id="crcValue">0000</div>
+                            <div class="crc-result-bits" id="crcBinary">
+                                0000 0000 0000 0000
+                            </div>
+                        </div>
+
+                        <div class="crc-result-grid">
+
+                            <div class="crc-result-item">
+                                <span>十进制</span>
+                                <strong id="decimalValue">0</strong>
+                            </div>
+
+                            <div class="crc-result-item">
+                                <span>十六进制</span>
+                                <strong id="hexValue">0x0000</strong>
+                            </div>
+
+                            <div class="crc-result-item">
+                                <span>CRC 位宽</span>
+                                <strong id="resultWidth">16 bit</strong>
+                            </div>
+
+                            <div class="crc-result-item">
+                                <span>校验算法</span>
+                                <strong id="resultAlgorithm">MODBUS</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="crc-byte-order">
+                            <h4>字节顺序</h4>
+
+                            <div class="crc-byte-row">
+                                <div>
+                                    <div class="crc-byte" id="highByte">00</div>
+                                    <div class="crc-byte-caption">高字节</div>
+                                </div>
+
+                                <div>
+                                    <div class="crc-byte" id="lowByte">00</div>
+                                    <div class="crc-byte-caption">低字节</div>
+                                </div>
+
+                                <div>
+                                    <div class="crc-byte" id="littleEndian">00 00</div>
+                                    <div class="crc-byte-caption">小端序</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="crc-toolbar">
+                            <button class="tool-btn tool-btn-primary" id="copyBtn">
+                                复制 CRC 结果
+                            </button>
+
+                            <button class="tool-btn" id="copyFrameBtn">
+                                复制完整报文
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="crc-info-grid">
+
+                <div class="crc-info-item">
+                    <strong>多种 CRC 算法</strong>
+                    <p>
+                        支持 CRC-8、CRC-16、CRC-32，
+                        覆盖 Modbus RTU、XMODEM、CCITT 等常见通信协议。
+                    </p>
+                </div>
+
+                <div class="crc-info-item">
+                    <strong>自定义参数</strong>
+                    <p>
+                        可配置多项式、初始值、输入输出反转和异或输出，
+                        适合特殊通信协议的校验计算。
+                    </p>
+                </div>
+
+                <div class="crc-info-item">
+                    <strong>本地安全计算</strong>
+                    <p>
+                        所有数据均在浏览器本地完成处理，
+                        无需上传通信报文或工程数据。
+                    </p>
+                </div>
+
+            </div>
+
+            <section class="crc-faq">
+                <h2>使用说明</h2>
+
+                <div class="crc-faq-item">
+                    <h3>1. CRC 是什么？</h3>
+                    <p>
+                        CRC（Cyclic Redundancy Check）即循环冗余校验，
+                        是一种常用的数据完整性检测方法。
+                        发送端根据数据计算校验值并附加到报文中，
+                        接收端重新计算并比较校验值，从而检测数据传输过程中是否出现错误。
+                    </p>
+                </div>
+
+                <div class="crc-faq-item">
+                    <h3>2. CRC-16/MODBUS 和 CRC-16/CCITT 有什么区别？</h3>
+                    <p>
+                        两者使用不同的多项式、初始值以及反转配置。
+                        MODBUS 使用反射多项式 0xA001，初始值为 0xFFFF；
+                        CCITT-FALSE 使用多项式 0x1021，初始值为 0xFFFF，
+                        输入输出均不反转。两种算法的计算结果不能直接混用。
+                    </p>
+                </div>
+
+                <div class="crc-faq-item">
+                    <h3>3. 为什么 CRC-16/MODBUS 要先发送低字节？</h3>
+                    <p>
+                        Modbus RTU 规定 CRC 校验字段低字节在前，高字节在后。
+                        例如 CRC 计算结果为 0xCDC5，
+                        则报文中的 CRC 字节顺序为 C5 CD。
+                        注意，CRC 数值本身和报文中的字节排列是两个不同概念。
+                    </p>
+                </div>
+
+                <div class="crc-faq-item">
+                    <h3>4. 123456789 有什么用途？</h3>
+                    <p>
+                        123456789 是 CRC 算法常用的标准测试数据。
+                        例如 CRC-16/MODBUS 的结果为 0x4B37，
+                        CRC-16/CCITT-FALSE 的结果为 0x29B1，
+                        CRC-32/ISO-HDLC 的结果为 0xCBF43926。
+                        可以使用它验证不同 CRC 实现是否正确。
+                    </p>
+                </div>
+
+                <div class="crc-faq-item">
+                    <h3>5. 自定义 CRC 参数如何填写？</h3>
+                    <p>
+                        Poly 为生成多项式，Init 为初始寄存器值，
+                        XorOut 为最终异或值。
+                        RefIn 和 RefOut 分别控制输入数据和输出结果的位反转。
+                        参数必须与目标协议规定的 CRC 模型一致。
+                    </p>
+                </div>
+
+                <div class="crc-faq-item">
+                    <h3>6. CRC 和校验和有什么区别？</h3>
+                    <p>
+                        普通校验和通常通过字节求和或异或实现，
+                        CRC 则基于多项式除法计算。
+                        CRC 对多种突发错误和位错误具有更强的检测能力，
+                        因此广泛应用于工业通信、存储设备和嵌入式协议。
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main container">
+
+        <div class="footer-brand">
+            <a href="../index.html" class="footer-logo">
+                <span class="footer-logo-icon">51</span>
+                <span>TOOLS<span class="footer-logo-dot">.</span></span>
+            </a>
+
+            <div class="footer-brand-description">
+                专注于 8051 / MCS-51 单片机开发的在线工程工具平台。
+                从数据处理、固件分析到时序计算，让嵌入式开发更加简单、高效。
+            </div>
+
+            <div class="footer-brand-tags">
+                <span>8051</span>
+                <span>MCS-51</span>
+                <span>ENGINEERING TOOLS</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <h3>TOOLS</h3>
+            <a href="../all.html">全部工具</a>
+            <a href="../code/index.html">代码工具</a>
+            <a href="../display/index.html">显示工具</a>
+            <a href="../firmware/index.html">固件工具</a>
+            <a href="../mcu/index.html">单片机工具</a>
+            <a href="../protocol/index.html">通信协议</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>RESOURCES</h3>
+            <a href="../all.html">工具目录</a>
+            <a href="https://github.com/HRTOS/" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://hrtos.com" target="_blank" rel="noopener">HRTOS Project</a>
+        </div>
+
+        <div class="footer-column footer-platform">
+            <h3>ABOUT 51 TOOLS</h3>
+            <p>
+                Built for embedded engineers.
+                Designed for practical development.
+            </p>
+            <div class="footer-platform-status">
+                <span class="status-dot"></span>
+                <span>ONLINE TOOLBOX</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <div class="footer-copyright">
+                © <span id="currentYear"></span> 51 TOOLS.
+                <span>ENGINEERING TOOLBOX FOR 8051.</span>
+            </div>
+
+            <div class="footer-bottom-right">
+                <span>BUILT FOR ENGINEERS</span>
+                <span class="footer-bottom-divider"></span>
+                <span>MCS-51 ECOSYSTEM</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const dataInput = $("dataInput");
+    const algorithmSelect = $("algorithm");
+    const errorBox = $("errorBox");
+
+    let lastResult = null;
+    let lastBytes = [];
+
+    /*
+     * CRC 标准算法参数
+     *
+     * poly 为正向多项式表示。
+     * reflected 算法内部使用反射多项式。
+     */
+    const PRESETS = {
+        "crc8": {
+            name: "CRC-8",
+            width: 8,
+            poly: 0x07,
+            init: 0x00,
+            xorOut: 0x00,
+            refIn: false,
+            refOut: false
+        },
+
+        "crc8-maxim": {
+            name: "CRC-8/MAXIM",
+            width: 8,
+            poly: 0x31,
+            init: 0x00,
+            xorOut: 0x00,
+            refIn: true,
+            refOut: true
+        },
+
+        "crc8-sae": {
+            name: "CRC-8/SAE-J1850",
+            width: 8,
+            poly: 0x1D,
+            init: 0xFF,
+            xorOut: 0xFF,
+            refIn: false,
+            refOut: false
+        },
+
+        "modbus": {
+            name: "CRC-16/MODBUS",
+            width: 16,
+            poly: 0x8005,
+            init: 0xFFFF,
+            xorOut: 0x0000,
+            refIn: true,
+            refOut: true
+        },
+
+        "ibm": {
+            name: "CRC-16/IBM",
+            width: 16,
+            poly: 0x8005,
+            init: 0x0000,
+            xorOut: 0x0000,
+            refIn: true,
+            refOut: true
+        },
+
+        "ccitt-false": {
+            name: "CRC-16/CCITT-FALSE",
+            width: 16,
+            poly: 0x1021,
+            init: 0xFFFF,
+            xorOut: 0x0000,
+            refIn: false,
+            refOut: false
+        },
+
+        "xmodem": {
+            name: "CRC-16/XMODEM",
+            width: 16,
+            poly: 0x1021,
+            init: 0x0000,
+            xorOut: 0x0000,
+            refIn: false,
+            refOut: false
+        },
+
+        "kermit": {
+            name: "CRC-16/KERMIT",
+            width: 16,
+            poly: 0x1021,
+            init: 0x0000,
+            xorOut: 0x0000,
+            refIn: true,
+            refOut: true
+        },
+
+        "dnp": {
+            name: "CRC-16/DNP",
+            width: 16,
+            poly: 0x3D65,
+            init: 0x0000,
+            xorOut: 0xFFFF,
+            refIn: true,
+            refOut: true
+        },
+
+        "crc32": {
+            name: "CRC-32/ISO-HDLC",
+            width: 32,
+            poly: 0x04C11DB7,
+            init: 0xFFFFFFFF,
+            xorOut: 0xFFFFFFFF,
+            refIn: true,
+            refOut: true
+        }
+    };
+
+    const MAX_WIDTH = 32;
+
+    function maskFor(width) {
+        if (width === 32) {
+            return 0xFFFFFFFF;
+        }
+
+        return (2 ** width) - 1;
+    }
+
+    function reflect(value, width) {
+        let result = 0;
+
+        for (let i = 0; i < width; i++) {
+            if (value & (2 ** i)) {
+                result |= 2 ** (width - 1 - i);
+            }
+        }
+
+        return result >>> 0;
+    }
+
+    function parseNumber(value, name, mask) {
+        const input = value.trim();
+
+        if (!input) {
+            throw new Error(name + " 不能为空。");
+        }
+
+        if (!/^(?:0x[0-9a-f]+|[0-9]+)$/i.test(input)) {
+            throw new Error(name + " 格式错误，请输入十进制或 0x 开头的十六进制数。");
+        }
+
+        const number = Number(input);
+
+        if (!Number.isSafeInteger(number) || number < 0 || number > mask) {
+            throw new Error(name + " 超出当前 CRC 位宽的取值范围。");
+        }
+
+        return number >>> 0;
+    }
+
+    function getConfig() {
+        const algorithm = algorithmSelect.value;
+
+        if (algorithm !== "custom") {
+            return {
+                ...PRESETS[algorithm]
+            };
+        }
+
+        const width = Number($("width").value);
+        const mask = maskFor(width);
+
+        return {
+            name: "CUSTOM CRC-" + width,
+            width,
+            poly: parseNumber($("polynomial").value, "多项式", mask),
+            init: parseNumber($("initial").value, "初始值", mask),
+            xorOut: parseNumber($("xorOut").value, "异或输出", mask),
+            refIn: $("refIn").checked,
+            refOut: $("refOut").checked
+        };
+    }
+
+    function getInputBytes() {
+        const mode = document.querySelector(
+            'input[name="inputMode"]:checked'
+        ).value;
+
+        if (mode === "text") {
+            return Array.from(
+                new TextEncoder().encode(dataInput.value)
+            );
+        }
+
+        let input = dataInput.value.trim();
+
+        if (!input) {
+            return [];
+        }
+
+        input = input.replace(/0x/gi, "");
+        input = input.replace(/[\s,，:;；\-]/g, "");
+
+        if (!/^[0-9a-fA-F]+$/.test(input)) {
+            throw new Error("HEX 数据包含非法字符，请检查输入。");
+        }
+
+        if (input.length % 2 !== 0) {
+            throw new Error("HEX 数据长度必须为偶数，每个字节需要两个十六进制字符。");
+        }
+
+        const bytes = [];
+
+        for (let i = 0; i < input.length; i += 2) {
+            bytes.push(parseInt(input.slice(i, i + 2), 16));
+        }
+
+        return bytes;
+    }
+
+    /*
+     * 通用 CRC 计算核心
+     *
+     * 支持：
+     * Width: 8 / 16 / 32
+     * RefIn / RefOut
+     * Poly / Init / XorOut
+     *
+     * CRC-32 使用无符号位运算。
+     */
+    function calculateCRC(bytes, config) {
+        const width = config.width;
+        const mask = maskFor(width);
+        const topBit = 2 ** (width - 1);
+
+        let crc = config.init >>> 0;
+
+        const poly = config.refIn
+            ? reflect(config.poly, width)
+            : config.poly;
+
+        for (const byte of bytes) {
+
+            if (config.refIn) {
+                crc = (crc ^ byte) >>> 0;
+
+                for (let i = 0; i < 8; i++) {
+                    if (crc & 1) {
+                        crc = ((crc >>> 1) ^ poly) >>> 0;
+                    } else {
+                        crc = crc >>> 1;
+                    }
+                }
+
+            } else {
+                crc = (crc ^ (byte * (2 ** (width - 8)))) >>> 0;
+
+                for (let i = 0; i < 8; i++) {
+                    if (crc & topBit) {
+                        crc = ((crc * 2) ^ poly) >>> 0;
+                    } else {
+                        crc = (crc * 2) >>> 0;
+                    }
+
+                    crc = (crc & mask) >>> 0;
+                }
+            }
+        }
+
+        if (config.refIn !== config.refOut) {
+            crc = reflect(crc, width);
+        }
+
+        crc = (crc ^ config.xorOut) & mask;
+
+        return crc >>> 0;
+    }
+
+    function toHex(value, width) {
+        const digits = width / 4;
+
+        return value.toString(16)
+            .toUpperCase()
+            .padStart(digits, "0");
+    }
+
+    function toBinary(value, width) {
+        const binary = value.toString(2).padStart(width, "0");
+
+        return binary.match(/.{1,4}/g).join(" ");
+    }
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+    }
+
+    function updateStats() {
+        try {
+            const bytes = getInputBytes();
+
+            $("byteCount").textContent = bytes.length + " Bytes";
+
+        } catch (error) {
+            $("byteCount").textContent = "输入无效";
+        }
+
+        const mode = document.querySelector(
+            'input[name="inputMode"]:checked'
+        ).value;
+
+        $("inputFormat").textContent =
+            mode === "hex" ? "HEX" : "ASCII / UTF-8";
+    }
+
+    function renderResult(crc, config) {
+        const hex = toHex(crc, config.width);
+
+        $("crcValue").textContent = hex;
+        $("crcBinary").textContent = toBinary(crc, config.width);
+
+        $("decimalValue").textContent =
+            crc.toString(10);
+
+        $("hexValue").textContent =
+            "0x" + hex;
+
+        $("resultWidth").textContent =
+            config.width + " bit";
+
+        $("resultAlgorithm").textContent =
+            config.name;
+
+        const high = config.width >= 16
+            ? (crc >>> 8) & 0xFF
+            : 0;
+
+        const low = crc & 0xFF;
+
+        $("highByte").textContent =
+            config.width >= 16
+                ? high.toString(16).toUpperCase().padStart(2, "0")
+                : "--";
+
+        $("lowByte").textContent =
+            low.toString(16).toUpperCase().padStart(2, "0");
+
+        const byteCount = config.width / 8;
+        const littleEndian = [];
+
+        for (let i = 0; i < byteCount; i++) {
+            const byte = (crc >>> (i * 8)) & 0xFF;
+
+            littleEndian.push(
+                byte.toString(16).toUpperCase().padStart(2, "0")
+            );
+        }
+
+        $("littleEndian").textContent =
+            littleEndian.join(" ");
+    }
+
+    function calculate() {
+        clearError();
+
+        try {
+            const bytes = getInputBytes();
+            const config = getConfig();
+
+            if (config.poly === 0) {
+                throw new Error("CRC 多项式不能为 0。");
+            }
+
+            const mask = maskFor(config.width);
+
+            if (
+                config.poly > mask ||
+                config.init > mask ||
+                config.xorOut > mask
+            ) {
+                throw new Error("CRC 参数超出当前位宽的范围。");
+            }
+
+            const crc = calculateCRC(bytes, config);
+
+            lastResult = {
+                crc,
+                config
+            };
+
+            lastBytes = bytes;
+
+            renderResult(crc, config);
+            updateStats();
+
+        } catch (error) {
+            lastResult = null;
+            showError(error.message || "CRC 计算失败。");
+            updateStats();
+        }
+    }
+
+    function updateCustomVisibility() {
+        $("customConfig").hidden =
+            algorithmSelect.value !== "custom";
+
+        calculate();
+    }
+
+    function loadPresetData(value) {
+        dataInput.value = value;
+        $("modeHex").checked = true;
+
+        updateStats();
+        calculate();
+    }
+
+    function clearAll() {
+        dataInput.value = "";
+        lastResult = null;
+        lastBytes = [];
+
+        clearError();
+        updateStats();
+
+        const config = getConfig();
+
+        renderResult(0, config);
+    }
+
+    function getResultText() {
+        if (!lastResult) {
+            return "";
+        }
+
+        const crc = lastResult.crc;
+        const config = lastResult.config;
+
+        return [
+            "51 TOOLS - CRC 计算结果",
+            "------------------------------",
+            "算法：" + config.name,
+            "位宽：" + config.width + " bit",
+            "输入字节数：" + lastBytes.length,
+            "CRC HEX：0x" + toHex(crc, config.width),
+            "CRC DEC：" + crc,
+            "CRC BIN：" + toBinary(crc, config.width),
+            "------------------------------"
+        ].join("\n");
+    }
+
+    function getFrameText() {
+        if (!lastResult) {
+            return "";
+        }
+
+        const crc = lastResult.crc;
+        const width = lastResult.config.width;
+
+        const bytes = lastBytes.map(byte =>
+            byte.toString(16).toUpperCase().padStart(2, "0")
+        );
+
+        for (let i = 0; i < width / 8; i++) {
+            const byte = (crc >>> (i * 8)) & 0xFF;
+
+            bytes.push(
+                byte.toString(16).toUpperCase().padStart(2, "0")
+            );
+        }
+
+        return bytes.join(" ");
+    }
+
+    async function copyText(text, button) {
+        if (!text) {
+            showError("当前没有可复制的计算结果。");
+            return;
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement("textarea");
+
+                textarea.value = text;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                const success = document.execCommand("copy");
+
+                textarea.remove();
+
+                if (!success) {
+                    throw new Error("复制失败，请手动复制。");
+                }
+            }
+
+            const original = button.textContent;
+
+            button.textContent = "已复制";
+
+            setTimeout(() => {
+                button.textContent = original;
+            }, 1200);
+
+        } catch (error) {
+            showError(error.message || "复制失败。");
+        }
+    }
+
+    // 算法选择
+    algorithmSelect.addEventListener("change", updateCustomVisibility);
+
+    // 输入变化
+    dataInput.addEventListener("input", () => {
+        updateStats();
+        calculate();
+    });
+
+    document.querySelectorAll('input[name="inputMode"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+            dataInput.value = "";
+            updateStats();
+            calculate();
+        });
+    });
+
+    // 自定义参数
+    [
+        "width",
+        "polynomial",
+        "initial",
+        "xorOut",
+        "refIn",
+        "refOut"
+    ].forEach(id => {
+        $(id).addEventListener("change", calculate);
+        $(id).addEventListener("input", calculate);
+    });
+
+    // 常用数据预设
+    document.querySelectorAll("[data-preset]").forEach(button => {
+        button.addEventListener("click", () => {
+            loadPresetData(button.dataset.preset);
+        });
+    });
+
+    $("calculateBtn").addEventListener("click", calculate);
+    $("clearBtn").addEventListener("click", clearAll);
+
+    $("copyBtn").addEventListener("click", () => {
+        copyText(getResultText(), $("copyBtn"));
+    });
+
+    $("copyFrameBtn").addEventListener("click", () => {
+        copyText(getFrameText(), $("copyFrameBtn"));
+    });
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+    // 初始化
+    updateCustomVisibility();
+    updateStats();
+    calculate();
+
+})();
+</script>
+
+</body>
+</html>
