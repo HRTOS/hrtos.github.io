@@ -969,51 +969,47 @@
     canvas.addEventListener("click", togglePixel);
 
     function loadCharacter(char) {
-        if (!char) return;
+    if (!char) return;
 
-        lastCharacter = char;
-        $("characterInput").value = char;
+    lastCharacter = char;
+    $("characterInput").value = char;
 
-        const tempCanvas = document.createElement("canvas");
-        const tempCtx = tempCanvas.getContext("2d");
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = width;
+    tempCanvas.height = height;
 
-        tempCanvas.width = width;
-        tempCanvas.height = height;
+    const tempCtx = tempCanvas.getContext("2d", {
+        willReadFrequently: true
+    });
 
-        tempCtx.clearRect(0, 0, width, height);
-        tempCtx.fillStyle = "#000";
-        tempCtx.fillRect(0, 0, width, height);
+    // 透明背景，不再填充黑色
+    tempCtx.clearRect(0, 0, width, height);
 
-        tempCtx.fillStyle = "#fff";
-        tempCtx.textAlign = "center";
-        tempCtx.textBaseline = "middle";
+    tempCtx.fillStyle = "#fff";
+    tempCtx.textAlign = "center";
+    tempCtx.textBaseline = "middle";
 
-        const fontSize = Math.min(width, height) * 0.88;
+    const fontSize = Math.min(width, height) * 0.88;
+    tempCtx.font = fontSize +
+        'px "Microsoft YaHei", "SimHei", sans-serif';
 
-        tempCtx.font = fontSize + 'px "Microsoft YaHei", "SimHei", sans-serif';
+    tempCtx.fillText(char, width / 2, height / 2 + 0.5);
 
-        tempCtx.fillText(
-            char,
-            width / 2,
-            height / 2 + 0.5
-        );
+    const image = tempCtx.getImageData(
+        0, 0, width, height
+    );
 
-        const image = tempCtx.getImageData(
-            0, 0, width, height
-        );
+    pixels = Array.from({ length: height }, (_, y) =>
+        Array.from({ length: width }, (_, x) => {
+            const index = (y * width + x) * 4;
+            return image.data[index + 3] > 80 ? 1 : 0;
+        })
+    );
 
-        pixels = Array.from(
-            { length: height },
-            (_, y) => Array.from(
-                { length: width },
-                (_, x) => image.data[(y * width + x) * 4 + 3] > 80 ? 1 : 0
-            )
-        );
-
-        drawGrid();
-        updateStats();
-        generateFont();
-    }
+    drawGrid();
+    updateStats();
+    generateFont();
+}
 
     function getBytes() {
         const bytes = [];
