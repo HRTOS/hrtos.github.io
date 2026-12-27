@@ -782,7 +782,7 @@
                                     class="lcd-input"
                                     id="targetWidth"
                                     min="1"
-                                    max="1024"
+                                    max="8192"
                                     value="128">
                             </div>
 
@@ -793,7 +793,7 @@
                                     class="lcd-input"
                                     id="targetHeight"
                                     min="1"
-                                    max="1024"
+                                    max="8192"
                                     value="64">
                             </div>
 
@@ -1164,8 +1164,8 @@ void LCD_DisplayImage(void)
     let originalWidth = 0;
     let originalHeight = 0;
 
-    const MAX_DIMENSION = 1024;
-    const MAX_PIXELS = 1048576;
+    const MAX_DIMENSION = 8192;
+    const MAX_PIXELS = 32000000;
 
     // 显示错误
     function showError(message) {
@@ -1202,7 +1202,7 @@ void LCD_DisplayImage(void)
 
             if (img.width > MAX_DIMENSION ||
                 img.height > MAX_DIMENSION) {
-                showError("图片原始尺寸过大，请使用不超过 1024×1024 的图片。");
+                showError("图片原始尺寸过大，请使用不超过 8192×8192 的图片。");
                 return;
             }
 
@@ -1255,7 +1255,7 @@ void LCD_DisplayImage(void)
             width < 1 || height < 1 ||
             width > MAX_DIMENSION ||
             height > MAX_DIMENSION) {
-            throw new Error("图片宽度和高度必须在 1～1024 像素之间。");
+            throw new Error("图片宽度和高度必须在 1～8192 像素之间。");
         }
 
         if (width * height > MAX_PIXELS) {
