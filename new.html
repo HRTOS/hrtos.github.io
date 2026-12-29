@@ -1,432 +1,2574 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#05080d">
-  <meta name="color-scheme" content="dark">
-  <title>HRTOS — 8051 实时操作系统 | 51 单片机 RTOS 内核与完整开发生态</title>
-  <meta name="description" content="HRTOS 是面向经典 8051（MCS-51）单片机的实时操作系统，专注实时内核、优先级调度、中断管理、上下文切换与系统资源管理。提供 Shell、Modbus RTU、IPC、驱动、API 参考、系统手册和工程示例，持续维护完整的 8051 RTOS 开发体系。">
-  <meta name="keywords" content="HRTOS,8051操作系统,8051 RTOS,8051实时操作系统,51单片机操作系统,51单片机实时操作系统,硬实时操作系统,嵌入式实时操作系统,8051实时内核,实时任务调度,优先级抢占调度,8051任务管理,中断管理,上下文切换,系统资源管理,8051 RTOS开发,Keil C51,MCS-51">
-  <meta name="author" content="HRTOS">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-  <link rel="canonical" href="https://hrtos.com/">
-  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:site_name" content="HRTOS">
-  <meta property="og:title" content="HRTOS — 面向 8051 的实时操作系统">
-  <meta property="og:description" content="专注 8051 实时内核、任务调度、中断管理与完整工程开发生态。">
-  <meta property="og:url" content="https://hrtos.com/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HRTOS — 8051 实时操作系统">
-  <meta name="twitter:description" content="为经典 8051 架构构建持续维护的实时操作系统与工程开发体系。">
-  <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"SoftwareApplication",
-    "@id":"https://hrtos.com/#software",
-    "name":"HRTOS",
-    "alternateName":"8051 RTOS",
-    "url":"https://hrtos.com/",
-    "applicationCategory":"DeveloperApplication",
-    "applicationSubCategory":"8051 实时操作系统",
-    "operatingSystem":"8051 / MCS-51 based embedded systems",
-    "inLanguage":"zh-CN",
-    "description":"HRTOS 是面向经典 8051（MCS-51）单片机的实时操作系统，专注实时内核、任务调度、中断管理、上下文切换与系统资源管理，并提供 Shell、Modbus RTU、IPC、驱动、API 文档、系统手册和工程示例。",
-    "keywords":"8051操作系统,8051 RTOS,51单片机实时操作系统,HRTOS,实时内核,任务调度,中断管理",
-    "featureList":[
-      "8051 实时内核","优先级任务调度","中断管理","上下文切换",
-      "系统资源管理","Shell","Modbus RTU","IPC","驱动与 API 参考","工程示例"
-    ]
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+
+<title>HRTOS - 面向 8051 微控制器的实时操作系统</title>
+
+<meta name="description" content="HRTOS 是面向增强型 8051 微控制器的实时操作系统，提供确定性任务调度、中断管理、资源管理、开发工具、技术百科、驱动组件及完整工程文档。始于 2017，持续维护。">
+
+<meta name="keywords" content="HRTOS,8051,51单片机,实时操作系统,RTOS,STC单片机,STC8H,任务调度,嵌入式操作系统,单片机开发工具">
+
+<meta name="author" content="HRTOS">
+<meta name="robots" content="index,follow">
+
+<link rel="canonical" href="https://hrtos.com/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="HRTOS - Engineering Real-Time on 8051">
+<meta property="og:description" content="面向 8051 微控制器的实时操作系统与完整开发生态。">
+<meta property="og:url" content="https://hrtos.com/">
+<meta property="og:site_name" content="HRTOS">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="HRTOS - Engineering Real-Time on 8051">
+<meta name="twitter:description" content="A Complete Operating System for 8051 Microcontrollers.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "HRTOS",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "8051 Microcontrollers",
+  "description": "A real-time operating system and development ecosystem for 8051 microcontrollers.",
+  "url": "https://hrtos.com/",
+  "author": {
+    "@type": "Organization",
+    "name": "HRTOS"
   }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"WebSite",
-    "@id":"https://hrtos.com/#website",
-    "url":"https://hrtos.com/",
-    "name":"HRTOS",
-    "inLanguage":"zh-CN",
-    "description":"HRTOS 8051 实时操作系统官方网站，提供系统文档、API 参考、开发示例与下载资源。"
-  }
-  </script>
-  <style>
-    :root{
-      --bg:#05080d;--bg2:#080e17;--panel:#0b131e;--line:rgba(161,190,218,.14);
-      --text:#edf5fb;--muted:#8da1b4;--cyan:#8cecff;--blue:#4da9ff;
-      --max:1200px;--ease:cubic-bezier(.2,.75,.2,1)
+}
+</script>
+
+<style>
+/* =====================================================
+   HRTOS OFFICIAL WEBSITE
+   Standalone Homepage
+   HTML + CSS + Vanilla JavaScript
+   No external dependencies
+===================================================== */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+
+    --navy: #101827;
+    --navy-light: #172438;
+    --navy-border: #29384d;
+
+    --text: #172033;
+    --text-secondary: #64748b;
+    --text-light: #94a3b8;
+
+    --bg: #ffffff;
+    --bg-soft: #f8fafc;
+    --bg-blue: #f1f6fd;
+
+    --border: #e5eaf1;
+
+    --radius: 12px;
+    --radius-lg: 18px;
+
+    --container: 1180px;
+
+    --shadow:
+        0 8px 30px rgba(15, 23, 42, .045);
+
+    --shadow-hover:
+        0 16px 40px rgba(15, 23, 42, .09);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        "Microsoft YaHei",
+        "PingFang SC",
+        Arial,
+        sans-serif;
+
+    color: var(--text);
+    background: var(--bg);
+
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font: inherit;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+.container {
+    width: min(var(--container), calc(100% - 48px));
+    margin: 0 auto;
+}
+
+.section {
+    padding: 92px 0;
+}
+
+.section-soft {
+    background: var(--bg-soft);
+}
+
+.section-blue {
+    background: var(--bg-blue);
+}
+
+.section-heading {
+    max-width: 720px;
+    margin-bottom: 44px;
+}
+
+.section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+
+    margin-bottom: 15px;
+}
+
+.section-tag::before {
+    content: "";
+    width: 20px;
+    height: 2px;
+    background: var(--primary);
+}
+
+.section-title {
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 750;
+    letter-spacing: -1px;
+    line-height: 1.35;
+}
+
+.section-desc {
+    margin-top: 15px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    max-width: 660px;
+}
+
+.text-blue {
+    color: var(--primary);
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    height: 72px;
+
+    background: rgba(255,255,255,.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    border-bottom: 1px solid rgba(226,232,240,.85);
+}
+
+.header-inner {
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+
+    font-size: 24px;
+    font-weight: 850;
+    letter-spacing: -.8px;
+    color: var(--navy);
+}
+
+.logo-mark {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: var(--primary);
+    color: white;
+
+    font-size: 23px;
+    font-weight: 850;
+    font-style: italic;
+}
+
+.logo small {
+    display: block;
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: 1.6px;
+    color: var(--text-secondary);
+    line-height: 1.2;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.nav a {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    transition: color .2s;
+}
+
+.nav a:hover {
+    color: var(--primary);
+}
+
+.nav .nav-download {
+    background: var(--primary);
+    color: white;
+    padding: 9px 19px;
+    border-radius: 7px;
+}
+
+.nav .nav-download:hover {
+    color: white;
+    background: var(--primary-dark);
+}
+
+.menu-toggle {
+    display: none;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    cursor: pointer;
+    padding: 7px;
+}
+
+.menu-toggle svg {
+    width: 25px;
+    height: 25px;
+}
+
+/* =====================================================
+   HERO
+===================================================== */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+
+    color: white;
+
+    background:
+        radial-gradient(
+            ellipse at 78% 40%,
+            rgba(37,99,235,.20),
+            transparent 43%
+        ),
+        linear-gradient(
+            115deg,
+            #101827 0%,
+            #14243a 60%,
+            #101d30 100%
+        );
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            rgba(148,163,184,.055) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(148,163,184,.055) 1px,
+            transparent 1px
+        );
+
+    background-size: 48px 48px;
+
+    mask-image:
+        linear-gradient(to right, transparent, black 65%);
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 1;
+
+    min-height: 555px;
+
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    align-items: center;
+    gap: 40px;
+
+    padding-top: 65px;
+    padding-bottom: 70px;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    border: 1px solid rgba(96,165,250,.28);
+    background: rgba(37,99,235,.12);
+
+    color: #93c5fd;
+
+    padding: 7px 13px;
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+
+    margin-bottom: 27px;
+}
+
+.hero-label span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #60a5fa;
+}
+
+.hero h1 {
+    font-size: clamp(42px, 5.5vw, 67px);
+    font-weight: 850;
+    line-height: 1.1;
+    letter-spacing: -2.7px;
+}
+
+.hero h1 .accent {
+    color: #60a5fa;
+}
+
+.hero-cn {
+    margin-top: 23px;
+    font-size: clamp(18px, 2vw, 23px);
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.hero-desc {
+    margin-top: 17px;
+    max-width: 520px;
+
+    font-size: 15px;
+    color: #aab9cc;
+    line-height: 1.9;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 32px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 12px 22px;
+
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 650;
+
+    transition:
+        background .2s,
+        transform .2s,
+        border-color .2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #3b82f6;
+}
+
+.btn-outline {
+    border: 1px solid rgba(203,213,225,.4);
+    color: white;
+    background: rgba(255,255,255,.025);
+}
+
+.btn-outline:hover {
+    border-color: #93c5fd;
+    background: rgba(255,255,255,.06);
+}
+
+.btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+.hero-note {
+    margin-top: 27px;
+    font-size: 12px;
+    color: #8293aa;
+}
+
+/* Hero technical illustration */
+
+.hero-visual {
+    position: relative;
+    min-height: 350px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chip {
+    position: relative;
+
+    width: 245px;
+    height: 245px;
+
+    border: 1px solid rgba(96,165,250,.4);
+    border-radius: 22px;
+
+    background:
+        linear-gradient(145deg,
+            rgba(30,58,95,.95),
+            rgba(13,28,47,.95)
+        );
+
+    box-shadow:
+        0 0 0 12px rgba(59,130,246,.035),
+        0 0 0 26px rgba(59,130,246,.025),
+        0 25px 90px rgba(0,0,0,.3);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 2;
+}
+
+.chip::before {
+    content: "";
+    position: absolute;
+    inset: 13px;
+
+    border: 1px solid rgba(96,165,250,.19);
+    border-radius: 13px;
+}
+
+.chip-logo {
+    font-size: 69px;
+    line-height: 1;
+    font-weight: 850;
+    font-style: italic;
+
+    color: #60a5fa;
+
+    text-shadow: 0 0 30px rgba(59,130,246,.5);
+}
+
+.chip-name {
+    margin-top: 12px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.chip-sub {
+    margin-top: 4px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #93a9c4;
+}
+
+.chip-lines {
+    position: absolute;
+    width: 370px;
+    height: 370px;
+    border: 1px solid rgba(96,165,250,.12);
+    border-radius: 50%;
+}
+
+.chip-lines::before,
+.chip-lines::after {
+    content: "";
+    position: absolute;
+    inset: 25px;
+    border: 1px dashed rgba(96,165,250,.16);
+    border-radius: 50%;
+}
+
+.chip-lines::after {
+    inset: 58px;
+}
+
+.hero-floating {
+    position: absolute;
+    z-index: 3;
+
+    padding: 10px 14px;
+
+    border: 1px solid rgba(96,165,250,.2);
+    border-radius: 7px;
+
+    background: rgba(23,36,56,.92);
+    color: #cbd5e1;
+
+    font-size: 11px;
+    font-weight: 650;
+
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+}
+
+.hero-floating strong {
+    color: #60a5fa;
+    margin-right: 5px;
+}
+
+.float-one {
+    top: 45px;
+    right: 0;
+}
+
+.float-two {
+    left: -5px;
+    bottom: 85px;
+}
+
+.float-three {
+    right: 0;
+    bottom: 45px;
+}
+
+/* =====================================================
+   BRAND STRIP
+===================================================== */
+
+.brand-strip {
+    background: white;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand-strip-inner {
+    min-height: 100px;
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+}
+
+.brand-item {
+    text-align: center;
+    padding: 16px;
+    border-right: 1px solid var(--border);
+}
+
+.brand-item:last-child {
+    border-right: none;
+}
+
+.brand-number {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.3;
+}
+
+.brand-label {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* =====================================================
+   CORE FEATURES
+===================================================== */
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.feature-card {
+    padding: 26px 23px;
+
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    transition:
+        transform .25s,
+        box-shadow .25s,
+        border-color .25s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    border-color: #bfdbfe;
+    box-shadow: var(--shadow-hover);
+}
+
+.feature-icon {
+    width: 47px;
+    height: 47px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--primary-light);
+    color: var(--primary);
+
+    border-radius: 10px;
+    margin-bottom: 21px;
+}
+
+.feature-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.feature-card h3 {
+    font-size: 17px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+.feature-link {
+    display: inline-flex;
+    margin-top: 19px;
+
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =====================================================
+   PRODUCT
+===================================================== */
+
+.product-section {
+    background: #f8fafc;
+}
+
+.product-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 55px;
+    align-items: center;
+}
+
+.product-visual {
+    min-height: 335px;
+
+    background:
+        radial-gradient(
+            circle at 50% 45%,
+            rgba(59,130,246,.19),
+            transparent 58%
+        ),
+        #101827;
+
+    border-radius: var(--radius-lg);
+    padding: 34px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    color: white;
+    overflow: hidden;
+}
+
+.product-visual-label {
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 2px;
+}
+
+.product-visual-title {
+    margin-top: 15px;
+    font-size: 40px;
+    font-weight: 850;
+    letter-spacing: -1px;
+}
+
+.product-visual-version {
+    margin-top: 8px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.product-code {
+    margin-top: 32px;
+    padding: 15px;
+
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 7px;
+
+    color: #a5c9fa;
+    font-size: 11px;
+    line-height: 2;
+    font-family: Consolas, monospace;
+}
+
+.product-content h2 {
+    font-size: 32px;
+    line-height: 1.35;
+    margin-bottom: 15px;
+}
+
+.product-content > p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.product-list {
+    margin-top: 25px;
+    display: grid;
+    gap: 15px;
+}
+
+.product-list-item {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+}
+
+.check-icon {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #dbeafe;
+    color: var(--primary);
+    border-radius: 50%;
+
+    font-size: 12px;
+    font-weight: 800;
+    margin-top: 2px;
+}
+
+.product-list-item strong {
+    display: block;
+    font-size: 14px;
+}
+
+.product-list-item span {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+/* =====================================================
+   TOOLS
+===================================================== */
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+}
+
+.tool-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    padding: 22px;
+
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    transition: .25s;
+}
+
+.tool-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: #bfdbfe;
+}
+
+.tool-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--primary);
+    background: #eff6ff;
+    border-radius: 9px;
+}
+
+.tool-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.tool-info h3 {
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.tool-info p {
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.tools-more {
+    margin-top: 30px;
+    text-align: center;
+}
+
+/* =====================================================
+   WIKI
+===================================================== */
+
+.wiki-section {
+    background: #101827;
+    color: white;
+    overflow: hidden;
+}
+
+.wiki-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 65px;
+    align-items: center;
+}
+
+.wiki-section .section-tag {
+    color: #93c5fd;
+}
+
+.wiki-section .section-tag::before {
+    background: #60a5fa;
+}
+
+.wiki-section .section-title {
+    color: white;
+}
+
+.wiki-section .section-desc {
+    color: #a6b5c9;
+}
+
+.wiki-categories {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.wiki-category {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 13px 15px;
+
+    border: 1px solid #29384d;
+    border-radius: 8px;
+
+    color: #d5e0ed;
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: .2s;
+}
+
+.wiki-category:hover {
+    background: #1b2c44;
+    border-color: #3b82f6;
+}
+
+.wiki-category span {
+    color: #60a5fa;
+    font-size: 17px;
+}
+
+.wiki-preview {
+    padding: 24px;
+
+    border: 1px solid #34465e;
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #17263b,
+            #111d30
+        );
+
+    box-shadow: 0 25px 70px rgba(0,0,0,.2);
+}
+
+.wiki-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 17px;
+    border-bottom: 1px solid #304159;
+}
+
+.wiki-preview-header strong {
+    font-size: 14px;
+}
+
+.wiki-preview-header span {
+    font-size: 10px;
+    color: #93c5fd;
+    letter-spacing: 1px;
+}
+
+.wiki-article {
+    padding: 17px 0;
+    border-bottom: 1px solid #29384d;
+}
+
+.wiki-article:last-child {
+    border-bottom: 0;
+}
+
+.wiki-article h4 {
+    font-size: 13px;
+    color: #e2e8f0;
+}
+
+.wiki-article p {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #8fa2ba;
+}
+
+/* =====================================================
+   ECOSYSTEM
+===================================================== */
+
+.eco-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.eco-card {
+    padding: 25px 21px;
+
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    transition: .25s;
+}
+
+.eco-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+.eco-number {
+    color: #bfdbfe;
+    font-size: 27px;
+    font-weight: 850;
+}
+
+.eco-card h3 {
+    margin-top: 14px;
+    font-size: 16px;
+}
+
+.eco-card p {
+    margin-top: 9px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.eco-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 17px;
+}
+
+.eco-tags span {
+    padding: 4px 8px;
+    border-radius: 4px;
+
+    color: #475569;
+    background: #f1f5f9;
+
+    font-size: 10px;
+}
+
+/* =====================================================
+   RESOURCES
+===================================================== */
+
+.resources-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.resource-card {
+    padding: 25px 20px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    transition: .2s;
+}
+
+.resource-card:hover {
+    border-color: #93c5fd;
+    background: #f8fbff;
+}
+
+.resource-card svg {
+    width: 26px;
+    height: 26px;
+    color: var(--primary);
+    margin-bottom: 17px;
+}
+
+.resource-card h3 {
+    font-size: 15px;
+}
+
+.resource-card p {
+    margin-top: 7px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.resource-card .resource-arrow {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* =====================================================
+   CTA
+===================================================== */
+
+.cta {
+    padding: 65px 0;
+    background:
+        linear-gradient(110deg,#1d4ed8,#2563eb);
+    color: white;
+}
+
+.cta-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 35px;
+}
+
+.cta h2 {
+    font-size: 28px;
+    line-height: 1.4;
+}
+
+.cta p {
+    margin-top: 8px;
+    color: #dbeafe;
+    font-size: 13px;
+}
+
+.btn-white {
+    flex-shrink: 0;
+    background: white;
+    color: #1d4ed8;
+}
+
+.btn-white:hover {
+    background: #eff6ff;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.footer {
+    background: #101827;
+    color: white;
+    padding: 65px 0 0;
+}
+
+.footer-main {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr 1fr 1fr;
+    gap: 45px;
+
+    padding-bottom: 48px;
+}
+
+.footer-brand p {
+    max-width: 300px;
+    margin-top: 18px;
+
+    color: #91a1b7;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.footer-brand .logo {
+    color: white;
+}
+
+.footer-column h4 {
+    font-size: 13px;
+    margin-bottom: 18px;
+    color: #e2e8f0;
+}
+
+.footer-column a {
+    display: block;
+    margin-top: 11px;
+
+    color: #91a1b7;
+    font-size: 12px;
+
+    transition: color .2s;
+}
+
+.footer-column a:hover {
+    color: #60a5fa;
+}
+
+.footer-bottom {
+    min-height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    border-top: 1px solid #29384d;
+
+    color: #8191a7;
+    font-size: 11px;
+}
+
+.footer-bottom a {
+    color: #93c5fd;
+}
+
+.footer-bottom-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* =====================================================
+   ANIMATION
+===================================================== */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
     }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth;scroll-padding-top:90px}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"SF Pro Display","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;overflow-x:hidden}
-    a{color:inherit;text-decoration:none}
-    button,a{-webkit-tap-highlight-color:transparent}
-    .wrap{width:min(var(--max),calc(100% - 48px));margin:auto}
-    .noise{position:fixed;inset:0;pointer-events:none;z-index:10;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
-    .topline{height:1px;background:linear-gradient(90deg,transparent,rgba(110,207,255,.65),transparent)}
-    .nav{height:76px;position:fixed;z-index:20;inset:0 0 auto;border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
-    .nav.scrolled{background:rgba(5,8,13,.84);backdrop-filter:blur(18px);border-color:var(--line)}
-    .nav-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
-    .brand{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;letter-spacing:.2em}
-    .brand-mark{width:29px;height:29px;border:1px solid rgba(140,236,255,.7);display:grid;place-items:center;transform:rotate(45deg);box-shadow:0 0 22px rgba(77,169,255,.2)}
-    .brand-mark:after{content:"";width:9px;height:9px;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
-    .brand span:last-child{color:#f2f8fc}
-    .nav-links{display:flex;align-items:center;gap:30px;color:#9fb1c1;font-size:13px}
-    .nav-links a{transition:color .2s}.nav-links a:hover{color:var(--cyan)}
-    .nav-cta{border:1px solid rgba(140,236,255,.35);padding:9px 15px;color:var(--cyan);letter-spacing:.04em}
-    .menu-toggle{display:none;background:none;border:1px solid var(--line);color:white;padding:8px 11px}
-    .hero{min-height:850px;height:100svh;max-height:1080px;position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line)}
-    .hero:before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at 72% 46%,rgba(24,105,153,.2),transparent 36%),radial-gradient(ellipse at 18% 72%,rgba(24,61,105,.15),transparent 34%),linear-gradient(115deg,#05080d 12%,#07111c 58%,#05080d 100%)}
-    .hero-grid{position:absolute;inset:0;z-index:-2;opacity:.22;background-image:linear-gradient(rgba(125,186,220,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(125,186,220,.12) 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(90deg,transparent 2%,#000 52%,#000 100%)}
-    .hero-art{position:absolute;z-index:-1;width:min(62vw,850px);aspect-ratio:1;right:-5%;top:48%;transform:translateY(-50%);pointer-events:none}
-    .core{position:absolute;inset:25%;border-radius:50%;background:radial-gradient(circle,rgba(130,231,255,.26),rgba(44,132,192,.1) 26%,transparent 68%);filter:blur(12px);animation:pulse 6s ease-in-out infinite}
-    .orbit{position:absolute;inset:12%;border:1px solid rgba(127,211,244,.24);border-radius:50%;transform:rotate(-28deg) scaleY(.48);box-shadow:0 0 45px rgba(46,151,207,.08),inset 0 0 45px rgba(46,151,207,.04)}
-    .orbit.o2{inset:20%;transform:rotate(48deg) scaleY(.58);border-color:rgba(117,179,231,.32);animation:spin 34s linear infinite}
-    .orbit.o3{inset:4%;transform:rotate(90deg) scaleY(.28);border-color:rgba(110,221,255,.16)}
-    .orbit:after{content:"";position:absolute;width:8px;height:8px;top:16%;left:17%;border-radius:50%;background:#a9f1ff;box-shadow:0 0 20px 5px rgba(105,219,255,.8)}
-    .orbit.o2:after{top:78%;left:79%;width:5px;height:5px}
-    .core-ring{position:absolute;inset:33%;border:1px solid rgba(153,229,255,.58);transform:rotate(45deg);box-shadow:0 0 35px rgba(89,192,255,.18),inset 0 0 28px rgba(89,192,255,.1)}
-    .core-ring:before,.core-ring:after{content:"";position:absolute;inset:15%;border:1px solid rgba(124,211,255,.4);transform:rotate(30deg)}
-    .core-ring:after{inset:30%;transform:rotate(60deg);background:radial-gradient(circle,rgba(144,237,255,.18),transparent 70%)}
-    .trace{position:absolute;height:1px;background:linear-gradient(90deg,transparent,rgba(132,222,255,.65),transparent);transform-origin:left;opacity:.6}
-    .t1{width:48%;top:42%;left:3%;transform:rotate(18deg)}.t2{width:40%;top:67%;left:48%;transform:rotate(-22deg)}
-    .hero-content{padding-top:90px;position:relative;z-index:2;max-width:690px}
-    .overline{display:flex;align-items:center;gap:12px;color:#9ab5c9;font-size:11px;letter-spacing:.24em;text-transform:uppercase}
-    .overline:before{content:"";width:34px;height:1px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-    h1{font-size:clamp(76px,12vw,154px);letter-spacing:-.095em;line-height:.88;margin:32px 0 24px;font-weight:780;color:#f1f8fc}
-    h1 .glow{color:var(--cyan);text-shadow:0 0 42px rgba(111,218,255,.25)}
-    .hero-cn{font-size:clamp(21px,2.4vw,29px);font-weight:500;letter-spacing:.04em;margin:0 0 15px;color:#e7f2f8}
-    .hero-desc{max-width:600px;color:#91a7b9;font-size:15px;line-height:2;margin:0}
-    .hero-actions{display:flex;align-items:center;gap:13px;margin-top:34px;flex-wrap:wrap}
-    .button{display:inline-flex;align-items:center;justify-content:center;gap:18px;padding:14px 20px;font-size:13px;letter-spacing:.04em;border:1px solid rgba(143,218,245,.42);transition:transform .25s,border-color .25s,background .25s}
-    .button.primary{background:var(--cyan);color:#041018;border-color:var(--cyan);font-weight:750}
-    .button:hover{transform:translateY(-3px);border-color:var(--cyan)}
-    .button.secondary{color:#dceaf2;background:rgba(8,19,29,.35)}
-    .arrow{font-size:18px;line-height:1}
-    .hero-foot{position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;color:#647d90;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
-    .scroll-cue{display:flex;align-items:center;gap:12px}.scroll-cue:before{content:"";height:1px;width:44px;background:#62869e}
-    .hero-index{font-variant-numeric:tabular-nums}
-    .section{padding:130px 0;position:relative}
-    .section-head{display:grid;grid-template-columns:.7fr 1.3fr;gap:50px;align-items:end;margin-bottom:58px}
-    .eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.22em;text-transform:uppercase}
-    h2{font-size:clamp(35px,5vw,62px);letter-spacing:-.055em;line-height:1.12;margin:15px 0 0;font-weight:650}
-    .section-intro{max-width:570px;color:var(--muted);font-size:14px;line-height:2;margin:0 0 4px}
-    .architecture{background:linear-gradient(180deg,#080e16,#060a10)}
-    .architecture-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:16px}
-    .feature{position:relative;min-height:330px;padding:34px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(14,30,44,.88),rgba(7,14,23,.88));overflow:hidden}
-    .feature:after{content:"";position:absolute;width:250px;height:250px;right:-100px;bottom:-135px;border:1px solid rgba(123,221,255,.2);border-radius:50%;box-shadow:0 0 0 25px rgba(123,221,255,.025),0 0 0 55px rgba(123,221,255,.02)}
-    .feature.primary-feature{grid-row:span 2;min-height:500px;background:radial-gradient(ellipse at 82% 80%,rgba(29,115,158,.2),transparent 38%),linear-gradient(135deg,#0d1b29,#080e17 70%)}
-    .feature-number{font-size:11px;letter-spacing:.16em;color:#6f91a7}
-    .feature-icon{width:46px;height:46px;margin:28px 0 22px;border:1px solid rgba(140,236,255,.42);display:grid;place-items:center;color:var(--cyan);font-size:20px}
-    .feature h3{font-size:25px;letter-spacing:-.035em;margin:0 0 12px;font-weight:620}
-    .feature p{max-width:520px;color:#91a7b8;font-size:13px;line-height:2;margin:0}
-    .feature-link{display:inline-flex;gap:12px;align-items:center;margin-top:25px;color:var(--cyan);font-size:12px;letter-spacing:.04em}
-    .feature-code{position:absolute;right:25px;bottom:22px;color:rgba(128,202,232,.14);font:700 82px/1 monospace;letter-spacing:-.1em}
-    .primary-feature .feature-code{font-size:120px;right:28px;bottom:25px}
-    .capabilities{background:#05080d}
-    .cap-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
-    .cap{padding:26px 23px;min-height:170px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .25s}
-    .cap:hover{background:rgba(92,183,224,.06)}
-    .cap small{color:#66879c;font-size:10px;letter-spacing:.16em}
-    .cap h3{font-size:17px;margin:20px 0 7px;font-weight:600}
-    .cap p{font-size:12px;line-height:1.8;color:#8499aa;margin:0}
-    .statement{padding:110px 0;background:linear-gradient(110deg,#0a1420,#07101a 60%,#080d14);border-block:1px solid var(--line);overflow:hidden}
-    .statement-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-    .statement h2{font-size:clamp(36px,5vw,64px)}
-    .statement-copy{color:#9aafbf;font-size:14px;line-height:2.1;max-width:520px}
-    .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px}
-    .principle{border-top:1px solid rgba(140,236,255,.4);padding-top:15px}
-    .principle strong{display:block;font-size:12px;color:#dcebf3;letter-spacing:.08em}
-    .principle span{display:block;font-size:11px;color:#71899b;margin-top:7px;line-height:1.7}
-    .diagram{min-height:360px;position:relative;border:1px solid var(--line);background:radial-gradient(circle at center,rgba(37,121,163,.13),transparent 55%),rgba(3,9,15,.5);display:grid;place-items:center;overflow:hidden}
-    .diagram:before,.diagram:after{content:"";position:absolute;border:1px solid rgba(125,207,239,.16);border-radius:50%;width:260px;height:260px}
-    .diagram:after{width:340px;height:340px}
-    .diagram-core{width:118px;height:118px;border:1px solid rgba(140,236,255,.7);display:grid;place-items:center;color:var(--cyan);font-size:14px;letter-spacing:.14em;box-shadow:0 0 45px rgba(78,180,224,.13),inset 0 0 35px rgba(78,180,224,.1);background:rgba(9,28,40,.72);z-index:1}
-    .diagram-node{position:absolute;padding:8px 11px;border:1px solid rgba(130,195,224,.24);background:#09131e;color:#9bb8c9;font-size:10px;letter-spacing:.08em}
-    .n1{top:13%;left:50%;transform:translateX(-50%)}.n2{right:8%;top:48%}.n3{bottom:13%;left:50%;transform:translateX(-50%)}.n4{left:8%;top:48%}
-    .resources{background:#080e16}
-    .resource-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .resource{padding:26px;border:1px solid var(--line);background:rgba(8,17,27,.75);min-height:190px;transition:transform .25s,border-color .25s}
-    .resource:hover{transform:translateY(-4px);border-color:rgba(140,236,255,.45)}
-    .resource .tag{font-size:10px;color:var(--cyan);letter-spacing:.16em}
-    .resource h3{font-size:19px;margin:17px 0 8px;font-weight:600}
-    .resource p{font-size:12px;line-height:1.9;color:#879eaf;margin:0}
-    .resource a{display:inline-flex;margin-top:18px;color:#d4e8f2;font-size:12px;gap:10px}
-    .code-section{background:#05080d}
-    .code-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:45px;align-items:start}
-    .code-copy h2{font-size:clamp(34px,4vw,50px)}
-    .code-copy p{font-size:13px;line-height:2;color:#8ca2b4;margin-top:18px}
-    .code-window{border:1px solid rgba(131,190,220,.2);background:#080f18;box-shadow:0 24px 80px rgba(0,0,0,.25)}
-    .code-bar{height:42px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 15px;gap:7px;color:#7891a4;font-size:10px}
-    .dot{width:6px;height:6px;border-radius:50%;background:#426277}
-    pre{margin:0;padding:25px;overflow:auto;color:#b9d1df;font:12px/1.9 "SFMono-Regular",Consolas,monospace;white-space:pre}
-    .kw{color:#79cfff}.fn{color:#b6e6a5}.cm{color:#617d91}
-    .cta{padding:115px 0;text-align:center;background:radial-gradient(ellipse at 50% 100%,rgba(27,105,148,.18),transparent 50%),#080e16;border-top:1px solid var(--line)}
-    .cta h2{font-size:clamp(38px,6vw,70px);max-width:850px;margin:18px auto}
-    .cta p{max-width:640px;margin:0 auto;color:#8da4b5;font-size:14px;line-height:2}
-    .cta .hero-actions{justify-content:center}
-    footer{padding:35px 0 42px;background:#04070b;border-top:1px solid var(--line)}
-    .footer-top{display:flex;align-items:center;justify-content:space-between;gap:25px;padding-bottom:25px}
-    .footer-brand{font-weight:800;letter-spacing:.2em}
-    .footer-note{color:#708697;font-size:11px}
-    .footer-links{display:flex;flex-wrap:wrap;gap:18px;color:#8ca1b1;font-size:11px}
-    .footer-links a:hover{color:var(--cyan)}
-    .copyright{border-top:1px solid rgba(140,180,205,.1);padding-top:20px;margin-top:20px;color:#526879;font-size:10px;letter-spacing:.04em}
-    .reveal{opacity:1;transform:none}
-    .js-motion .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-    .js-motion .reveal.visible{opacity:1;transform:none}
-    @keyframes spin{to{transform:rotate(408deg) scaleY(.58)}}
-    @keyframes pulse{0%,100%{opacity:.65;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
-    @media(max-width:900px){
-      .nav-links{gap:15px}.hero-art{right:-22%;width:78vw;opacity:.75}
-      .section-head{grid-template-columns:1fr;gap:18px}.architecture-grid{grid-template-columns:1fr 1fr}
-      .feature.primary-feature{grid-row:auto;grid-column:span 2;min-height:370px}
-      .cap-grid{grid-template-columns:repeat(2,1fr)}.statement-inner{grid-template-columns:1fr}
-      .diagram{min-height:320px}.code-layout{grid-template-columns:1fr}.resource-grid{grid-template-columns:repeat(2,1fr)}
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
-    @media(max-width:640px){
-      .wrap{width:min(var(--max),calc(100% - 36px))}.nav{height:66px}.nav-links{display:none;position:absolute;top:65px;left:0;right:0;padding:18px;background:rgba(5,9,15,.97);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}
-      .nav-links.open{display:flex}.nav-links a{padding:12px 18px}.nav-cta{margin-top:8px;text-align:center}.menu-toggle{display:block}
-      .hero{min-height:760px;height:auto;padding:130px 0 110px}.hero-art{width:115vw;right:-53%;top:52%;opacity:.52}
-      .hero-content{padding-top:35px}.hero h1{font-size:clamp(76px,22vw,112px);margin-top:28px}.hero-desc{font-size:13px}
-      .hero-foot{bottom:22px;font-size:8px}.section{padding:86px 0}.section-head{margin-bottom:35px}
-      .architecture-grid,.resource-grid{grid-template-columns:1fr}.feature.primary-feature{grid-column:auto;min-height:390px}.feature{min-height:270px;padding:26px}
-      .cap-grid{grid-template-columns:1fr 1fr}.cap{padding:19px 15px;min-height:160px}.cap h3{font-size:15px}
-      .statement{padding:82px 0}.principles{grid-template-columns:1fr;gap:20px}.diagram{min-height:285px}
-      .resource{min-height:160px}.code-layout{gap:25px}pre{font-size:10px;padding:18px}
-      .cta{padding:85px 0}.footer-top{align-items:flex-start;flex-direction:column}.footer-links{gap:12px 17px}
+}
+
+.hero-content {
+    animation: fadeUp .7s ease both;
+}
+
+.hero-visual {
+    animation: fadeUp .9s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
-    @media(prefers-reduced-motion:reduce){
-      html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-      .js-motion .reveal{opacity:1;transform:none}
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1000px) {
+    .nav {
+        gap: 19px;
     }
-  </style>
+
+    .feature-grid,
+    .eco-grid,
+    .resources-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tools-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero-inner {
+        grid-template-columns: 1fr  .8fr;
+        gap: 15px;
+    }
+
+    .chip {
+        width: 205px;
+        height: 205px;
+    }
+
+    .chip-lines {
+        width: 300px;
+        height: 300px;
+    }
+
+    .product-layout,
+    .wiki-layout {
+        gap: 35px;
+    }
+}
+
+@media (max-width: 760px) {
+    .container {
+        width: min(100% - 36px, var(--container));
+    }
+
+    .section {
+        padding: 65px 0;
+    }
+
+    .header {
+        height: 64px;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .nav {
+        display: none;
+
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+
+        padding: 10px 20px 18px;
+
+        background: white;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 12px 20px rgba(15,23,42,.08);
+    }
+
+    .nav.open {
+        display: flex;
+    }
+
+    .nav a {
+        padding: 12px 5px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .nav .nav-download {
+        margin-top: 10px;
+        text-align: center;
+        border: 0;
+    }
+
+    .hero-inner {
+        min-height: auto;
+
+        grid-template-columns: 1fr;
+        gap: 10px;
+
+        padding-top: 65px;
+        padding-bottom: 40px;
+    }
+
+    .hero h1 {
+        font-size: clamp(39px, 10vw, 55px);
+        letter-spacing: -1.8px;
+    }
+
+    .hero-visual {
+        min-height: 290px;
+        margin-top: 15px;
+    }
+
+    .chip {
+        width: 190px;
+        height: 190px;
+    }
+
+    .chip-lines {
+        width: 275px;
+        height: 275px;
+    }
+
+    .float-one {
+        top: 20px;
+        right: 0;
+    }
+
+    .float-two {
+        left: 0;
+        bottom: 55px;
+    }
+
+    .float-three {
+        right: 0;
+        bottom: 20px;
+    }
+
+    .brand-strip-inner {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 10px 0;
+    }
+
+    .brand-item {
+        border-right: 0;
+    }
+
+    .brand-item:nth-child(odd) {
+        border-right: 1px solid var(--border);
+    }
+
+    .brand-item:nth-child(-n+2) {
+        border-bottom: 1px solid var(--border);
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .feature-card {
+        padding: 19px 16px;
+    }
+
+    .product-layout,
+    .wiki-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .product-visual {
+        min-height: 270px;
+    }
+
+    .wiki-preview {
+        margin-top: 5px;
+    }
+
+    .eco-grid,
+    .resources-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .eco-card {
+        padding: 19px 16px;
+    }
+
+    .resources-grid {
+        gap: 12px;
+    }
+
+    .resource-card {
+        padding: 19px 15px;
+    }
+
+    .cta-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-main {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 35px 20px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom {
+        padding: 20px 0;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 420px) {
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card h3 {
+        font-size: 15px;
+    }
+
+    .hero-actions .btn {
+        padding: 11px 15px;
+        font-size: 13px;
+    }
+
+    .wiki-categories {
+        gap: 8px;
+    }
+
+    .wiki-category {
+        padding: 11px 9px;
+        font-size: 11px;
+    }
+
+    .eco-card h3 {
+        font-size: 14px;
+    }
+
+    .footer-main {
+        gap: 30px 15px;
+    }
+}
+</style>
 </head>
+
 <body>
-  <div class="noise" aria-hidden="true"></div>
-  <div class="topline"></div>
-  <header class="nav" id="navbar">
-    <div class="wrap nav-inner">
-      <a class="brand" href="/" aria-label="HRTOS 首页"><i class="brand-mark" aria-hidden="true"></i><span>HRTOS</span></a>
-      <nav class="nav-links" id="navLinks" aria-label="主导航">
-        <a href="/docs/index.html">生态中心</a>
-        <a href="/docs/architecture/index.html">系统架构</a>
-        <a href="/docs/api_v2/index.html">API 参考</a>
-        <a href="/docs/examples/index.html">实验示例</a>
-        <a href="/download/index.html">下载中心</a>
-        <a class="nav-cta" href="/docs/guide/index.html">探索文档 ↗</a>
-      </nav>
-      <button class="menu-toggle" id="menuToggle" aria-label="打开导航菜单" aria-expanded="false">菜单</button>
-    </div>
-  </header>
 
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-grid" aria-hidden="true"></div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="core"></div><div class="orbit"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="core-ring"></div>
-        <div class="trace t1"></div><div class="trace t2"></div>
-      </div>
-      <div class="wrap">
+<!-- ===================================================
+     HEADER
+=================================================== -->
+
+<header class="header">
+    <div class="container header-inner">
+
+        <a href="/" class="logo" aria-label="HRTOS 首页">
+            <span class="logo-mark">H</span>
+            <span>
+                HRTOS
+                <small>ENGINEERING REAL-TIME</small>
+            </span>
+        </a>
+
+        <button
+            class="menu-toggle"
+            id="menuToggle"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="mainNav"
+        >
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+
+        <nav class="nav" id="mainNav">
+            <a href="/">首页</a>
+            <a href="#product">产品</a>
+            <a href="#features">技术能力</a>
+            <a href="/docs/">文档</a>
+            <a href="/wiki/">技术百科</a>
+            <a href="/tools/">开发工具</a>
+            <a href="https://en.hrtos.com/" target="_blank" rel="noopener">English</a>
+            <a href="/download/index.html" class="nav-download">下载中心</a>
+        </nav>
+
+    </div>
+</header>
+
+
+<main>
+
+<!-- ===================================================
+     HERO
+=================================================== -->
+
+<section class="hero">
+    <div class="container hero-inner">
+
         <div class="hero-content">
-          <div class="overline">8051 NATIVE SYSTEMS&nbsp; / &nbsp;REAL-TIME ENGINEERING</div>
-          <h1 id="hero-title">HR<span class="glow">TOS</span></h1>
-          <p class="hero-cn">为经典 8051 架构构建实时系统</p>
-          <p class="hero-desc">面向 8051（MCS-51）单片机的实时操作系统。以专用内核为基础，围绕任务调度、中断管理、上下文切换与系统资源管理，构建持续维护的 8051 RTOS 开发体系。</p>
-          <div class="hero-actions">
-            <a class="button primary" href="/docs/index.html">进入生态中心 <span class="arrow">↗</span></a>
-            <a class="button secondary" href="/download/index.html">获取 HRTOS <span class="arrow">→</span></a>
-          </div>
-        </div>
-      </div>
-      <div class="wrap hero-foot"><span class="scroll-cue">SCROLL TO EXPLORE</span><span class="hero-index">8051 / MCS-51 &nbsp;·&nbsp; ENGINEERED FOR REAL TIME</span></div>
-    </section>
 
-    <section class="section architecture" id="architecture">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <div><div class="eyebrow">01 / SYSTEM ARCHITECTURE</div><h2>不止一个内核。<br>是一套开发体系。</h2></div>
-          <p class="section-intro">HRTOS 将实时内核能力与系统组件、驱动、技术文档和工程示例连接起来。开发者可以从理解底层运行机制开始，逐步完成 8051 实时应用的设计、验证与集成。</p>
-        </div>
-        <div class="architecture-grid">
-          <article class="feature primary-feature reveal">
-            <div class="feature-number">01 — CORE ENGINE</div><div class="feature-icon">⌘</div>
-            <h3>实时内核</h3>
-            <p>围绕优先级任务调度、任务管理、中断处理、上下文切换与实时执行控制进行专门设计，结合 8051 处理器架构、中断机制和有限存储资源，建立清晰、有序的系统运行基础。</p>
-            <a class="feature-link" href="/docs/architecture/index.html">探索系统架构 <span>↗</span></a>
-            <div class="feature-code" aria-hidden="true">01</div>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-number">02 — SYSTEM SERVICES</div><div class="feature-icon">⌁</div>
-            <h3>系统组件</h3>
-            <p>提供 Shell、Modbus RTU、IPC 等系统服务，支持任务协作、通信交互与应用功能集成。</p>
-            <a class="feature-link" href="/docs/modules/index.html">查看系统组件 <span>↗</span></a>
-            <div class="feature-code" aria-hidden="true">02</div>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-number">03 — DEVELOPER TOOLKIT</div><div class="feature-icon">⌘</div>
-            <h3>开发资源</h3>
-            <p>系统手册、API 参考、快速入门、外设驱动与工程示例，覆盖从机制理解到项目集成的开发过程。</p>
-            <a class="feature-link" href="/docs/index.html">进入文档中心 <span>↗</span></a>
-            <div class="feature-code" aria-hidden="true">03</div>
-          </article>
-        </div>
-      </div>
-    </section>
+            <div class="hero-label">
+                <span></span>
+                8051 REAL-TIME OPERATING SYSTEM
+            </div>
 
-    <section class="section capabilities" id="capabilities">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <div><div class="eyebrow">02 / KERNEL CAPABILITIES</div><h2>围绕实时运行<br>构建关键机制。</h2></div>
-          <p class="section-intro">从任务生命周期到中断上下文，从时间管理到任务间通信，HRTOS 将嵌入式实时系统的关键能力组织在统一的内核与组件体系之中。</p>
+            <h1>
+                Engineering<br>
+                Real-Time <span class="accent">on 8051.</span>
+            </h1>
+
+            <div class="hero-cn">
+                让 8051 拥有现代化的软件工程能力。
+            </div>
+
+            <p class="hero-desc">
+                HRTOS 是面向增强型 8051 微控制器的实时操作系统。
+                专注于确定性任务调度、中断响应与工程资源管理，
+                构建完整的 8051 软件开发生态。
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="#product" class="btn btn-primary">
+                    探索 HRTOS
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </a>
+
+                <a href="/download/index.html" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <path d="m7 10 5 5 5-5M12 15V3"/>
+                    </svg>
+                    下载中心
+                </a>
+
+            </div>
+
+            <div class="hero-note">
+                始于 2017 · 持续维护的 8051 操作系统
+            </div>
+
         </div>
-        <div class="cap-grid reveal">
-          <article class="cap"><small>01 / SCHEDULING</small><h3>任务调度</h3><p>组织多任务执行与优先级管理。</p></article>
-          <article class="cap"><small>02 / INTERRUPT</small><h3>中断管理</h3><p>面向 8051 中断机制设计运行控制。</p></article>
-          <article class="cap"><small>03 / CONTEXT</small><h3>上下文切换</h3><p>管理任务执行现场与切换过程。</p></article>
-          <article class="cap"><small>04 / TIME</small><h3>时间管理</h3><p>提供延时、等待与系统时间相关机制。</p></article>
-          <article class="cap"><small>05 / SYNCHRONIZATION</small><h3>同步与互斥</h3><p>支持任务间同步与共享资源协调。</p></article>
-          <article class="cap"><small>06 / IPC</small><h3>进程间通信</h3><p>通过消息与事件机制组织任务协作。</p></article>
-          <article class="cap"><small>07 / RESOURCE</small><h3>资源管理</h3><p>面向有限 RAM 与系统资源进行组织。</p></article>
-          <article class="cap"><small>08 / EXTENSION</small><h3>扩展组件</h3><p>连接 Shell、Modbus RTU 与应用模块。</p></article>
+
+
+        <div class="hero-visual">
+
+            <div class="chip-lines"></div>
+
+            <div class="chip">
+                <div class="chip-logo">H</div>
+                <div class="chip-name">HRTOS</div>
+                <div class="chip-sub">REAL-TIME SYSTEM</div>
+            </div>
+
+            <div class="hero-floating float-one">
+                <strong>01</strong> Task Scheduling
+            </div>
+
+            <div class="hero-floating float-two">
+                <strong>02</strong> Fast Interrupt
+            </div>
+
+            <div class="hero-floating float-three">
+                <strong>03</strong> Resource Management
+            </div>
+
         </div>
-      </div>
-    </section>
 
-    <section class="statement">
-      <div class="wrap statement-inner">
-        <div class="reveal">
-          <div class="eyebrow">03 / DESIGN PHILOSOPHY</div>
-          <h2>专注 8051。<br>把系统做到完整。</h2>
-          <p class="statement-copy">HRTOS 面向经典 8051（MCS-51）架构，关注处理器执行模型、硬件资源约束与嵌入式应用中的实际需求。项目建设不仅包含内核，也重视配套组件、开发资料、示例工程与长期维护。</p>
-          <div class="principles">
-            <div class="principle"><strong>8051 NATIVE</strong><span>围绕经典 51 架构进行设计</span></div>
-            <div class="principle"><strong>COMPLETE</strong><span>内核、组件与开发资源协同</span></div>
-            <div class="principle"><strong>MAINTAINED</strong><span>持续完善与维护项目资料</span></div>
-          </div>
-        </div>
-        <div class="diagram reveal" role="img" aria-label="HRTOS 实时内核与任务调度、中断管理、时间管理和系统组件之间的关系示意图">
-          <span class="diagram-node n1">TASK SCHEDULING</span><span class="diagram-node n2">INTERRUPT</span>
-          <span class="diagram-node n3">SYSTEM SERVICES</span><span class="diagram-node n4">TIME & IPC</span>
-          <div class="diagram-core">HRTOS<br><small style="font-size:8px;letter-spacing:.2em">KERNEL</small></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section resources" id="resources">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <div><div class="eyebrow">04 / DEVELOPER RESOURCES</div><h2>从技术文档<br>走向工程实践。</h2></div>
-          <p class="section-intro">围绕 8051 RTOS 的学习、开发与集成，提供清晰的文档入口与配套资源。无论是初次了解系统，还是查阅接口和实验工程，都可以从这里开始。</p>
-        </div>
-        <div class="resource-grid">
-          <article class="resource reveal"><div class="tag">DOCUMENTATION</div><h3>系统文档</h3><p>了解 HRTOS 的整体结构、设计理念、系统模型与使用方式。</p><a href="/docs/index.html">浏览文档中心 ↗</a></article>
-          <article class="resource reveal"><div class="tag">API REFERENCE</div><h3>API 参考</h3><p>查阅内核接口、任务管理、时间管理、同步与通信等 API。</p><a href="/docs/api_v2/index.html">查阅 API ↗</a></article>
-          <article class="resource reveal"><div class="tag">ARCHITECTURE</div><h3>系统架构</h3><p>理解 HRTOS 内核结构、任务运行机制与系统设计。</p><a href="/docs/architecture/index.html">查看架构 ↗</a></article>
-          <article class="resource reveal"><div class="tag">EXAMPLES</div><h3>实验示例</h3><p>通过示例工程理解接口调用与常见功能的组织方式。</p><a href="/docs/examples/index.html">查看示例 ↗</a></article>
-          <article class="resource reveal"><div class="tag">DRIVERS & MODULES</div><h3>驱动与组件</h3><p>了解系统组件、外设驱动与可复用的工程模块。</p><a href="/docs/modules/index.html">浏览组件 ↗</a></article>
-          <article class="resource reveal"><div class="tag">DOWNLOAD</div><h3>下载中心</h3><p>获取 HRTOS 相关开发资源，开始构建 8051 实时应用。</p><a href="/download/index.html">前往下载 ↗</a></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section code-section">
-      <div class="wrap code-layout">
-        <div class="code-copy reveal">
-          <div class="eyebrow">05 / QUICK START</div>
-          <h2>从一个任务，<br>理解实时系统。</h2>
-          <p>下面的示例展示两个独立任务的基本组织方式。通过任务入口与延时调用，可以直观理解 HRTOS 应用程序的基本结构。具体接口、参数和工程配置请以对应版本的 API 文档为准。</p>
-          <a class="feature-link" href="/docs/learn/index.html">开始学习 HRTOS <span>↗</span></a>
-        </div>
-        <div class="code-window reveal">
-          <div class="code-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">dual_task_demo.c</span></div>
-          <pre><span class="cm">/* HRTOS — Dual Task Example */</span>
-<span class="kw">#include</span> "hrtos.h"
-
-<span class="kw">#define</span> FAST_TASK_ID   1
-<span class="kw">#define</span> SLOW_TASK_ID   2
-
-<span class="kw">static void</span> <span class="fn">fast_task</span>(<span class="kw">void</span>)
-{
-    <span class="kw">while</span> (1)
-    {
-        LED_FAST = !LED_FAST;
-        <span class="fn">os_delay</span>(2);
-    }
-}
-
-<span class="kw">static void</span> <span class="fn">slow_task</span>(<span class="kw">void</span>)
-{
-    <span class="kw">while</span> (1)
-    {
-        LED_SLOW = !LED_SLOW;
-        <span class="fn">os_delay</span>(25);
-    }
-}
-
-<span class="kw">void</span> <span class="fn">hrtos_main</span>(<span class="kw">void</span>)
-{
-    <span class="fn">os_task_create</span>((<span class="kw">unsigned int</span>)fast_task, FAST_TASK_ID, 7, 5);
-    <span class="fn">os_task_create</span>((<span class="kw">unsigned int</span>)slow_task, SLOW_TASK_ID, 3, 5);
-}</pre>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta">
-      <div class="wrap reveal">
-        <div class="eyebrow">BUILD WITH HRTOS</div>
-        <h2>为 8051 实时应用，<br>建立可靠的系统基础。</h2>
-        <p>从系统架构、内核 API 与开发文档开始了解 HRTOS，也可以直接查看实验示例、系统组件与下载资源。</p>
-        <div class="hero-actions"><a class="button primary" href="/docs/index.html">探索 HRTOS 生态 <span class="arrow">↗</span></a><a class="button secondary" href="/download/index.html">开始使用 <span class="arrow">→</span></a></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="wrap">
-      <div class="footer-top"><a class="footer-brand" href="/">HRTOS</a><div class="footer-note">8051 REAL-TIME OPERATING SYSTEM</div></div>
-      <nav class="footer-links" aria-label="页脚导航">
-        <a href="/docs/index.html">文档中心</a><a href="/docs/learn/index.html">RTOS 学习</a><a href="/docs/architecture/index.html">系统架构</a><a href="/docs/system/index.html">系统模型</a><a href="/docs/modules/index.html">内核模块</a><a href="/docs/api_v2/index.html">API 参考</a><a href="/docs/examples/index.html">实验示例</a><a href="/download/index.html">下载中心</a>
-      </nav>
-      <div class="copyright">© 2017–2026 HRTOS. All rights reserved. &nbsp; Designed for 8051 embedded real-time systems.</div>
     </div>
-  </footer>
+</section>
 
-  <script>
-    (() => {
-      const nav = document.getElementById('navbar');
-      const menu = document.getElementById('menuToggle');
-      const links = document.getElementById('navLinks');
-      const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 18);
-      onScroll();
-      window.addEventListener('scroll', onScroll, {passive:true});
-      menu.addEventListener('click', () => {
-        const open = links.classList.toggle('open');
-        menu.setAttribute('aria-expanded', String(open));
-        menu.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
-      });
-      links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-        links.classList.remove('open');
-        menu.setAttribute('aria-expanded','false');
-      }));
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-        document.documentElement.classList.add('js-motion');
-        const observer = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              observer.unobserve(entry.target);
+
+<!-- ===================================================
+     BRAND STRIP
+=================================================== -->
+
+<section class="brand-strip">
+    <div class="container brand-strip-inner">
+
+        <div class="brand-item">
+            <div class="brand-number">2017</div>
+            <div class="brand-label">项目始于 2017</div>
+        </div>
+
+        <div class="brand-item">
+            <div class="brand-number">8051</div>
+            <div class="brand-label">专注 MCS-51 架构</div>
+        </div>
+
+        <div class="brand-item">
+            <div class="brand-number">V4.0</div>
+            <div class="brand-label">HRTOS 产品版本</div>
+        </div>
+
+        <div class="brand-item">
+            <div class="brand-number">Complete</div>
+            <div class="brand-label">完整开发生态</div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ===================================================
+     CORE FEATURES
+=================================================== -->
+
+<section class="section" id="features">
+    <div class="container">
+
+        <div class="section-heading">
+            <div class="section-tag">CORE TECHNOLOGY</div>
+
+            <h2 class="section-title">
+                专注 8051，构建完整的实时系统能力
+            </h2>
+
+            <p class="section-desc">
+                从任务调度到中断管理，从内存资源到工程组件，
+                HRTOS 为 8051 微控制器提供系统化的软件基础设施。
+            </p>
+        </div>
+
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <rect x="5" y="5" width="14" height="14" rx="2"/>
+                        <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>
+                        <path d="M9 9h6v6H9z"/>
+                    </svg>
+                </div>
+
+                <h3>Native 8051</h3>
+
+                <p>
+                    面向 MCS-51 指令体系与存储结构设计，
+                    专注增强型 8051 微控制器应用场景。
+                </p>
+
+                <a href="/docs/guide/" class="feature-link">
+                    查看技术文档 →
+                </a>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                        <path d="M4 4 2 2m18 2 2-2"/>
+                    </svg>
+                </div>
+
+                <h3>Real-Time Scheduling</h3>
+
+                <p>
+                    基于优先级的任务调度机制，
+                    支持多任务协作与实时事件驱动。
+                </p>
+
+                <a href="/docs/" class="feature-link">
+                    了解调度机制 →
+                </a>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="m13 2-3 9h7L9 22l2-9H4l9-11z"/>
+                    </svg>
+                </div>
+
+                <h3>Fast Interrupt</h3>
+
+                <p>
+                    快速任务与中断管理机制，
+                    面向对响应速度有要求的嵌入式应用。
+                </p>
+
+                <a href="/docs/" class="feature-link">
+                    了解中断机制 →
+                </a>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="4" width="18" height="16" rx="2"/>
+                        <path d="M7 8h10M7 12h10M7 16h5"/>
+                    </svg>
+                </div>
+
+                <h3>Resource Management</h3>
+
+                <p>
+                    提供内存、消息队列、同步与系统资源管理，
+                    提升工程组织能力。
+                </p>
+
+                <a href="/docs/" class="feature-link">
+                    查看资源管理 →
+                </a>
+
+            </article>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ===================================================
+     PRODUCT
+=================================================== -->
+
+<section class="section product-section" id="product">
+    <div class="container">
+
+        <div class="product-layout">
+
+            <div class="product-visual">
+
+                <div class="product-visual-label">
+                    HRTOS OPERATING SYSTEM
+                </div>
+
+                <div class="product-visual-title">
+                    HRTOS V4.0
+                </div>
+
+                <div class="product-visual-version">
+                    Complete Operating System for 8051
+                </div>
+
+                <div class="product-code">
+                    HRTOS &nbsp; :: &nbsp; SYSTEM<br>
+                    ----------------------------<br>
+                    Scheduler &nbsp;&nbsp; [READY]<br>
+                    Task Manager [READY]<br>
+                    Fast Task &nbsp;&nbsp; [READY]<br>
+                    Resource &nbsp;&nbsp;&nbsp; [READY]<br>
+                    ----------------------------
+                </div>
+
+            </div>
+
+
+            <div class="product-content">
+
+                <div class="section-tag">OPERATING SYSTEM</div>
+
+                <h2>
+                    HRTOS<br>
+                    <span class="text-blue">实时操作系统</span>
+                </h2>
+
+                <p>
+                    HRTOS 面向增强型 8051 微控制器，
+                    提供多任务调度、快速任务、中断管理及工程资源管理能力。
+                    通过系统化的软件架构，让传统 8051 开发具备更完整的工程组织方式。
+                </p>
+
+                <div class="product-list">
+
+                    <div class="product-list-item">
+                        <div class="check-icon">✓</div>
+                        <div>
+                            <strong>多任务调度</strong>
+                            <span>支持任务优先级与实时调度机制。</span>
+                        </div>
+                    </div>
+
+                    <div class="product-list-item">
+                        <div class="check-icon">✓</div>
+                        <div>
+                            <strong>快速任务机制</strong>
+                            <span>为高响应需求提供专门的任务处理方式。</span>
+                        </div>
+                    </div>
+
+                    <div class="product-list-item">
+                        <div class="check-icon">✓</div>
+                        <div>
+                            <strong>工程化资源管理</strong>
+                            <span>提供消息队列、资源与系统接口。</span>
+                        </div>
+                    </div>
+
+                    <div class="product-list-item">
+                        <div class="check-icon">✓</div>
+                        <div>
+                            <strong>完整开发资料</strong>
+                            <span>配套 API 文档、示例工程与驱动组件。</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="product-actions">
+                    <a href="/download/index.html" class="btn btn-primary">
+                        获取 HRTOS
+                    </a>
+
+                    <a href="/docs/guide/" class="btn"
+                       style="border:1px solid #dbe3ed;color:#334155">
+                        阅读文档
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ===================================================
+     DEVELOPER TOOLS
+=================================================== -->
+
+<section class="section" id="tools">
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="section-tag">DEVELOPER TOOLS</div>
+
+            <h2 class="section-title">
+                为 8051 工程师准备的开发工具
+            </h2>
+
+            <p class="section-desc">
+                在线计算、数据分析、协议处理与固件查看。
+                无需安装复杂软件，即可在浏览器中使用常见开发工具。
+            </p>
+
+        </div>
+
+
+        <div class="tools-grid">
+
+            <a href="/tools/mcu/" class="tool-card">
+
+                <div class="tool-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                </div>
+
+                <div class="tool-info">
+                    <h3>时钟与定时器</h3>
+                    <p>晶振频率、定时器初值及时间参数计算。</p>
+                </div>
+
+            </a>
+
+
+            <a href="/tools/mcu/" class="tool-card">
+
+                <div class="tool-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                        <path d="m8 9-2 3 2 3m8-6 2 3-2 3"/>
+                    </svg>
+                </div>
+
+                <div class="tool-info">
+                    <h3>串口与 UART</h3>
+                    <p>波特率计算、串口参数与数据处理。</p>
+                </div>
+
+            </a>
+
+
+            <a href="/tools/protocol/" class="tool-card">
+
+                <div class="tool-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="4" width="18" height="16" rx="2"/>
+                        <path d="M7 9h10M7 13h4m-4 3h7"/>
+                    </svg>
+                </div>
+
+                <div class="tool-info">
+                    <h3>通信协议</h3>
+                    <p>CRC、Modbus RTU 与 HEX 数据解析。</p>
+                </div>
+
+            </a>
+
+
+            <a href="/tools/display/" class="tool-card">
+
+                <div class="tool-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <path d="M7 7h3v3H7zm7 0h3v3h-3zM7 14h3v3H7zm7 0h3v3h-3z"/>
+                    </svg>
+                </div>
+
+                <div class="tool-info">
+                    <h3>LCD / OLED 显示</h3>
+                    <p>字模生成、图像转换与显示数据处理。</p>
+                </div>
+
+            </a>
+
+
+            <a href="/tools/firmware/" class="tool-card">
+
+                <div class="tool-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M6 2h9l5 5v15H6z"/>
+                        <path d="M14 2v6h6M9 13h8m-8 4h8"/>
+                    </svg>
+                </div>
+
+                <div class="tool-info">
+                    <h3>固件工具</h3>
+                    <p>Intel HEX 查看、解析与固件数据处理。</p>
+                </div>
+
+            </a>
+
+
+            <a href="/tools/code/" class="tool-card">
+
+                <div class="tool-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M8 9h8m-8 3h8m-8 3h5"/>
+                    </svg>
+                </div>
+
+                <div class="tool-info">
+                    <h3>数据处理</h3>
+                    <p>进制转换、数据校验与常见计算工具。</p>
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <div class="tools-more">
+            <a href="/tools/" class="btn btn-primary">
+                进入开发工具中心
+                <span>→</span>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ===================================================
+     HRTOS ENCYCLOPEDIA
+=================================================== -->
+
+<section class="section wiki-section" id="wiki">
+
+    <div class="container">
+
+        <div class="wiki-layout">
+
+            <div>
+
+                <div class="section-tag">
+                    HRTOS ENCYCLOPEDIA
+                </div>
+
+                <h2 class="section-title">
+                    HRTOS 技术百科
+                </h2>
+
+                <p class="section-desc">
+                    不只是操作系统文档，更是面向 8051 微控制器的技术知识库。
+                    从基础原理到系统架构，从内核机制到工程实践，
+                    持续构建系统化的技术知识体系。
+                </p>
+
+                <div class="wiki-categories">
+
+                    <a href="/wiki/" class="wiki-category">
+                        <span>01</span>
+                        基础概念
+                    </a>
+
+                    <a href="/wiki/" class="wiki-category">
+                        <span>02</span>
+                        系统架构
+                    </a>
+
+                    <a href="/wiki/" class="wiki-category">
+                        <span>03</span>
+                        内核机制
+                    </a>
+
+                    <a href="/wiki/" class="wiki-category">
+                        <span>04</span>
+                        工程实践
+                    </a>
+
+                    <a href="/wiki/" class="wiki-category">
+                        <span>05</span>
+                        性能分析
+                    </a>
+
+                    <a href="/wiki/" class="wiki-category">
+                        <span>06</span>
+                        技术词典
+                    </a>
+
+                </div>
+
+                <div style="margin-top:28px">
+                    <a href="/wiki/" class="btn btn-primary">
+                        探索 HRTOS 百科 →
+                    </a>
+                </div>
+
+            </div>
+
+
+            <div class="wiki-preview">
+
+                <div class="wiki-preview-header">
+                    <strong>HRTOS Encyclopedia</strong>
+                    <span>KNOWLEDGE BASE</span>
+                </div>
+
+                <div class="wiki-article">
+                    <h4>8051 实时操作系统基础</h4>
+                    <p>了解实时操作系统的基本概念、任务与调度。</p>
+                </div>
+
+                <div class="wiki-article">
+                    <h4>任务调度与优先级管理</h4>
+                    <p>深入理解多任务系统中的调度机制。</p>
+                </div>
+
+                <div class="wiki-article">
+                    <h4>8051 存储器架构</h4>
+                    <p>了解 CODE、DATA、IDATA 与 XDATA 的组织方式。</p>
+                </div>
+
+                <div class="wiki-article">
+                    <h4>中断管理与实时响应</h4>
+                    <p>探索中断处理与实时任务响应机制。</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ===================================================
+     DRIVER ECOSYSTEM
+=================================================== -->
+
+<section class="section section-soft" id="ecosystem">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="section-tag">DEVELOPMENT ECOSYSTEM</div>
+
+            <h2 class="section-title">
+                从系统内核到实际应用
+            </h2>
+
+            <p class="section-desc">
+                围绕 8051 微控制器构建可复用的驱动、组件和工程示例，
+                帮助开发者更高效地完成实际项目。
+            </p>
+
+        </div>
+
+
+        <div class="eco-grid">
+
+            <article class="eco-card">
+                <div class="eco-number">01</div>
+                <h3>通信接口</h3>
+                <p>
+                    常见通信接口与协议驱动，
+                    构建设备之间的数据交换能力。
+                </p>
+                <div class="eco-tags">
+                    <span>UART</span>
+                    <span>I2C</span>
+                    <span>SPI</span>
+                    <span>Modbus</span>
+                </div>
+            </article>
+
+
+            <article class="eco-card">
+                <div class="eco-number">02</div>
+                <h3>传感器驱动</h3>
+                <p>
+                    面向常见传感器模块，
+                    提供数据采集与设备控制基础。
+                </p>
+                <div class="eco-tags">
+                    <span>距离</span>
+                    <span>光照</span>
+                    <span>温度</span>
+                    <span>湿度</span>
+                </div>
+            </article>
+
+
+            <article class="eco-card">
+                <div class="eco-number">03</div>
+                <h3>显示与输入</h3>
+                <p>
+                    显示设备、按键及输入模块，
+                    丰富嵌入式人机交互方式。
+                </p>
+                <div class="eco-tags">
+                    <span>LCD</span>
+                    <span>OLED</span>
+                    <span>红外</span>
+                    <span>按键</span>
+                </div>
+            </article>
+
+
+            <article class="eco-card">
+                <div class="eco-number">04</div>
+                <h3>测量与控制</h3>
+                <p>
+                    面向测量、采集与控制应用，
+                    提供常见硬件模块支持。
+                </p>
+                <div class="eco-tags">
+                    <span>HX711</span>
+                    <span>霍尔</span>
+                    <span>编码器</span>
+                    <span>控制</span>
+                </div>
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ===================================================
+     DOCUMENTATION & RESOURCES
+=================================================== -->
+
+<section class="section" id="resources">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="section-tag">DOCUMENTATION & RESOURCES</div>
+
+            <h2 class="section-title">
+                完整的开发者资源
+            </h2>
+
+            <p class="section-desc">
+                从入门到实际工程开发，
+                为开发者提供清晰、系统、持续维护的技术资料。
+            </p>
+
+        </div>
+
+
+        <div class="resources-grid">
+
+            <a href="/docs/guide/" class="resource-card">
+
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5z"/>
+                    <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/>
+                    <path d="M8 7h8m-8 4h8"/>
+                </svg>
+
+                <h3>技术文档</h3>
+                <p>系统架构、API 接口、配置与使用说明。</p>
+                <span class="resource-arrow">阅读文档 →</span>
+
+            </a>
+
+
+            <a href="/download/index.html" class="resource-card">
+
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <path d="m7 10 5 5 5-5M12 15V3"/>
+                </svg>
+
+                <h3>下载中心</h3>
+                <p>操作系统、组件、示例工程及相关资源。</p>
+                <span class="resource-arrow">获取资源 →</span>
+
+            </a>
+
+
+            <a href="https://github.com/HRTOS"
+               target="_blank" rel="noopener"
+               class="resource-card">
+
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+                </svg>
+
+                <h3>GitHub</h3>
+                <p>公开代码、开发资源与项目相关仓库。</p>
+                <span class="resource-arrow">访问 GitHub →</span>
+
+            </a>
+
+
+            <a href="https://gitee.com/HRTOS"
+               target="_blank" rel="noopener"
+               class="resource-card">
+
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 5h16v14H4z"/>
+                    <path d="M8 9h8m-8 4h5"/>
+                </svg>
+
+                <h3>Gitee</h3>
+                <p>国内代码托管与项目公开资源。</p>
+                <span class="resource-arrow">访问 Gitee →</span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ===================================================
+     CTA
+=================================================== -->
+
+<section class="cta">
+
+    <div class="container cta-inner">
+
+        <div>
+            <h2>Engineering Real-Time on 8051.</h2>
+
+            <p>
+                探索 HRTOS，开启更加系统化的 8051 工程开发。
+            </p>
+        </div>
+
+        <a href="/download/index.html" class="btn btn-white">
+            开始使用 HRTOS
+            <span>→</span>
+        </a>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<!-- ===================================================
+     FOOTER
+=================================================== -->
+
+<footer class="footer">
+
+    <div class="container">
+
+        <div class="footer-main">
+
+            <div class="footer-brand">
+
+                <a href="/" class="logo">
+                    <span class="logo-mark">H</span>
+                    HRTOS
+                </a>
+
+                <p>
+                    HRTOS 是面向 8051 微控制器的实时操作系统与开发生态。
+                    专注 8051，持续构建完整的嵌入式软件工程体系。
+                </p>
+
+                <p>
+                    Engineering Real-Time on 8051.
+                </p>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h4>产品与服务</h4>
+
+                <a href="/download/index.html">下载中心</a>
+                <a href="/docs/guide/">技术文档</a>
+                <a href="/tools/">开发工具</a>
+                <a href="/wiki/">HRTOS 百科</a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h4>开发资源</h4>
+
+                <a href="https://github.com/HRTOS"
+                   target="_blank" rel="noopener">GitHub</a>
+
+                <a href="https://gitee.com/HRTOS"
+                   target="_blank" rel="noopener">Gitee</a>
+
+                <a href="/docs/examples_v2/index.html">示例工程</a>
+                <a href="/docs/api_v2/index.html">API 参考</a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h4>关于 HRTOS</h4>
+
+                <a href="#product">项目介绍</a>
+                <a href="#features">技术能力</a>
+                <a href="https://en.hrtos.com/"
+                   target="_blank" rel="noopener">English Website</a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <div>
+                © <span id="currentYear">2026</span>
+                HRTOS. All Rights Reserved.
+            </div>
+
+            <div class="footer-bottom-links">
+                <a href="/">HRTOS</a>
+                <a href="/wiki/">Encyclopedia</a>
+                <a href="https://en.hrtos.com/"
+                   target="_blank" rel="noopener">English</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</footer>
+
+
+<!-- ===================================================
+     JAVASCRIPT
+=================================================== -->
+
+<script>
+(function () {
+    "use strict";
+
+    // Mobile navigation
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
+
+    if (menuToggle && mainNav) {
+
+        menuToggle.addEventListener("click", function () {
+
+            const isOpen = mainNav.classList.toggle("open");
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+            menuToggle.setAttribute(
+                "aria-label",
+                isOpen ? "关闭导航菜单" : "打开导航菜单"
+            );
+
+        });
+
+        // Close menu after navigation
+        mainNav.querySelectorAll("a").forEach(function (link) {
+
+            link.addEventListener("click", function () {
+
+                mainNav.classList.remove("open");
+
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+            });
+
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener("click", function (event) {
+
+            if (
+                !mainNav.contains(event.target) &&
+                !menuToggle.contains(event.target)
+            ) {
+                mainNav.classList.remove("open");
+
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
             }
-          });
-        }, {threshold:.12, rootMargin:'0px 0px -30px 0px'});
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-      }
-    })();
-  </script>
+
+        });
+
+    }
+
+    // Automatically update copyright year
+    const yearElement = document.getElementById("currentYear");
+
+    if (yearElement) {
+        yearElement.textContent = new Date().getFullYear();
+    }
+
+})();
+</script>
+
 </body>
 </html>
