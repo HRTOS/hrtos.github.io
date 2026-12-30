@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080e1b"><title>8051 HEX Simulator - HRTOS</title><meta name="description" content="HRTOS 经典 MCS-51 HEX 在线仿真器，支持 Intel HEX、指令级执行、单步调试和寄存器内存观察。">
+<style>
+:root{--bg:#080e1b;--panel:#101a2b;--panel2:#0b1423;--border:#22334b;--text:#e5edf8;--muted:#8293aa;--cyan:#21c8e8;--blue:#3989ff;--green:#32d49a;--red:#ff647c;--yellow:#f5c56b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,"Segoe UI","Microsoft YaHei",sans-serif}header{height:66px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1450px)/2));background:#0a1220}.logo{font-size:21px;font-weight:800;letter-spacing:1px}.logo span{color:var(--cyan)}.logo small{font-size:10px;color:var(--muted);font-weight:400;margin-left:9px}.header-right{color:var(--muted);font-size:12px}.header-right a{color:var(--muted);text-decoration:none}.container{max-width:1450px;margin:auto;padding:28px 22px}.hero{margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:700}h1{font-size:29px;margin:9px 0 7px}.hero p{color:var(--muted);margin:0;line-height:1.7}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #245345;background:#10291f;color:var(--green);padding:6px 10px;border-radius:5px;font-size:11px;margin-top:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}.stat,.panel{background:var(--panel);border:1px solid var(--border);border-radius:8px}.stat{padding:12px}.stat span{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}.stat strong{font:20px Consolas,monospace;color:var(--cyan)}.stat small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);gap:16px;align-items:start}.panel{overflow:hidden;margin-bottom:15px}.panel-head{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:12px}.panel-head small{color:var(--muted);font-weight:400}.panel-body{padding:15px}.upload{display:block;border:1px dashed #385372;background:#0c1728;border-radius:7px;padding:20px;text-align:center;cursor:pointer}.upload:hover{border-color:var(--cyan)}.upload strong{display:block;margin-bottom:6px}.upload p{color:var(--muted);font-size:11px;margin:0}.upload input{display:none}textarea{width:100%;min-height:90px;resize:vertical;background:#080f1c;color:#b9d7ed;border:1px solid var(--border);border-radius:6px;padding:11px;font:12px/1.7 Consolas,monospace;outline:none}textarea:focus{border-color:var(--cyan)}.or{color:var(--muted);font-size:10px;text-align:center;margin:12px}.actions,.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}button{border:1px solid var(--border);background:#16253a;color:var(--text);padding:8px 12px;border-radius:5px;cursor:pointer;font-size:11px}button:hover{border-color:var(--cyan);color:var(--cyan)}button.primary{background:#087da4;border-color:#087da4;color:white}button.run{background:#126847;border-color:#126847;color:white}button.danger{border-color:#713849;color:#ff9aaa}button:disabled{opacity:.35;cursor:not-allowed}.codebox{background:#080f1b;overflow:auto;max-height:330px}table{width:100%;border-collapse:collapse;font:11px Consolas,monospace}th{color:var(--muted);background:#111e30;text-align:left;padding:9px 11px;position:sticky;top:0}td{padding:8px 11px;border-bottom:1px solid #1a293b;color:#b6c7db}td.addr{color:var(--cyan)}td.hex{color:#9fdbb9}.empty{text-align:center;padding:25px;color:var(--muted)}.regs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.reg{background:#0b1423;border:1px solid #203149;padding:9px;border-radius:5px}.reg label{font-size:9px;color:var(--muted)}.reg strong{display:block;margin-top:5px;color:var(--cyan);font:15px Consolas,monospace}.memory{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}.mem{background:#0b1423;border:1px solid #1e3045;padding:6px 1px;text-align:center;border-radius:3px;color:#a8c2db;font:10px Consolas,monospace}.console{background:#070d17;border:1px solid #1d2c40;border-radius:5px;padding:10px;height:155px;overflow:auto;font:11px/1.8 Consolas,monospace;color:#9ab2c9}.ok{color:var(--green)}.err{color:var(--red)}.info{color:var(--cyan)}.warn{color:var(--yellow)}.note{font-size:10px;line-height:1.6;color:var(--muted);margin:10px 0 0}.pill{font-size:9px;border:1px solid #35516c;padding:3px 6px;border-radius:4px;color:#9bb5ce}.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1d2a3c;font:11px Consolas,monospace}.kv span:first-child{color:var(--muted)}.kv span:last-child{color:#b8d9ed}footer{text-align:center;padding:23px;color:#64758c;border-top:1px solid var(--border);font-size:11px}footer b{color:var(--cyan)}@media(max-width:850px){.workspace{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){header{padding:0 14px}.container{padding:20px 12px}h1{font-size:24px}.stats{grid-template-columns:repeat(2,1fr)}.regs{grid-template-columns:repeat(2,1fr)}}
+
+
+</style>
+</head><body>
+<header><div class="logo">HR<span>TOS</span><small>ENGINEERING TOOLS</small></div><div class="header-right">8051 DEVELOPMENT　<a href="/tools/index.html">工具中心 ↗</a></div></header>
+<main class="container"><section class="hero"><div class="eyebrow">HRTOS ONLINE TOOLS / MCU</div><h1>8051 HEX Simulator</h1>
+<p>
+  在线 MCS-51 指令级仿真环境。
+  支持 Intel HEX 加载、CPU 单步调试、存储器监控及基础外设仿真。
+</p><span class="status"><i class="dot"></i> LOCAL EXECUTION · NO SERVER REQUIRED</span></section>
+<section class="stats"><div class="stat"><span>PROGRAM SIZE</span><strong id="size">0 B</strong><small>已加载代码字节</small></div><div class="stat"><span>HEX RECORDS</span><strong id="records">0</strong><small>记录数量</small></div><div class="stat"><span>PC</span><strong id="pcTop">0000</strong><small>程序计数器</small></div><div class="stat"><span>INSTRUCTIONS</span><strong id="steps">0</strong><small>已执行指令数</small></div><div class="stat"><span>CPU STATE</span><strong id="state" style="font-size:15px">EMPTY</strong><small id="stateHint">等待程序</small></div></section>
+<div class="workspace"><section><div class="panel"><div class="panel-head"><span>01 / HEX PROGRAM</span><small>Intel HEX · 16-bit classic 8051 code space</small></div><div class="panel-body"><label class="upload" for="file"><strong>⇧　选择 HEX 文件或拖放到这里</strong><p>支持 .hex / .ihx / .txt · 文件仅在本地浏览器处理</p><input type="file" id="file" accept=".hex,.ihx,.txt"></label><div class="or">或直接粘贴 Intel HEX 内容</div><textarea id="source" spellcheck="false" placeholder=":1000000002000A75810775820012010080FE...&#10;:00000001FF"></textarea><div class="actions"><button class="primary" id="load">解析并加载</button><button id="demo">加载示例程序</button><button id="clear">清空</button></div></div></div>
+<div class="panel"><div class="panel-head"><span>02 / EXECUTION CONTROL</span><small id="engineStatus">ENGINE READY</small></div><div class="panel-body"><div class="toolbar"><button class="run" id="run" disabled>▶ 连续运行</button><button id="pause" disabled>Ⅱ 暂停</button><button id="step" disabled>单步执行 →</button><button id="step10" disabled>执行 10 步</button><button id="reset" disabled>↺ 复位</button><button id="stop" disabled>停止</button></div><p class="note">经典 12 时钟 MCS-51 指令级模型。未定义操作码 A5H 会报告保留指令；不模拟具体 STC 芯片扩展、外设时序及中断响应。</p></div></div>
+<div class="panel"><div class="panel-head"><span>03 / CODE MEMORY</span><small id="codeCount">0 BYTES</small></div><div class="codebox"><table><thead><tr><th>ADDRESS</th><th>HEX</th><th>DISASSEMBLY</th></tr></thead><tbody id="codeRows"><tr><td colspan="3" class="empty">等待加载 HEX 文件</td></tr></tbody></table></div></div>
+<div class="panel"><div class="panel-head"><span>04 / STC8H PERIPHERALS</span><small>1T CORE · 11.0592 MHz</small></div><div class="panel-body">
+<div class="kv"><span>仿真时钟</span><span id="clockInfo">11.0592 MHz · 1T</span></div>
+<div class="kv"><span>Timer0 / T0</span><span id="timer0Info">STOPPED</span></div>
+<div class="kv"><span>Timer1 / T1</span><span id="timer1Info">STOPPED</span></div>
+<div class="kv"><span>中断控制器</span><span id="irqInfo">无活动中断</span></div>
+<div class="kv"><span>UART1</span><span id="uartInfo">IDLE</span></div>
+<div class="note">当前实现：Timer0/1 模式0/1/2计数与溢出、经典兼容五类中断源/两级优先级、UART1 Mode 1（Timer1 Mode 2波特率源）位时序。Timer0模式3、外部计数输入、Timer2～T4、STC扩展中断优先级及专有时钟路由尚未模拟。</div>
+<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px"><button id="int0Pulse">触发 INT0 下降沿</button><button id="int1Pulse">触发 INT1 下降沿</button></div><div style="margin-top:12px;font-weight:700;font-size:11px">UART1 虚拟终端</div>
+<div id="uartOutput" class="console" style="height:105px;margin-top:7px" aria-live="polite"></div>
+<div style="display:flex;gap:7px;margin-top:8px"><input id="uartInput" type="text" placeholder="输入要发送到 MCU 的字符" style="flex:1;min-width:0;background:#080f1c;color:#e5edf8;border:1px solid var(--border);border-radius:5px;padding:8px"><button id="uartSend">发送</button><button id="uartClear">清空</button></div>
+</div></div>
+<div class="panel"><div class="panel-head"><span>09 / SYSTEM CONSOLE</span><small>EXECUTION LOG</small></div><div class="panel-body"><div class="console" id="console"><div class="info">HRTOS 8051 Simulator v3.0</div><div>Classic MCS-51 core initialized.</div><div class="ok">Ready. Load an Intel HEX file to begin.</div></div></div></div></section>
+<aside><div class="panel"><div class="panel-head"><span>05 / CPU REGISTERS</span><span class="pill">LIVE</span></div><div class="panel-body"><div class="regs" id="registers"></div><div class="kv"><span>CY AC OV P</span><span id="flags">0 0 0 0</span></div><div class="kv"><span>Current opcode</span><span id="opcode">--</span></div><div class="kv"><span>Last instruction</span><span id="lastInsn">--</span></div><div class="kv"><span>Machine cycles</span><span id="cycles">0</span></div></div></div>
+<div class="panel"><div class="panel-head"><span>06 / INTERNAL RAM</span><small>00H–7FH</small></div><div class="panel-body"><div class="memory" id="iram"></div></div></div><div class="panel"><div class="panel-head"><span>07 / SFR MONITOR</span><small>SELECTED REGISTERS</small></div><div class="panel-body" id="sfrView"></div></div><div class="panel"><div class="panel-head"><span>08 / GPIO PORTS</span><small>PORT LATCH</small></div><div class="panel-body" id="ports"></div></div></aside></div></main>
+<footer><b>HRTOS</b> · Engineering Real-Time on 8051<br><span style="display:block;margin-top:7px">Classic MCS-51 instruction-set simulator · Local browser execution</span></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), hx=(v,n=2)=>(v>>>0).toString(16).toUpperCase().padStart(n,"0");
+let cpu=null,timer=null,running=false,records=0,codeMap=new Map(),initialCode=new Map(),entryPoint=null;
+function log(s,c=""){const d=document.createElement("div");d.className=c;d.textContent="> "+s;$("console").appendChild(d);$("console").scrollTop=$("console").scrollHeight}
+function setState(s,h){$("state").textContent=s;$("stateHint").textContent=h}
+function parseIntel(src){
+ const mem=new Map(),lines=src.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let count=0,base=0,eof=false,start=null;
+ if(!lines.length)throw Error("HEX 内容为空");
+ for(let i=0;i<lines.length;i++){const line=lines[i],ln=i+1;if(eof)throw Error(`EOF 记录后仍有数据（第 ${ln} 行）`);if(line[0]!==":")throw Error(`第 ${ln} 行缺少冒号`);const s=line.slice(1);if(s.length<10||s.length%2||!/^[0-9a-f]+$/i.test(s))throw Error(`第 ${ln} 行 HEX 格式错误`);const b=[];for(let j=0;j<s.length;j+=2)b.push(parseInt(s.slice(j,j+2),16));const len=b[0];if(b.length!==len+5)throw Error(`第 ${ln} 行记录长度错误`);if((b.reduce((a,v)=>a+v,0)&255)!==0)throw Error(`第 ${ln} 行校验和错误`);const addr=(b[1]<<8)|b[2],type=b[3],data=b.slice(4,4+len);count++;
+  if(type===0){if(addr+len>0x10000)throw Error(`第 ${ln} 行数据跨越 64KB 记录边界`);for(let k=0;k<len;k++){const a=base+addr+k;if(a>0xFFFF)throw Error(`第 ${ln} 行地址 ${hx(a,6)} 超出经典 8051 的 64KB 代码空间`);if(mem.has(a)&&mem.get(a)!==data[k])throw Error(`第 ${ln} 行与已有数据发生地址重叠：${hx(a,4)}H`);mem.set(a,data[k]);}}
+  else if(type===1){if(len!==0||addr!==0)throw Error(`第 ${ln} 行 EOF 记录格式错误`);eof=true;}
+  else if(type===2){if(len!==2||addr!==0)throw Error(`第 ${ln} 行扩展段地址记录格式错误`);base=((data[0]<<8)|data[1])<<4;}
+  else if(type===4){if(len!==2||addr!==0)throw Error(`第 ${ln} 行扩展线性地址记录格式错误`);base=((data[0]<<8)|data[1])<<16;}
+  else if(type===3){if(len!==4||addr!==0)throw Error(`第 ${ln} 行起始段地址记录格式错误`);start=((((data[0]<<8)|data[1])<<4)+((data[2]<<8)|data[3]));}
+  else if(type===5){if(len!==4||addr!==0)throw Error(`第 ${ln} 行起始线性地址记录格式错误`);start=((data[0]*0x1000000)+(data[1]<<16)+(data[2]<<8)+data[3]);}
+  else throw Error(`不支持的 Intel HEX 记录类型 ${hx(type)}`);
+ }
+ if(!eof)throw Error("缺少 EOF 结束记录");if(!mem.size)throw Error("HEX 中没有程序数据");if(start!==null&&start>0xFFFF)throw Error("入口地址超出经典 8051 的 64KB 代码空间");return {mem,count,start};
+}
+class MCS51{
+ constructor(code,start=null){this.code=new Uint8Array(65536);this.code.fill(0xFF);this.present=new Uint8Array(65536);for(const [a,v] of code){if(a>=0&&a<65536){this.code[a]=v;this.present[a]=1}}this.iram=new Uint8Array(256);this.sfr=new Uint8Array(128);this.xram=new Uint8Array(65536);this.pc=start!==null?start:Math.min(...code.keys());this.sfr[1]=7;this.steps=0;this.cycles=0;this.halted=false;this.last="--";this.op=0;this.lastPC=this.pc;this.reason="";this.peripherals=null;}
+ get A(){return this.sfr[0x60]}set A(v){this.sfr[0x60]=v&255}get B(){return this.sfr[0x70]}set B(v){this.sfr[0x70]=v&255}get PSW(){return this.sfr[0x50]}set PSW(v){this.sfr[0x50]=v&255}get SP(){return this.sfr[1]}set SP(v){this.sfr[1]=v&255}get DPTR(){return (this.sfr[3]<<8)|this.sfr[2]}set DPTR(v){v&=65535;this.sfr[3]=v>>8;this.sfr[2]=v&255}
+ flag(n){return (this.PSW>>n)&1}setFlag(n,v){this.PSW=(this.PSW&~(1<<n))|((v?1:0)<<n)}get CY(){return this.flag(7)}set CY(v){this.setFlag(7,v)}get AC(){return this.flag(6)}set AC(v){this.setFlag(6,v)}get OV(){return this.flag(2)}set OV(v){this.setFlag(2,v)}
+ bank(){return (this.PSW>>3)&3}reg(n){return this.iram[this.bank()*8+n]}setReg(n,v){this.iram[this.bank()*8+n]=v&255}
+ direct(a){a&=255;return a<0x80?this.iram[a]:this.sfr[a-0x80]}setDirect(a,v){a&=255;if(a<0x80)this.iram[a]=v&255;else{this.sfr[a-0x80]=v&255;if(a===0x99&&this.peripherals){this.peripherals.lastTxValue=v&255;this.peripherals.onSbufWrite(v&255)}}}
+ bitRead(b){b&=255;const a=b<0x80?0x20+(b>>3):(b&0xF8);return (this.direct(a)>>(b&7))&1}bitWrite(b,v){b&=255;const a=b<0x80?0x20+(b>>3):(b&0xF8),m=1<<(b&7),x=this.direct(a);this.setDirect(a,v?(x|m):(x&~m))}
+ fetch(){if(!this.present[this.pc]){this.halted=true;this.reason=`FETCH UNMAPPED @ ${hx(this.pc,4)}`;throw Error(this.reason)}const v=this.code[this.pc];this.pc=(this.pc+1)&65535;return v}fetch16(){const h=this.fetch();return (h<<8)|this.fetch()}rel(){const x=this.fetch();return x&128?x-256:x}push(v){this.SP=(this.SP+1)&255;this.iram[this.SP]=v&255}pop(){const v=this.iram[this.SP];this.SP=(this.SP-1)&255;return v}
+ parity(){let x=this.A,p=0;while(x){p^=1;x&=x-1}this.setFlag(0,p)}add(x,withCarry=false){const a=this.A,c=withCarry?this.CY:0,s=a+(x&255)+c;this.CY=s>255;this.AC=((a&15)+(x&15)+c)>15;this.OV=((~(a^x)&(a^s)&128)!==0);this.A=s}sub(x){const a=this.A,c=this.CY,s=a-(x&255)-c;this.CY=s<0;this.AC=(a&15)<((x&15)+c);this.OV=(((a^x)&(a^s)&128)!==0);this.A=s}
+ execute(){if(this.halted)return null;this.lastPC=this.pc;let op;try{op=this.fetch()}catch(e){return {pc:this.lastPC,op:null,name:this.reason,cycles:0}}this.op=op;let name="",mc=1;const imm=()=>this.fetch(),addr=()=>this.fetch(),word=()=>this.fetch16(),rel=()=>this.rel(),r=n=>this.reg(n),wr=(n,v)=>this.setReg(n,v),ind=n=>this.iram[r(n)],wri=(n,v)=>this.iram[r(n)]=v&255,br=o=>this.pc=(this.pc+o)&65535;
+  const aluA=(kind,v)=>{v&=255;if(kind==="ADD")this.add(v);else if(kind==="ADDC")this.add(v,true);else if(kind==="SUBB")this.sub(v);else if(kind==="ORL")this.A=this.A|v;else if(kind==="ANL")this.A=this.A&v;else if(kind==="XRL")this.A=this.A^v;};
+  // AJMP / ACALL: 8 encodings each, target page is based on PC after operand fetch.
+  if((op&0x1F)===0x01){const lo=imm();this.pc=((this.pc&0xF800)|((op&0xE0)<<3)|lo)&65535;name="AJMP";mc=2}
+  else if((op&0x1F)===0x11){const lo=imm(),ret=this.pc;this.push(ret&255);this.push(ret>>8);this.pc=((this.pc&0xF800)|((op&0xE0)<<3)|lo)&65535;name="ACALL";mc=2}
+  else if(op===0x00)name="NOP";
+  else if(op===0x02){this.pc=word();name="LJMP";mc=2}
+  else if(op===0x12){const target=word(),ret=this.pc;this.push(ret&255);this.push(ret>>8);this.pc=target;name="LCALL";mc=2}
+  else if(op===0x22){this.pc=(this.pop()<<8)|this.pop();name="RET";mc=2}
+  else if(op===0x32){this.pc=(this.pop()<<8)|this.pop();if(this.peripherals)this.peripherals.reti();name="RETI";mc=2}
+  else if(op===0x80){br(rel());name="SJMP";mc=2}
+  else if(op===0x73){this.pc=(this.DPTR+this.A)&65535;name="JMP @A+DPTR";mc=2}
+  else if(op===0x72){const b=imm();this.CY=this.CY||!!this.bitRead(b);name="ORL C,bit"}
+  else if(op===0x82){const b=imm();this.CY=this.CY&&!!this.bitRead(b);name="ANL C,bit"}
+  else if(op===0x10||op===0x20||op===0x30){const bit=imm(),off=rel(),v=this.bitRead(bit);if(op===0x10){if(v){this.bitWrite(bit,0);br(off)}name="JBC"}else{const take=op===0x20?v:!v;if(take)br(off);name=op===0x20?"JB":"JNB"}mc=2}
+  else if(op===0x40||op===0x50||op===0x60||op===0x70){const off=rel(),take=op===0x40?!!this.CY:op===0x50?!this.CY:op===0x60?this.A===0:this.A!==0;if(take)br(off);name=({64:"JC",80:"JNC",96:"JZ",112:"JNZ"})[op];mc=2}
+  else if(op===0xD5){const a=addr(),off=rel(),v=(this.direct(a)-1)&255;this.setDirect(a,v);if(v)br(off);name="DJNZ direct";mc=2}
+  else if((op&0xF8)===0xD8){const n=op&7,off=rel(),v=(r(n)-1)&255;wr(n,v);if(v)br(off);name=`DJNZ R${n}`;mc=2}
+  // INC / DEC families
+  else if(op===0x04){this.A++;name="INC A"}else if(op===0x05){const a=addr();this.setDirect(a,this.direct(a)+1);name="INC direct"}else if(op===0x06||op===0x07){wri(op&1,ind(op&1)+1);name="INC @Ri"}else if((op&0xF8)===0x08){const n=op&7;wr(n,r(n)+1);name=`INC R${n}`}
+  else if(op===0x14){this.A--;name="DEC A"}else if(op===0x15){const a=addr();this.setDirect(a,this.direct(a)-1);name="DEC direct"}else if(op===0x16||op===0x17){wri(op&1,ind(op&1)-1);name="DEC @Ri"}else if((op&0xF8)===0x18){const n=op&7;wr(n,r(n)-1);name=`DEC R${n}`}
+  else if(op===0xA3){this.DPTR++;name="INC DPTR";mc=2}
+  // ADD / ADDC / SUBB and logical accumulator groups
+  else if((op>=0x24&&op<=0x2F)||(op>=0x34&&op<=0x3F)||(op>=0x94&&op<=0x9F)||(op>=0x44&&op<=0x4F)||(op>=0x54&&op<=0x5F)||(op>=0x64&&op<=0x6F)){
+   const base=op&0xF0, k=op&0x0F;let v;if(k===4)v=imm();else if(k===5)v=this.direct(addr());else if(k===6||k===7)v=ind(k&1);else v=r(k-8);
+   if(base===0x20)this.add(v);else if(base===0x30)this.add(v,true);else if(base===0x90)this.sub(v);else if(base===0x40)aluA("ORL",v);else if(base===0x50)aluA("ANL",v);else aluA("XRL",v);name=({32:"ADD A,operand",48:"ADDC A,operand",144:"SUBB A,operand",64:"ORL A,operand",80:"ANL A,operand",96:"XRL A,operand"})[base];
+  }
+  else if(op===0x03){this.A=(this.A>>>1)|(this.A<<7);name="RR A"}else if(op===0x13){const c=this.CY;this.CY=this.A&1;this.A=(this.A>>>1)|(c<<7);name="RRC A"}else if(op===0x23){this.A=(this.A<<1)|(this.A>>>7);name="RL A"}else if(op===0x33){const c=this.CY;this.CY=(this.A>>7)&1;this.A=(this.A<<1)|c;name="RLC A"}
+  // MOV immediate and direct/register/indirect addressing
+  else if(op===0x74){this.A=imm();name="MOV A,#data"}else if(op===0x75){const a=addr(),v=imm();this.setDirect(a,v);name="MOV direct,#data";mc=2}
+  else if(op===0x76||op===0x77){wri(op&1,imm());name="MOV @Ri,#data"}else if((op&0xF8)===0x78){const n=op&7;wr(n,imm());name=`MOV R${n},#data`}
+  else if(op===0xE5){this.A=this.direct(addr());name="MOV A,direct"}else if(op===0xF5){this.setDirect(addr(),this.A);name="MOV direct,A"}
+  else if(op===0xE6||op===0xE7){this.A=ind(op&1);name="MOV A,@Ri"}else if(op===0xF6||op===0xF7){wri(op&1,this.A);name="MOV @Ri,A"}
+  else if((op&0xF8)===0xE8){const n=op&7;this.A=r(n);name=`MOV A,R${n}`}else if((op&0xF8)===0xF8){const n=op&7;wr(n,this.A);name=`MOV R${n},A`}
+  else if(op===0x85){const src=addr(),dst=addr();this.setDirect(dst,this.direct(src));name="MOV direct,direct";mc=2}
+  else if(op===0x86||op===0x87){const dst=addr();this.setDirect(dst,ind(op&1));name="MOV direct,@Ri"}
+  else if((op&0xF8)===0x88){const dst=addr();this.setDirect(dst,r(op&7));name="MOV direct,Rn"}
+  else if(op===0xA6||op===0xA7){const src=addr();wri(op&1,this.direct(src));name="MOV @Ri,direct"}
+  else if((op&0xF8)===0xA8){const src=addr();wr(op&7,this.direct(src));name="MOV Rn,direct"}
+  else if(op===0x90){this.DPTR=word();name="MOV DPTR,#data16";mc=2}
+  // MOVC and MOVX use separate code / external data spaces.
+  else if(op===0x83){this.A=this.code[(this.pc+this.A)&65535];name="MOVC A,@A+PC";mc=2}
+  else if(op===0x93){this.A=this.code[(this.DPTR+this.A)&65535];name="MOVC A,@A+DPTR";mc=2}
+  else if(op===0xE0){this.A=this.xram[this.DPTR];name="MOVX A,@DPTR";mc=2}else if(op===0xF0){this.xram[this.DPTR]=this.A;name="MOVX @DPTR,A";mc=2}
+  else if(op===0xE2||op===0xE3){const a=((this.direct(0xA0)<<8)|r(op&1))&65535;this.A=this.xram[a];name="MOVX A,@Ri";mc=2}else if(op===0xF2||op===0xF3){const a=((this.direct(0xA0)<<8)|r(op&1))&65535;this.xram[a]=this.A;name="MOVX @Ri,A";mc=2}
+  // Bit, carry, stack and accumulator manipulation
+  else if(op===0xC3){this.CY=0;name="CLR C"}else if(op===0xD3){this.CY=1;name="SETB C"}else if(op===0xB3){this.CY=!this.CY;name="CPL C"}
+  else if(op===0xC2||op===0xD2){const b=imm();this.bitWrite(b,op===0xD2);name=op===0xC2?"CLR bit":"SETB bit"}else if(op===0xB2){const b=imm();this.bitWrite(b,!this.bitRead(b));name="CPL bit"}else if(op===0x92){const b=imm();this.bitWrite(b,this.CY);name="MOV bit,C"}else if(op===0xA2){const b=imm();this.CY=this.bitRead(b);name="MOV C,bit"}
+  else if(op===0xC0){this.push(this.direct(addr()));name="PUSH direct";mc=2}else if(op===0xD0){const a=addr();this.setDirect(a,this.pop());name="POP direct";mc=2}
+  else if(op===0xC5){const a=addr(),v=this.A;this.A=this.direct(a);this.setDirect(a,v);name="XCH A,direct"}else if(op===0xC6||op===0xC7){const n=op&1,v=ind(n);wri(n,this.A);this.A=v;name="XCH A,@Ri"}else if((op&0xF8)===0xC8){const n=op&7,v=r(n);wr(n,this.A);this.A=v;name=`XCH A,R${n}`}else if(op===0xD6||op===0xD7){const n=op&1,v=ind(n),lo=this.A&15;this.A=(this.A&0xF0)|(v&15);wri(n,(v&0xF0)|lo);name="XCHD A,@Ri"}
+  else if(op===0xE4){this.A=0;name="CLR A"}else if(op===0xF4){this.A=~this.A;name="CPL A"}else if(op===0xC4){this.A=(this.A<<4)|(this.A>>>4);name="SWAP A"}
+  // ORL / ANL / XRL direct forms
+  else if(op===0x42||op===0x52||op===0x62){const a=addr(),v=this.direct(a);this.setDirect(a,op===0x42?v|this.A:op===0x52?v&this.A:v^this.A);name="logic direct,A"}
+  else if(op===0x43||op===0x53||op===0x63){const a=addr(),v=imm(),old=this.direct(a);this.setDirect(a,op===0x43?old|v:op===0x53?old&v:old^v);name="logic direct,#data";mc=2}
+  // Multiply, divide and decimal adjust
+  else if(op===0xA4){const p=this.A*this.B;this.A=p&255;this.B=p>>>8;this.CY=0;this.OV=this.B!==0;name="MUL AB";mc=4}
+  else if(op===0x84){if(this.B===0){this.OV=1;this.CY=0}else{const q=Math.floor(this.A/this.B),r=this.A%this.B;this.A=q;this.B=r;this.OV=0;this.CY=0}name="DIV AB";mc=4}
+  else if(op===0xD4){let a=this.A,add=0,cy=this.CY;if((a&15)>9||this.AC)add+=6;if((a>>4)>9||cy||((a>>4)>=9&&(a&15)>9))add+=0x60;const z=a+add;if(add&0x60&&z>255)this.CY=1;this.A=z;name="DA A"}
+  // Compare-and-jump
+  else if(op===0xB4||op===0xB5||op===0xB6||op===0xB7||(op>=0xB8&&op<=0xBF)){let lhs,rhs;if(op===0xB4){rhs=imm();lhs=this.A}else if(op===0xB5){const a=addr();rhs=this.direct(a);lhs=this.A}else if(op===0xB6||op===0xB7){rhs=imm();lhs=ind(op&1)}else{const n=op&7;rhs=imm();lhs=r(n)}const off=rel();this.CY=lhs<rhs;if(lhs!==rhs)br(off);name="CJNE";mc=2}
+  else if(op===0xA0){const b=imm();this.CY=this.CY||!this.bitRead(b);name="ORL C,/bit"}
+  else if(op===0xB0){const b=imm();this.CY=this.CY&&!this.bitRead(b);name="ANL C,/bit"}
+  else if(op===0xA5){this.halted=true;this.reason="RESERVED OPCODE A5H";name="RESERVED A5H"}
+  else {this.halted=true;this.reason=`UNIMPLEMENTED OPCODE ${hx(op)}H`;name=this.reason}
+  this.steps++;this.cycles+=mc;this.last=name;this.parity();if(this.peripherals)this.peripherals.advance(mc);return {pc:this.lastPC,op,name,cycles:mc};
+ }
+}
+
+/* STC8H-compatible 1T peripheral model. This first profile intentionally
+   models the classic Timer0/1 + UART1 subset; it is not a complete STC8H die model. */
+class STC8HPeripherals {
+ constructor(cpu){
+  this.cpu=cpu; this.fosc=11059200; this.coreDiv=1; this.time=0;
+  this.timers=[{name:'T0',low:0x8A,high:0x8C,runBit:4,flagBit:5,modeShift:0,phase:0,shadow:null},{name:'T1',low:0x8B,high:0x8D,runBit:6,flagBit:7,modeShift:4,phase:0,shadow:null}];
+  this.irqStack=[]; this.pending=[]; this.tx=null; this.rx=null; this.rxQueue=[]; this.txText=''; this.lastRx=0; this.txFrames=0; this.rxFrames=0;
+  this.lastTimerRun=[0,0]; this.serialDivider=0; this.extPins=[1,1];
+ }
+ r(a){return this.cpu.sfr[(a&255)-0x80]||0} w(a,v){this.cpu.sfr[(a&255)-0x80]=v&255}
+ bit(a,n){return (this.r(a)>>n)&1} setbit(a,n,v){this.w(a,v?(this.r(a)|(1<<n)):(this.r(a)&~(1<<n)))}
+ get tmod(){return this.r(0x89)} get tcon(){return this.r(0x88)}
+ advance(ticks){
+  if(ticks<=0)return;
+  for(let k=0;k<ticks;k++){
+   this.time++;
+   this.advanceTimer(0); this.advanceTimer(1);
+   this.advanceUart(); if(!this.rx&&this.rxQueue.length)this.startRx();
+  }
+  this.arbitrate();
+ }
+ advanceTimer(i){
+  const t=this.timers[i],tmod=this.tmod,mode=(tmod>>t.modeShift)&3;
+  const cBit=i?6:2, gateBit=i?7:3, run=this.bit(0x88,t.runBit);
+  if(!run){t.shadow=null;this.lastTimerRun[i]=0;return;}
+  if(this.bit(0x89,gateBit) && !this.externalInterruptLevel(i))return;
+  if(!this.lastTimerRun[i]){t.shadow=(this.r(t.high)<<8)|this.r(t.low);this.lastTimerRun[i]=1;}
+  // C/T=1 requires a real external falling edge on T0/T1; not fabricated from CPU time.
+  if(this.bit(0x89,cBit))return;
+  const tl=this.r(t.low),th=this.r(t.high); let value=(th<<8)|tl;
+  if(mode===2){
+   const n=tl+1;
+   if(n>255){this.w(t.low,this.r(t.high));this.setbit(0x88,t.flagBit,1)}else this.w(t.low,n);
+  }else if(mode===3){
+   // Timer0 mode 3 has chip-specific split/ticker semantics; leave it untouched in this profile.
+   return;
+  }else{
+   const n=value+1;
+   if(n>65535){
+    if(!(i===1 && ((this.r(0x98)>>6)&3)===1))this.setbit(0x88,t.flagBit,1);
+    if(mode===0 && t.shadow!==null){this.w(t.low,t.shadow&255);this.w(t.high,t.shadow>>8)}
+    else {this.w(t.low,0);this.w(t.high,0)}
+   }else{this.w(t.low,n&255);this.w(t.high,n>>8)}
+  }
+ }
+ externalInterruptLevel(i){return this.extPins[i]?1:0}
+ pulseExternal(i){const tcon=this.r(0x88),it=(tcon>>(i?2:0))&1,bit=i?3:1;if(it){this.setbit(0x88,bit,1);this.extPins[i]=0;this.arbitrate();this.extPins[i]=1}else{this.extPins[i]=0;this.arbitrate();this.extPins[i]=1}}
+ baud(){
+  const scon=this.r(0x98),mode=(scon>>6)&3;
+  if(mode!==1)return 0;
+  // UART1 Mode 1, Timer1 Mode 2 baud generator, 1T timer clock profile.
+  const tmod=(this.tmod>>4)&3, th=this.r(0x8D), reload=256-th;
+  if(tmod!==2 || reload===0 || !this.bit(0x88,6))return 0;
+  const smod=(this.r(0x87)>>7)&1;
+  return (this.fosc*(smod?2:1))/(32*reload);
+ }
+ onSbufWrite(value){
+  if(this.tx)return; // hardware shift register is busy; one-byte SBUF buffering is not expanded here.
+  const baud=this.baud(); if(!baud)return;
+  const bitTicks=Math.max(1,Math.round(this.fosc/baud));
+  const bits=[0];for(let i=0;i<8;i++)bits.push((value>>i)&1);bits.push(1);
+  this.tx={bits,index:0,left:bitTicks,bitTicks}; this.txFrames++;
+ }
+ advanceUart(){
+  if(this.tx){this.tx.left--;if(this.tx.left<=0){this.tx.index++;if(this.tx.index>=this.tx.bits.length){this.tx=null;this.setbit(0x98,1,1);this.txText+=String.fromCharCode(this.lastTxValue||0);this.renderTerminal()}else this.tx.left=this.tx.bitTicks}}
+  if(this.rx){this.rx.left--;if(this.rx.left<=0){this.rx.index++;if(this.rx.index>=10){this.w(0x99,this.rx.value);this.setbit(0x98,0,1);this.rx=null;this.rxFrames++;this.renderTerminal();this.startRx()}else this.rx.left=this.rx.bitTicks}}
+ }
+ queueRx(text){if(!(this.r(0x98)&0x10))return;for(const ch of text)this.rxQueue.push(ch.charCodeAt(0)&255);this.startRx()}
+ startRx(){if(this.rx||!this.rxQueue.length||!(this.r(0x98)&0x10))return;const baud=this.baud();if(!baud)return;const bitTicks=Math.max(1,Math.round(this.fosc/baud));const value=this.rxQueue.shift();this.rx={value,index:0,left:bitTicks,bitTicks};}
+ renderTerminal(){const el=$('uartOutput');if(el){el.textContent=this.txText.slice(-2000);el.scrollTop=el.scrollHeight}}
+ interruptSources(){const ie=this.r(0xA8),tcon=this.r(0x88),scon=this.r(0x98);const list=[];
+  if(!(ie&0x80))return list;
+  if((ie&0x01)&&((tcon&0x01)?(tcon&0x02):!this.extPins[0]))list.push({name:'INT0',vector:0x0003,priority:(this.r(0xB8)>>0)&1,flag:{a:0x88,b:1,auto:!!(tcon&0x01)}});
+  if((ie&0x04)&&((tcon&0x04)?(tcon&0x08):!this.extPins[1]))list.push({name:'INT1',vector:0x0013,priority:(this.r(0xB8)>>2)&1,flag:{a:0x88,b:3,auto:!!(tcon&0x04)}});
+  if((ie&0x02)&&(tcon&0x20))list.push({name:'T0',vector:0x000B,priority:(this.r(0xB8)>>1)&1,flag:{a:0x88,b:5,auto:true}});
+  if((ie&0x08)&&(tcon&0x80))list.push({name:'T1',vector:0x001B,priority:(this.r(0xB8)>>3)&1,flag:{a:0x88,b:7,auto:true}});
+  if((ie&0x10)&&(scon&3))list.push({name:'UART1',vector:0x0023,priority:(this.r(0xB8)>>4)&1,flag:null});
+  return list;
+ }
+ arbitrate(){
+  const ie=this.r(0xA8);if(!(ie&0x80))return;
+  const active=this.irqStack.length?this.irqStack[this.irqStack.length-1].priority:-1;
+  const choices=this.interruptSources().filter(x=>x.priority>active).sort((a,b)=>b.priority-a.priority);
+  if(!choices.length)return;
+  const q=choices[0];const c=this.cpu;
+  c.push(c.pc&255);c.push(c.pc>>8);c.pc=q.vector;this.irqStack.push({name:q.name,priority:q.priority,flag:q.flag});
+  if(q.flag&&q.flag.auto)this.setbit(q.flag.a,q.flag.b,0);
+  c.last=`INT ${q.name}`;
+ }
+ reti(){if(this.irqStack.length)this.irqStack.pop()}
+ status(){
+  const timer=(i)=>{const t=this.timers[i],v=(this.r(t.high)<<8)|this.r(t.low),mode=(this.tmod>>t.modeShift)&3;return this.bit(0x88,t.runBit)?`${mode===0?'16b auto':mode===1?'16b':mode===2?'8b reload':'mode3'} · ${hx(v,4)}`:'STOPPED'};
+  const top=this.irqStack.length?this.irqStack.map(x=>x.name+'(P'+x.priority+')').join(' > '):'无活动中断';
+  $('timer0Info').textContent=timer(0);$('timer1Info').textContent=timer(1);$('irqInfo').textContent=top;
+  const b=this.baud();$('uartInfo').textContent=b?`${b.toFixed(0)} baud · ${this.tx?'TX':'IDLE'}${this.rx?' · RX':''}`:'未配置波特率';
+ }
+}
+
+function disasmAt(a){const o=codeMap.get(a);if(o===undefined)return "--";const names={0x00:"NOP",0x02:"LJMP",0x12:"LCALL",0x22:"RET",0x32:"RETI",0x80:"SJMP",0x74:"MOV A,#data",0x75:"MOV direct,#data",0x90:"MOV DPTR,#data16",0xA4:"MUL AB",0x84:"DIV AB",0xE4:"CLR A",0xF4:"CPL A",0xD4:"DA A"};if(names[o])return names[o];if((o&31)===1)return "AJMP addr11";if((o&31)===17)return "ACALL addr11";if((o&248)===120)return `MOV R${o&7},#data`;if((o&248)===8)return `INC R${o&7}`;if((o&248)===24)return `DEC R${o&7}`;if((o&248)===232)return `MOV A,R${o&7}`;if((o&248)===248)return `MOV R${o&7},A`;return "MCS-51 instruction"}
+function updateUI(){if(!cpu)return;if(cpu.peripherals)cpu.peripherals.status();const regs=[["PC",hx(cpu.pc,4)],["ACC",hx(cpu.A)],["B",hx(cpu.B)],["SP",hx(cpu.SP)],["DPTR",hx(cpu.DPTR,4)],["PSW",hx(cpu.PSW)],["R0",hx(cpu.reg(0))],["R1",hx(cpu.reg(1))],["R2",hx(cpu.reg(2))],["R3",hx(cpu.reg(3))],["R4",hx(cpu.reg(4))],["R5",hx(cpu.reg(5))],["R6",hx(cpu.reg(6))],["R7",hx(cpu.reg(7))]];$("registers").innerHTML=regs.map(([n,v])=>`<div class="reg"><label>${n}</label><strong>${v}</strong></div>`).join("");$("pcTop").textContent=hx(cpu.pc,4);$("steps").textContent=cpu.steps.toLocaleString();$("flags").textContent=[cpu.CY,cpu.AC,cpu.OV,cpu.flag(0)].join(" ");$("opcode").textContent=hx(cpu.op);$("lastInsn").textContent=cpu.last;$("cycles").textContent=cpu.cycles.toLocaleString();$("iram").innerHTML=Array.from({length:128},(_,i)=>`<div class="mem">${hx(cpu.iram[i])}</div>`).join("");const ss=[["P0",128],["SP",129],["DPL",130],["DPH",131],["TCON",136],["TMOD",137],["TL0",138],["TH0",140],["P1",144],["SCON",152],["SBUF",153],["P2",160],["IE",168],["P3",176],["IP",184],["PSW",208],["ACC",224],["B",240]];$("sfrView").innerHTML=ss.map(([n,a])=>`<div class="kv"><span>${n} (${hx(a)})</span><span>${hx(cpu.direct(a))}</span></div>`).join("");$("ports").innerHTML=[["P0",128],["P1",144],["P2",160],["P3",176]].map(([n,a])=>`<div class="kv"><span>${n}</span><span>${hx(cpu.direct(a))}　${cpu.direct(a).toString(2).padStart(8,"0")}</span></div>`).join("");$("codeRows").innerHTML=[...codeMap.keys()].sort((a,b)=>a-b).slice(0,500).map(a=>`<tr><td class="addr">${hx(a,4)}</td><td class="hex">${hx(codeMap.get(a))}</td><td>${disasmAt(a)}</td></tr>`).join("");$("engineStatus").textContent=running?"RUNNING":cpu.halted?"HALTED":"ENGINE READY"}
+function stopRun(){if(timer)clearInterval(timer);timer=null;running=false;if(cpu)updateUI();$("run").disabled=!cpu||cpu.halted;$("pause").disabled=true;$("stop").disabled=!cpu}
+function oneStep(){if(!cpu||cpu.halted)return;const r=cpu.execute();if(cpu.halted){log(`执行停止：${r?.name||cpu.reason} @ ${hx(r?.pc??cpu.pc,4)}`,"err");setState("HALTED",cpu.reason||"CPU 已停止");stopRun()}else updateUI()}
+function loadProgram(){stopRun();try{const x=parseIntel($("source").value);codeMap=x.mem;initialCode=new Map(x.mem);records=x.count;entryPoint=x.start;cpu=new MCS51(codeMap,entryPoint);cpu.peripherals=new STC8HPeripherals(cpu);$("size").textContent=codeMap.size+" B";$("records").textContent=records;$("codeCount").textContent=codeMap.size+" BYTES";for(const id of ["step","step10","run","reset","stop"])$(id).disabled=false;setState("READY","程序已加载");$("console").innerHTML="";log(`HEX 解析成功：${records} 条记录，${codeMap.size} 字节`,"ok");log(`入口 PC = ${hx(cpu.pc,4)}H`,"info");log("经典 MCS-51 指令执行内核已就绪。","ok");updateUI()}catch(e){log(e.message,"err");setState("ERROR","HEX 加载失败")}}
+$("load").onclick=loadProgram;$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("source").value=r.result;loadProgram()};r.readAsText(f)};
+$("demo").onclick=()=>{$("source").value=[":03000000020020DB",":06002000747F240180FE44",":00000001FF"].join("\n");loadProgram()};$("step").onclick=()=>{oneStep();if(cpu&&!cpu.halted)setState("PAUSED","单步调试")};$("step10").onclick=()=>{for(let i=0;i<10&&cpu&&!cpu.halted;i++)oneStep();if(cpu&&!cpu.halted)setState("PAUSED","执行 10 步")};
+$("run").onclick=()=>{if(!cpu||cpu.halted)return;running=true;$("run").disabled=true;$("pause").disabled=false;$("stop").disabled=false;setState("RUNNING","连续执行中");const batch=()=>{for(let i=0;i<500&&cpu&&!cpu.halted;i++){oneStep();if(cpu.steps>=1000000){cpu.halted=true;cpu.reason="达到 1,000,000 条指令安全上限";log(cpu.reason,"warn");break}}if(cpu.halted){stopRun();setState("HALTED",cpu.reason||"执行结束")}};timer=setInterval(batch,20)};$("pause").onclick=()=>{stopRun();setState("PAUSED","已暂停")};$("stop").onclick=()=>{stopRun();if(cpu){cpu.halted=true;cpu.reason="用户手动停止";setState("STOPPED","手动停止");log(cpu.reason,"warn")}};$("reset").onclick=()=>{if(!initialCode.size)return;stopRun();cpu=new MCS51(initialCode,entryPoint);cpu.peripherals=new STC8HPeripherals(cpu);setState("READY","CPU 已复位");log("CPU、内部 RAM、SFR、XRAM 已复位","info");updateUI()};
+$("clear").onclick=()=>{stopRun();cpu=null;codeMap.clear();initialCode.clear();entryPoint=null;$("source").value="";$("size").textContent="0 B";$("records").textContent="0";$("pcTop").textContent="0000";$("steps").textContent="0";$("codeCount").textContent="0 BYTES";$("codeRows").innerHTML='<tr><td colspan="3" class="empty">等待加载 HEX 文件</td></tr>';for(const id of ["registers","iram","sfrView","ports"])$(id).innerHTML="";for(const id of ["step","step10","run","pause","reset","stop"])$(id).disabled=true;setState("EMPTY","等待程序");$("console").innerHTML="";log("已清空","info")};
+$("int0Pulse").onclick=()=>{if(cpu&&cpu.peripherals){cpu.peripherals.pulseExternal(0);log("外部中断 INT0 下降沿","info");updateUI()}};
+$("int1Pulse").onclick=()=>{if(cpu&&cpu.peripherals){cpu.peripherals.pulseExternal(1);log("外部中断 INT1 下降沿","info");updateUI()}};
+$("uartSend").onclick=()=>{if(!cpu||!cpu.peripherals){log("请先加载 HEX 程序","warn");return}const v=$("uartInput").value;if(!v)return;cpu.peripherals.queueRx(v);$("uartInput").value="";log(`UART1 注入接收数据：${v}`,"info");updateUI()};
+$("uartInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("uartSend").click()});
+$("uartClear").onclick=()=>{$("uartOutput").textContent="";if(cpu&&cpu.peripherals)cpu.peripherals.txText=""};
+const up=$("file").parentElement;up.ondragover=e=>{e.preventDefault();up.style.borderColor="var(--cyan)"};up.ondragleave=()=>up.style.borderColor="";up.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("source").value=r.result;loadProgram()};r.readAsText(f)};
+</script></body></html>
