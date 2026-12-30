@@ -1543,6 +1543,82 @@ svg {
         gap: 30px 15px;
     }
 }
+
+/* HRTOS BRAND IDENTITY */
+
+.footer-brand-identity {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+    gap: 28px;
+
+    padding: 35px 20px 45px;
+    margin-bottom: 40px;
+
+    border-bottom: 1px solid #29384d;
+}
+
+.footer-brand-identity img {
+    width: 180px;
+    height: auto;
+    max-height: 100px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.footer-brand-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 0;
+}
+
+.footer-brand-caption strong {
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: #ffffff;
+}
+
+.footer-brand-caption span {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #93c5fd;
+}
+
+.footer-brand-caption small {
+    margin-top: 5px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #8191a7;
+}
+
+@media (max-width: 600px) {
+    .footer-brand-identity {
+        padding: 25px 15px 35px;
+        gap: 18px;
+    }
+
+    .footer-brand-identity img {
+        width: 110px;
+    }
+
+    .footer-brand-caption strong {
+        font-size: 20px;
+    }
+
+    .footer-brand-caption span {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .footer-brand-caption small {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+}
 </style>
 </head>
 
@@ -2428,7 +2504,23 @@ svg {
 <footer class="footer">
 
     <div class="container">
+<!-- HRTOS BRAND IDENTITY -->
 
+<div class="footer-brand-identity">
+
+    <img
+        src="./images/hrtos-since-2017.svg"
+        alt="HRTOS - Engineering Real-Time on 8051"
+        loading="lazy"
+    >
+
+    <div class="footer-brand-caption">
+        <strong>HRTOS</strong>
+        <span>ENGINEERING REAL-TIME ON 8051</span>
+        <small>ESTABLISHED 2017 · CONTINUOUSLY MAINTAINED</small>
+    </div>
+
+</div>
         <div class="footer-main">
 
             <div class="footer-brand">
